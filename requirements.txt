@@ -1,0 +1,12 @@
+# Pinned versions (tested with Python 3.13). Install: pip install -r requirements.txt
+# Source: data/requirements.txt (the starter kit), pinned to the versions installed on 8 Dec 2026.
+
+# Vendor API (data/enrichment_api)
+fastapi==0.165.2      # web framework the DataNest API is written in
+uvicorn==0.56.0       # server that runs the FastAPI app on a port
+Faker==40.69.0        # the vendor uses it to generate fake people
+
+# One-pager PDF (data/onepager_template)
+Jinja2==3.1.6         # fills the HTML template with our data
+pillow==13.0.0        # image editing: personalised screenshot, logos
+playwright==1.65.3    # headless Chrome that prints the HTML to PDF

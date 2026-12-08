@@ -1,0 +1,20 @@
+# Secrets: never commit. Copy .env.example to .env and fill in your own keys.
+.env
+
+# Rebuildable: recreate with `python3.13 -m venv .venv && pip install -r requirements.txt`
+.venv/
+
+# Python's auto-generated files
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# API/LLM cache: rebuilt by running the pipeline
+*.sqlite
+*.db
+
+# Run logs (the output CSVs, email and PDF ARE committed; the brief requires them)
+output/*.log
+
+# macOS Finder files
+.DS_Store
