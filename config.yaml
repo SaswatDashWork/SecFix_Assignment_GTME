@@ -1,0 +1,128 @@
+# All business rules for the pipeline. Change rules here, not in the code.
+# Each section names the kit file it comes from.
+
+# --- Countries --------------------------------------------------------------
+# Source: ICP.md ("Germany, Austria or Switzerland (DACH)").
+# Keys: every spelling found in data/companies.csv, trimmed and lowercased
+# (the code trims + lowercases the raw value before looking it up).
+# Values: ISO 3166 country codes (UK -> GB is the official code).
+countries:
+  germany: "DE"
+  deutschland: "DE"
+  ger: "DE"
+  de: "DE"
+  austria: "AT"
+  österreich: "AT"
+  at: "AT"
+  switzerland: "CH"
+  schweiz: "CH"
+  suisse: "CH"
+  ch: "CH"
+  netherlands: "NL"
+  nl: "NL"
+  france: "FR"
+  fr: "FR"
+  united kingdom: "GB"
+  uk: "GB"
+  poland: "PL"
+  pl: "PL"
+  united states: "US"
+  usa: "US"
+  us: "US"
+
+dach: ["DE", "AT", "CH"]
+
+# --- Legal forms ------------------------------------------------------------
+# Stripped from the END of a company name to build a matching key
+# ("BrandtWerk UG (haftungsbeschränkt)" -> "brandtwerk").
+# Found in companies.csv, customers.csv, competitors.csv. Case-insensitive;
+# the code tries the longest first, so order doesn't matter.
+legal_forms:
+  - "gmbh & co. kg"
+  - "ug (haftungsbeschränkt)"
+  - "sp. z o.o."
+  - "gmbh"
+  - "ag"
+  - "se"
+  - "kg"
+  - "ug"
+  - "sas"
+  - "sa"
+  - "b.v."
+  - "inc."
+  - "inc"
+  - "ltd."
+  - "ltd"
+
+# --- Industry groups --------------------------------------------------------
+# Source: ICP.md. Every label in companies.csv (59) is listed exactly once.
+# Matching is case-insensitive. Blank or unlisted labels -> "unknown"
+# (kept; the vendor's industry decides later).
+# ASSUMPTIONS (-> README) are marked with "# assumption".
+industry_groups:
+  # "tech companies (software, SaaS, IT services, cybersecurity, fintech)"
+  tech:
+    - "Software"
+    - "IT/Software"
+    - "Computer Software"
+    - "Softwareentwicklung"
+    - "Software Development"
+    - "SaaS"
+    - "IT"
+    - "Systemhaus"
+    - "IT Services"
+    - "IT-Dienstleistungen"
+    - "Information Technology & Services"
+    - "IT Consulting"            # assumption: IT services, not a "consulting firm"
+    - "Computer & Network Security"
+    - "Cyber Security"
+    - "IT-Sicherheit"
+    - "FinTech"
+    - "Fintech / Software"
+    - "Financial Software"
+    - "Automotive Software"      # assumption: software first; automotive matters for the TISAX signal later
+  # "tech-near industries (automotive suppliers, machinery and manufacturing,
+  #  medical devices, electronics)"
+  tech_near:
+    - "Automotive"
+    - "Automobilzulieferer"
+    - "Fahrzeugbau"              # assumption: vehicle building counts as automotive
+    - "Machinery"
+    - "Maschinenbau"
+    - "Manufacturing"
+    - "Industrial Automation"
+    - "Medical Devices"
+    - "Medizintechnik"
+    - "MedTech"
+    - "Electronics"
+    - "Elektrotechnik"           # assumption: electrical engineering = electronics
+    - "Semiconductors"           # assumption: part of electronics
+  # "Other industries, e.g. construction, retail, agencies, consulting firms,
+  #  hospitals, banks and insurance, education"
+  not_fit:
+    - "Bau"
+    - "Bauwesen"
+    - "Construction"
+    - "Retail"
+    - "Einzelhandel"
+    - "E-Commerce"               # assumption: online retail
+    - "Online Shop"              # assumption: online retail
+    - "Werbeagentur"
+    - "Digitalagentur"
+    - "Marketing"
+    - "Marketing & Advertising"
+    - "Consulting"
+    - "Management Consulting"
+    - "Unternehmensberatung"
+    - "Hospital & Health Care"
+    - "Krankenhaus"
+    - "Pflege"                   # assumption: care provider, like hospitals
+    - "Banking"
+    - "Financial Services"
+    - "Versicherung"
+    - "Education"
+    - "Hochschule"
+    - "Bildung"
+    - "Logistik"                 # assumption: not named in the ICP -> other industry
+    - "Logistics"                # assumption
+    - "Transport"                # assumption

@@ -11,11 +11,27 @@ _Any assistant (Claude Code or Copilot) reads this first and updates it after ea
   - 1b. `.venv` created with Python 3.13.0
   - 1c. Kit packages installed; root `requirements.txt` pinned with `==`
   - 1d. `.gitignore`, `.env.example`, `.env` (key set, checked without printing), `NOTES.md`, `.github/copilot-instructions.md`
-- **Next action:** 1e, `git init`.
-- **Remaining in step 1:**
-  - 1e. `git init -b main` → `git status` (confirm `.venv/` and `.env` are NOT listed) → first commit `chore: project setup and starter kit` only after Dash approves. Teach: working folder → staging → commit, branches, `git status`/`log`/`diff`, local vs remote.
-  - 1f. In a second terminal: `source .venv/bin/activate && cd data && uvicorn enrichment_api.app:app --port 8000`. Verify `curl -s localhost:8000/v1/health` → `{"status":"ok"}`, then one lookup with `curl -i -H "Authorization: Bearer $DATANEST_API_KEY" "localhost:8000/v1/companies/lookup?domain=brandtwerk-software.de"` and read the status code, JSON and `X-Quota-Remaining`. Port must be 8000 (the vendor's `logo_url` hardcodes it). Teach: HTTP request/response, ports, status codes, Bearer auth.
-- **After step 1:** Task 1 step 2, cleaning `companies.csv` (CLAUDE.md §3 "Traps" table, §9 schedule).
+  - 1e. `git init -b main`; first commit `68aaf6b chore: project setup and starter kit` (33 files, no `.env`/`.venv`). Not pushed yet. Plan: private GitHub repo + invite lilian@secfix.com; decide on public later.
+  - 1f. Vendor API runs in a second terminal: `source .venv/bin/activate && cd data && uvicorn enrichment_api.app:app --port 8000`. Health OK; the Brandtwerk lookup returned 200 with `id cmp_09001`, 85 employees, Automotive Supplier, no certifications, funding 11 months ago, and an IT Security Manager role. `X-Quota-Remaining` works.
+- **STEP 1 COMPLETE.**
+- **Current: Task 1 step 2, clean `companies.csv` row by row** (no dedupe, no drops; raw values kept). Sub-steps, one at a time:
+  - 2a. pip install + pin pandas, pyyaml, pytest
+  - 2b. `config.yaml`: `countries` (spelling → DE/AT/CH/NL/FR/GB/PL/US), `dach`, `legal_forms`, `industry_groups` (59 labels → tech/tech_near/not_fit; blank → unknown). Assumptions: IT Consulting=tech; consulting/E-Commerce/Online Shop/Logistik/Logistics/Transport/Pflege=not_fit; Fahrzeugbau, Semiconductors, Elektrotechnik=tech_near; Automotive Software=tech
+  - 2c. `common/config.py` `load_config()`, plus `common/__init__.py` and `gtm/__init__.py`
+  - 2d–2h. `gtm/clean.py` pure functions, test first in `tests/test_clean.py`: `normalize_country`, `clean_domain` (+ `country_from_tld`), `parse_employees`, `name_key`, `industry_group`
+  - 2i. `clean_companies(df, cfg)`: all rows, columns `source_row, company_name, name_key, domain, country_code, city, employees_min/max, industry_raw, industry_group, source, notes, website_raw, country_raw, employees_raw`. Expect 2,978 rows and 2,474 unique domains; Brandtwerk → 3 domains
+  - 2j. NOTES, `pytest -q`, commit `feat: clean company rows`
+- **Done in step 2:** 2a (pandas 3.1.2, PyYAML 6.0.4, pytest 9.2.0 pinned). 2b `config.yaml` (checked: all 59 CSV industry labels → 58 case-insensitive entries, all 25 country spellings mapped). 2c `common/config.py` `load_config()` (no cache: load once at startup, pass `cfg` on), `__init__.py` files, `pytest.ini` (`pythonpath = .`), `tests/test_config.py`. `pytest -q`: 1 passed.
+  2d `normalize_country` (test first, `pytest -q`: 30 passed).
+- **Teaching preference (8 Dec):** Dash wants concepts and terms explained in more detail.
+  2e `clean_domain`, `country_from_tld` (`pytest -q`: 49 passed). Real CSV: 270 rows without a domain, **2,462 unique domains** (not the 2,474 in CLAUDE.md; 2i should expect 2,462).
+  2f `parse_employees` (61 passed; real CSV: 2,450 with a number, 528 unknown, 0 unexpected formats).
+  2g `name_key` (72 passed; real CSV: 2,212 unique keys vs 2,462 unique domains, so name alone is not a safe duplicate key; Brandtwerk rows give 3 keys).
+  2h `industry_group` (79 passed; rows: tech 1,494, tech_near 613, not_fit 613, unknown 258 = exactly the blanks).
+  2i `read_companies` + `clean_companies` (81 passed; 2,978 rows, 2,462 unique domains, 270 no domain, 127 blank country, 528 size unknown).
+  2j committed `feat: clean company rows`. **STEP 2 COMPLETE.**
+- **Next action:** probe the vendor API with ~15 companies that have missing CSV values (size/industry/country filled? labels? 404/moved shapes? empty vendor fields?), then plan step 3 (dedupe/merge).
+- **Each session:** the vendor API must be running (second terminal, command above) before any enrichment.
 - **Open questions for Secfix:** is next week's file the full list again or only new/changed rows? (Assumption: either works, because we upsert by a stable key.)
 
 ## Decisions log (becomes the README "Decisions" section)
@@ -25,4 +41,47 @@ _Any assistant (Claude Code or Copilot) reads this first and updates it after ea
 - **"Next week's file"** ([BRIEF.md:35](BRIEF.md)) is a new raw CSV run through the same single command. The vendor's `DATANEST_SNAPSHOT=2` (found only in `app.py`, not documented) also changes vendor data. Test the weekly upsert with both a made-up week-2 CSV and snapshot 2.
 - **Merge rule:** a blank or lower-trust value never overwrites a good one. The vendor beats the CSV; record `<field>_source`.
 - **Kit vs CLAUDE.md mismatches found on 8 Dec:** BRIEF.md and data/ were missing (fixed); DATANEST_SNAPSHOT only in `app.py`; kit requirements not pinned; logo URLs hardcode port 8000.
+- **Industry groups (config.yaml):** labels the ICP doesn't name are assumptions, marked `# assumption` in the config: IT Consulting = tech (IT services); E-Commerce/Online Shop = retail; Logistik/Logistics/Transport and Pflege = not fit; Fahrzeugbau, Elektrotechnik, Semiconductors = tech-near. Blank → unknown, and the vendor's industry decides.
+- **Unique domains = 2,462, not 2,474.** Fixing comma typos (`holzpoint,de`) reveals 12 more duplicate pairs (246 repeated domains, not 234). Checked samples: same name and city.
 - **AI tools:** Claude Code (main), GitHub Copilot as a fallback when Claude credits run out. Same rules for both via `.github/copilot-instructions.md`.
+
+## Planned: "unmapped values" review loop (agreed 8 Dec, NOT built yet)
+
+**Goal:** when plain code meets a value it doesn't know, Claude suggests a mapping, a human approves it, and the rule goes into `config.yaml`. AI never changes data or ranking by itself.
+
+**When to build:** part A with the pipeline CLI; part B after Task 1 works end to end (or when the Claude API is set up for Task 2). Must not delay core steps or Task 2.
+
+**Where it applies** (each is "code returned unknown, but the raw value was not blank"):
+
+| Kind | Detected in | Suggestion must be one of | Approved into `config.yaml` |
+|---|---|---|---|
+| country | `normalize_country` returns None | ISO code | `countries` |
+| industry | `industry_group` returns `unknown` (CSV and vendor values) | tech / tech_near / not_fit | `industry_groups` |
+| employees | `parse_employees` hits an unknown format | min and max numbers found in the text | new pattern needs code + test |
+| job title | persona matching (step 7) | a persona from `personas.md` / not_a_contact | title map |
+
+Blank values and blank-like ones ("-", "n/a", "unknown") are never sent.
+
+**Part A (plain code, free):**
+- `collect_unmapped(df, cfg)`: one entry per DISTINCT (kind, raw value) with row count and example source rows.
+- Write `output/review_mappings.csv`: `kind, raw_value, row_count, example_rows, suggestion, confidence, reason, model, input_tokens, output_tokens, est_cost, status` (status = pending). Log a WARNING with the count.
+
+**Part B (Claude API):**
+- Only the distinct raw values are sent (no personal data, no company records), batched in one call per kind.
+- Strict JSON, validated; a suggestion outside the allowed list is discarded.
+- Cached in SQLite by (kind, normalized raw value): a rerun makes 0 calls.
+- Cheapest suitable model (check current models and prices at build time); model name, max values per run and cost limit in `config.yaml`. Log tokens and estimated cost per run.
+- No key, API error or limit reached: pipeline continues, values stay pending, logged.
+
+**Review:** a person copies approved lines into `config.yaml` (no automatic edits). Until then the value stays "unknown", so it can't exclude or rank a company.
+
+**Tests:** distinct values collected once; blanks skipped; invalid suggestion discarded; second run makes 0 LLM calls (mock); API failure doesn't stop the run.
+
+## Build next (README), not building now
+
+- **Claude web research for missing company data** when CSV and vendor have nothing: value + source URL + confidence + "needs review", labelled in the priority reason, never used to exclude without a human check, cached with a cost cap. Skipped now: the kit's companies are fictional (a search would find nothing or the wrong real company), and depth beats breadth.
+
+## Pipeline order and step 5 notes
+
+- Order: clean -> dedupe -> exclude customers/competitors -> enrich -> merge (vendor wins, CSV fallback) -> ICP rules (country, size, industry) on the best value -> score. A CSV size or industry alone never excludes before enrichment.
+- Run `industry_group` on the vendor's `industry` too. `Automotive Supplier` (seen for Brandtwerk) is not in `config.yaml` yet and would give `unknown`; collect all vendor labels and add them.
