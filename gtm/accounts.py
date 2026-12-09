@@ -1,0 +1,89 @@
+"""Task 1 orchestrator: the one command that runs every pipeline step in order.
+
+Run from the project root (venv active):
+    python -m gtm.accounts --input data/companies.csv
+    python -m gtm.accounts --input data/companies.csv --limit 50   # quick test run
+
+The pipeline reads top to bottom in main(): each step is one line,
+`df = <step>.run(df, cfg)`, and each step file has its own module map in
+docs/MODULES.md. Steps not built yet are listed as comments, in order.
+
+Rule (brief): "One command runs each task."
+
+LIVE CHANGES:
+    Add, remove or reorder a step → the step lines in main().
+    New command-line option       → parse_args().
+"""
+import argparse
+import logging
+from pathlib import Path
+
+import pandas as pd
+
+from common.config import PROJECT_ROOT, load_config
+from common.log import setup_logging
+from gtm import clean
+
+log = logging.getLogger(__name__)
+
+OUTPUT_DIR = PROJECT_ROOT / "output"
+
+
+def parse_args(argv: list[str] | None) -> argparse.Namespace:
+    """Read the command-line options.
+
+    Args:
+        argv: the options as a list; None means "use what was typed in the terminal".
+    Returns:
+        An object with .input (Path) and .limit (int or None).
+    Example:
+        parse_args(["--input", "data/companies.csv", "--limit", "50"]).limit -> 50
+    Called by: main().
+    """
+    parser = argparse.ArgumentParser(description="Task 1: build the Monday account and contact list.")
+    parser.add_argument("--input", type=Path, required=True, help="raw companies CSV (;-separated)")
+    parser.add_argument("--limit", type=int, default=None, help="only use the first N rows (quick runs)")
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None, output_dir: Path = OUTPUT_DIR) -> pd.DataFrame:
+    """Run the Task 1 pipeline from the raw CSV to the output files.
+
+    Args:
+        argv: command-line options (None = from the terminal; tests pass a list).
+        output_dir: where the run log (and later the CSVs) go; tests pass a temp folder.
+    Returns:
+        The final table (returned so tests can check it).
+    Example:
+        main(["--input", "data/companies.csv", "--limit", "5"]) -> 5 clean rows
+    Called by: the terminal (`python -m gtm.accounts`), tests.
+    """
+    args = parse_args(argv)
+    log_file = setup_logging(output_dir)
+    cfg = load_config()
+    log.info("Run started: input=%s limit=%s log=%s", args.input, args.limit, log_file)
+
+    df = clean.read_companies(args.input)
+    # --limit keeps only the first N rows, so a test run is fast and uses few API calls.
+    if args.limit:
+        df = df.head(args.limit)
+
+    # --- The pipeline, one step per line (CLAUDE.md "Task 1 pipeline order") ---
+    df = clean.run(df, cfg)
+    log.info("clean: %d rows", len(df))
+    # df = dedupe.run(df, cfg)                     # step 2: one row per company
+    # df = exclude.run(df, cfg, stage="csv")       # step 3: customers, competitors, non-DACH
+    # df = enrich.run(df, cfg)                     # step 4: domain recovery + /lookup
+    # df = exclude.run(df, cfg, stage="vendor")    # step 5: re-check with vendor data
+    # df = merge.run(df, cfg)                      # step 6: vendor wins, CSV fallback
+    # df = score.run(df, cfg)                      # step 7: points, reason, rank
+    # df = contacts.run(df, cfg)                   # step 8: 1-3 contacts for the top N
+    # export.run(df, cfg, output_dir)              # step 9: CSVs + weekly upsert
+
+    log.info("Run finished")
+    return df
+
+
+# Runs only when started from the terminal, not when a test imports this file.
+if __name__ == "__main__":
+    main()

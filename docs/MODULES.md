@@ -20,8 +20,8 @@ Rules and numbers come from CLAUDE.md and the kit in `data/`; decisions are in `
 | 7 | score + reason | `gtm/score.py` | points + plain-words reason, ranked | todo |
 | 8 | contacts | `gtm/contacts.py` | top N only: title → persona, 1–3 contacts; no contact → backlog | todo |
 | 9 | export + weekly upsert | `gtm/export.py` | `output/accounts.csv`, `contacts.csv`, `excluded.csv` | todo |
-| – | orchestrator | `gtm/accounts.py` | runs steps 1–9 in order | todo |
-| – | shared code | `common/` | config, columns, logging, SQLite cache, API client | partly |
+| – | orchestrator | `gtm/accounts.py` | runs steps 1–9 in order | done (runs clean; other steps added as built) |
+| – | shared code | `common/` | config, columns, logging, SQLite cache, API client | config, columns, log done |
 | – | optional AI layer | `gtm/ai_fill.py`, `gtm/ai_reasons.py` | gap filling + talking points (off by default) | todo |
 
 **Where data lives**
@@ -73,3 +73,26 @@ Rules and numbers come from CLAUDE.md and the kit in `data/`; decisions are in `
 **Live changes:** new country spelling → `config.yaml: countries` · new industry label → `industry_groups` · new legal form → `legal_forms` · new employee format → `parse_employees()` + a test.
 
 **Tests:** `tests/test_clean.py`: every country spelling, every employee format, every website shape, LinkedIn slugs, real-file checks (2,978 rows, 116 LinkedIn rows, Brandtwerk → 3 domains).
+
+### `gtm/accounts.py` + `common/log.py`: orchestrator and logging
+
+**What:** `accounts.py` is the one command for Task 1. It reads the CSV, runs each step's `run()` in order and logs what happened. `log.py` sends every log message to the terminal and to a new `output/run_<timestamp>.log`.
+**Where:** the top of the pipeline; it calls every step.
+
+| Function | Input | Output | What it does | Called by |
+|---|---|---|---|---|
+| `parse_args` | option list or None | `.input`, `.limit` | reads `--input` and `--limit` | `main` |
+| `main` | options, output folder | final DataFrame | logging → config → read CSV → limit → steps in order | terminal, tests |
+| `setup_logging` | output folder | log file path | terminal + file logging, one file per run | `main` |
+
+**Data flow:** `parse_args → setup_logging → load_config → read_companies → head(limit) → clean.run → (later steps)`
+
+**Non-obvious lines**
+- `if __name__ == "__main__": main()`: runs only when started from the terminal (`python -m gtm.accounts`), not when a test imports the file.
+- `basicConfig(..., force=True)`: replaces any earlier logging setup, so tests that run `main()` twice don't stack handlers.
+- `main(argv=None, output_dir=...)`: tests pass their own options and a temporary folder, so they never write into the real `output/`.
+- Every module logs with `log = logging.getLogger(__name__)`; the name shows in each line, so you can see which step wrote it.
+
+**Live changes:** add/reorder a step → the step lines in `main()` · new option (e.g. `--refresh`, `--ai`) → `parse_args()` · log detail → `level` in `setup_logging`.
+
+**Tests:** `tests/test_accounts.py`: `--limit 5` gives 5 rows; a run writes a log with "clean: 5 rows" and "Run finished".
