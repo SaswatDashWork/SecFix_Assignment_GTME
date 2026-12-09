@@ -39,3 +39,8 @@ DEDUPE_KEY = "dedupe_key"          # what rows were grouped on (domain or name+c
 DOMAIN_SOURCE = "domain_source"    # where the domain came from: csv / twin
 SOURCE_ROWS = "source_rows"        # CSV line numbers merged into this company
 ROW_COUNT = "row_count"            # how many CSV rows were merged
+ALL_NAME_KEYS = "all_name_keys"    # every name_key of the merged rows, "|"-joined (for exclusion)
+
+# --- Columns added by gtm/exclude.py -----------------------------------------
+EXCLUDE_REASON = "exclude_reason"  # plain-words reason; blank = still in the pipeline
+EXCLUDE_STAGE = "exclude_stage"    # "csv" (before the API) or "vendor" (after lookup)

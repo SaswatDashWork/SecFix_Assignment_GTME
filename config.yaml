@@ -126,3 +126,29 @@ industry_groups:
     - "Logistik"                 # assumption: not named in the ICP -> other industry
     - "Logistics"                # assumption
     - "Transport"                # assumption
+
+# --- ICP size -----------------------------------------------------------------
+# Source: ICP.md ("Size: 10–500 employees"; not a fit: "Fewer than 10 or more than 500").
+# LIVE CHANGE: change the ICP size range here.
+icp:
+  employees_min: 10
+  employees_max: 500
+
+# --- Never contact --------------------------------------------------------------
+# Source: ICP.md "Never contact": our customers and our competitors.
+# Paths are relative to the project root; name_column = the column with the company name.
+exclusions:
+  customer:
+    path: "data/customers.csv"
+    name_column: "Customer"
+  competitor:
+    path: "data/competitors.csv"
+    name_column: "Competitor"
+
+# --- CSV pre-filter (saves vendor calls) ---------------------------------------
+# Before any API call, also drop companies whose CSV industry is not_fit or whose
+# CSV size is entirely outside the ICP range. Saves ~580 lookups.
+# Trade-off (README): the vendor might have corrected a wrong CSV value for some.
+# LIVE CHANGE: set to false to send every DACH company to the vendor.
+prefilter:
+  csv_industry_size: true

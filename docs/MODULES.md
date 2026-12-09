@@ -13,7 +13,7 @@ Rules and numbers come from CLAUDE.md and the kit in `data/`; decisions are in `
 |---|---|---|---|---|
 | 1 | clean | `gtm/clean.py` | raw CSV → one clean row per CSV line | done |
 | 2 | dedupe (+ twin match) | `gtm/dedupe.py` | clean rows → one row per company | done (2,978 rows → 2,702 companies) |
-| 3 | exclude pass 1 (no API) | `gtm/exclude.py` (`stage="csv"`) | customers, competitors, non-DACH, CSV pre-filter | todo |
+| 3 | exclude pass 1 (no API) | `gtm/exclude.py` (`stage="csv"`) | customers, competitors, non-DACH, CSV pre-filter | done (1,106 excluded, 1,596 kept) |
 | 4 | domain recovery + lookup | `gtm/enrich.py` | candidate domains, `/lookup`, follow `moved` once | todo |
 | 5 | exclude pass 2 (vendor data) | `gtm/exclude.py` (`stage="vendor"`) | vendor domain/name vs customers; vendor country/size/industry vs ICP | todo |
 | 6 | merge | `gtm/merge.py` | vendor wins, CSV fallback, `<field>_source` | todo |
@@ -111,7 +111,7 @@ Rules and numbers come from CLAUDE.md and the kit in `data/`; decisions are in `
 | `fill_twin_domains` | clean df | df + `domain_source` | copies a domain from a same name+city row (only if exactly one domain) | `run` |
 | `dedupe_key` | domain, name_key, city, row | key text | `domain:…` → `name:…\|city` → `row:N` | `run` |
 | `company_id` | key | `acc_` + 10 hex | stable ID from the key (same key → same ID every week) | `run` |
-| `merge_rows` | one company's rows, cfg | dict | exact headcount first; best value per field; join notes/sources; `source_rows` | `run` |
+| `merge_rows` | one company's rows, cfg | dict | exact headcount first; best value per field; join notes/sources; `source_rows`; `all_name_keys` (every name spelling, for exclusion) | `run` |
 | `run` | clean df, cfg | one row per company | twin fill → key → group → merge | `accounts.py` |
 
 **Data flow:** `fill_twin_domains → dedupe_key → groupby(key) → merge_rows (best_value, join_distinct, company_id) → one table`
@@ -130,3 +130,34 @@ Rules and numbers come from CLAUDE.md and the kit in `data/`; decisions are in `
 **Live changes:** which value wins → `merge_rows()` · what counts as the same company → `dedupe_key()` · keep more fields joined → `JOINED_COLUMNS`.
 
 **Tests:** `tests/test_dedupe.py`: Brandtwerk 5 → 3; unique domains and IDs; all 2,978 lines traceable in `source_rows`; best-value merge (city, exact count, notes); twin fill; ambiguous twin not filled; never merge on name alone; stable ID.
+
+### `gtm/exclude.py`: steps 3 and 5, exclude
+
+**What:** marks companies we must not contact (customers, competitors) or that aren't ICP (outside DACH, not-fit industry, size outside 10–500). Nothing is deleted: each excluded company keeps a plain-words `exclude_reason` and the `exclude_stage`; later steps skip them; export writes them to `excluded.csv`.
+**Where:** `dedupe → exclude (csv) → enrich → exclude (vendor, step 7 of the plan) → merge`
+**Result on the real file (stage csv):** 2,702 → 1,106 excluded, 1,596 kept (1,452 with a domain to look up, 144 without).
+
+| Function | Input | Output | What it does | Called by |
+|---|---|---|---|---|
+| `load_never_contact` | cfg (`exclusions`) | list of {kind, name, name_key, domain} | reads customers.csv + competitors.csv, cleaned like our rows | `run` |
+| `match_never_contact` | domain, all name keys, entries | reason / None | domain match → name match (one side blank) → "possible … – review" (both have different domains) | `csv_reason` |
+| `csv_reason` | one company, entries, cfg | reason / None | never-contact → country → (pre-filter) industry → size; first reason wins | `run` |
+| `run` | companies, cfg, stage | same rows + `exclude_reason`, `exclude_stage` | applies `csv_reason` to rows not excluded yet; logs counts per reason | `accounts.py` |
+
+**Data flow:** `load_never_contact → for each kept company: csv_reason (match_never_contact → country → industry → size) → exclude_reason`
+
+**Non-obvious lines**
+- `df[todo].apply(lambda row: csv_reason(...), axis=1)`: runs the function once per row (`axis=1` = rows, not columns).
+- `if pd.notna(high) and high < cfg["icp"]["employees_min"]`: "too small" only if even the top of the range is below 10, so "1-10" stays for the vendor to decide.
+- `str.split(" \\(").str[0].value_counts()`: groups reasons by their first words for the log ("outside DACH (NL)" → "outside DACH").
+- A kept company's reason is `NaN` (pandas' "missing"), not `None`; test with `pd.isna(...)`.
+
+**Rules and assumptions**
+- RULE (ICP.md): never contact customers/competitors; outside DACH, other industries, <10 or >500 are not a fit.
+- ASSUMPTION (open question 5): same name, different domain → "possible customer – review" (30 companies). Contacting a customer is worse than losing a lead.
+- Unknown country, industry or size are kept: the vendor decides in pass 2.
+- Pre-filter trade-off: the vendor might have corrected a wrong CSV industry/size; switch off with `prefilter.csv_industry_size: false`.
+
+**Live changes:** ICP size → `config.yaml: icp` · pre-filter → `prefilter.csv_industry_size` · new never-contact list → `exclusions` · reason wording → `csv_reason()` / `match_never_contact()`.
+
+**Tests:** `tests/test_exclude.py`: every never-contact case (domain, name with a blank side, possible-customer review, different name kept, empty name); every ICP rule and its "unknown stays" twin; pre-filter off; real traps (CertiFlow comma domain, AutoData, BrandtTec short name, Autodata Handel kept); nothing deleted.

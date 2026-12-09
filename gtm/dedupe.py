@@ -8,7 +8,8 @@ each field, and records which CSV lines were merged, so nothing is lost.
 Pipeline:  clean → THIS (dedupe) → exclude (stage "csv")
 
 Input columns: everything clean.run() makes (see common/columns.py).
-Output columns added: company_id, dedupe_key, domain_source, source_rows, row_count.
+Output columns added: company_id, dedupe_key, domain_source, source_rows, row_count,
+    all_name_keys (every name the company appeared under; exclude checks them all).
 One row per company; raw columns hold every distinct raw value, joined by " | ".
 
 Rules implemented (CLAUDE.md "Traps" → Duplicates; "domain recovery" 2a):
@@ -178,6 +179,9 @@ def merge_rows(rows: pd.DataFrame, cfg: dict) -> dict:
     # RULE (CLAUDE.md §5): never delete data silently; keep every note, source and raw value.
     for column, separator in JOINED_COLUMNS.items():
         merged[column] = join_distinct(rows[column], separator)
+    # Every spelling of the name: "brandttec" and "BrandtTec Medizintechnik AG" can be
+    # the same domain, and only the short one matches the customer "BrandtTec".
+    merged[C.ALL_NAME_KEYS] = join_distinct(rows[C.NAME_KEY], "|")
     merged[C.SOURCE_ROWS] = ",".join(str(r) for r in sorted(rows[C.SOURCE_ROW]))
     merged[C.ROW_COUNT] = len(rows)
     return merged
