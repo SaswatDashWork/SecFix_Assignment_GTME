@@ -26,7 +26,7 @@ import pandas as pd
 from common.config import PROJECT_ROOT, load_config
 from common import api_client
 from common.log import setup_logging
-from gtm import clean, dedupe, enrich, exclude, merge, score
+from gtm import clean, contacts, dedupe, enrich, exclude, merge, score
 
 log = logging.getLogger(__name__)
 
@@ -85,7 +85,7 @@ def main(argv: list[str] | None = None, output_dir: Path = OUTPUT_DIR) -> pd.Dat
     df = exclude.run(df, cfg, stage="vendor")      # step 5: re-check with vendor data
     df = merge.run(df, cfg)                        # step 6: vendor wins, CSV fallback
     df = score.run(df, cfg)                        # step 7: points, reason, rank
-    # df = contacts.run(df, cfg)                   # step 8: 1-3 contacts for the top N
+    df, people = contacts.run(df, cfg, client)     # step 8: 1-3 contacts for this week's accounts
     # export.run(df, cfg, output_dir)              # step 9: CSVs + weekly upsert
 
     api_client.log_summary(client)                 # calls per stage, cache hits, quota left

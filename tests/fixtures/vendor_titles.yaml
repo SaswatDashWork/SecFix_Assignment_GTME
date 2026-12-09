@@ -1,0 +1,46 @@
+# Every distinct job title the vendor returned in the full run on 9 Dec 2026
+# (snapshot 1, 553 contacts, 325 companies), with the persona it must map to.
+# Built from output/gtm.sqlite (people pages). When a new title shows up, add it here
+# AND to config.yaml title_rules; test_contacts_titles.py then proves the rule works.
+"Assistant to the CEO": excluded           # contains "CEO": exclusions must win
+"Praktikant Marketing": excluded
+"HR Manager": excluded
+"Office Manager": excluded
+"Marketing Manager": excluded
+"Sales Manager": excluded
+"Account Executive": excluded
+"Working Student IT": excluded             # contains "IT": exclusions must win
+"Customer Success Manager": not_persona
+"Software Engineer": not_persona
+"Product Manager": not_persona
+"Kaufmännischer Leiter": not_persona
+"Head of Operations": not_persona
+"COO": not_persona
+"CFO": not_persona
+"Security Engineer": not_persona           # a security role, but not a personas.md persona
+"Datenschutzbeauftragter": not_persona
+"Geschäftsführer": exec
+"Geschäftsführerin": exec
+"Co-Founder & CEO": exec
+"Managing Director": exec
+"Founder": exec
+"CEO": exec
+"Co-Founder & CTO": exec                   # founder → exec (personas.md lists Founder with CEO/MD)
+"Head of Engineering": tech
+"CTO": tech
+"Chief Technology Officer": tech
+"VP Engineering": tech
+"Head of IT & Infrastructure": it
+"IT Manager": it
+"IT-Leiter": it
+"Head of IT": it
+"Leiter IT": it
+"Teamlead IT": it
+"Information Security Officer": security
+"CISO": security
+"IT Security Manager": security            # contains "IT Manager": security is checked first
+"Informationssicherheitsbeauftragter": security
+"Qualitätsmanager": quality
+"Compliance Manager": quality
+"Quality & Compliance Manager": quality
+"Head of Quality": quality

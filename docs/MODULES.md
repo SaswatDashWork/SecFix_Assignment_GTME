@@ -18,7 +18,7 @@ Rules and numbers come from CLAUDE.md and the kit in `data/`; decisions are in `
 | 5 | exclude pass 2 (vendor data) | `gtm/exclude.py` (`stage="vendor"`) | vendor domain/name vs customers; vendor country/size/industry vs ICP | done (91 more excluded, 1,505 kept) |
 | 6 | merge | `gtm/merge.py` | vendor wins, CSV fallback, `<field>_source` | done |
 | 7 | score + reason | `gtm/score.py` | points + plain-words reason, ranked | done (1,505 ranked; Brandtwerk Software #1) |
-| 8 | contacts | `gtm/contacts.py` | top N only: title → persona, 1–3 contacts; no contact → backlog | todo |
+| 8 | contacts | `gtm/contacts.py` | top N only: title → persona, 1–3 contacts; no contact → backlog | done (300 assigned, 553 contacts) |
 | 9 | export + weekly upsert | `gtm/export.py` | `output/accounts.csv`, `contacts.csv`, `excluded.csv` | todo |
 | – | orchestrator | `gtm/accounts.py` | runs steps 1–9 in order | done (runs clean; other steps added as built) |
 | – | shared code | `common/` | config, columns, logging, SQLite cache, API client | done |
@@ -333,3 +333,51 @@ Rules and numbers come from CLAUDE.md and the kit in `data/`; decisions are in `
 **Live changes:** add a scoring signal → `config.yaml: scoring.signals` + `find_signals()` + `signal_names()` + `build_reason()` · change a weight or band → `config.yaml: scoring` · funding window / keywords → `config.yaml: signals`.
 
 **Tests:** `tests/test_score.py`: base company; all three signals with exact reason; each signal edge (12 vs 13 months, backend role, German security title, German automotive label, has TISAX); ISO lowers not excludes; notes nudge + flag; "already has ISO?" vs vendor; source nudge; unknown size + CSV range; deterministic reason; rank order with tie-breaks and excluded rows unranked.
+
+### `gtm/contacts.py`: step 8, contacts
+
+**What:** walks down the ranked list from rank 1 and, for each account, reads the vendor's people page by page, maps each title to a persona, drops unusable people, and picks the best 1–3. No usable contact → `no_contact` and the next account takes the slot. Stops when capacity (3 × 25 × 4 = 300) is filled, or after `people.max_accounts` tries.
+**Where:** `score → contacts → export`. Returns two tables: accounts (+ `account_status`, `contact_count`) and contacts (one row per person).
+**Real run:** 325 tried → 300 assigned, 25 no_contact, rest backlog; 553 contacts; 505 calls; rerun 0 calls. Brandtwerk Software → CEO, CTO, Head of IT.
+
+**Title → persona (`config.yaml: title_rules`)**
+1. `normalize_title`: lowercase, remove "(m/w/d)", `& / - ,` → spaces, umlauts → ae/oe/ue, German feminine → masculine ("Geschäftsführerin" → "geschaeftsfuehrer").
+2. `exclude` first: "Assistant to the CEO" and "Working Student IT" contain persona words, so exclusions must win.
+3. Personas top to bottom, most specific first: `security` before `it` ("IT Security Manager" contains "IT Manager").
+4. `not_personas` (CFO, COO, engineers, Datenschutzbeauftragter, …) → "not_persona".
+5. Anything else → "unmapped", logged as a WARNING with counts so a rule can be added.
+Matching is **whole words** (`\b`): "cto" must not match "director".
+
+**Which persona order (personas.md, `config.yaml: people`)**: ≤100 employees → exec, tech, it. Larger → security, it, tech, quality. Within that: email verified > catch_all/unknown > no email (LinkedIn only), then most recently verified.
+
+| Function | Input | Output | What it does | Called by |
+|---|---|---|---|---|
+| `normalize_title` | title | normalized text | the cleaning in step 1 above | `map_title` |
+| `has_keyword` | title, keywords | bool | whole-word match | `map_title` |
+| `map_title` | title, rules | persona / excluded / not_persona / unmapped | steps 2–5 above | `usable_contacts`, tests |
+| `persona_order` | employees, cfg | persona list | ≤100 vs larger | `pick_contacts` |
+| `usable_contacts` | people, cfg, Counter | usable people + persona | drops left, invalid email, non-personas, no email+no LinkedIn; counts unmapped | `fetch_contacts` |
+| `pick_contacts` | usable, employees, cfg | ≤3 people | sorts by persona order, email, recency | `fetch_contacts` |
+| `fetch_contacts` | client, vendor_id, … | contacts / None | page by page until 3 matches or last page; None = API problem | `run` |
+| `contact_row` | person, company_id, rank | dict | one contact-table row; `phone` always blank | `run` |
+| `capacity` | cfg | int | bdrs × accounts_per_day × days | `run` |
+| `run` | ranked companies, cfg, client | (accounts, contacts) | fills the slots; no_contact → next account | `accounts.py` |
+
+**Data flow:** `run → for each ranked account until 300 assigned: fetch_contacts (fetch page → usable_contacts (map_title) → pick_contacts → next page?) → assigned / no_contact → contact_row`
+
+**Non-obvious lines**
+- `re.search(rf"\b{re.escape(keyword)}\b", title)`: `\b` = word boundary; `re.escape` makes characters like "." literal.
+- `re.sub(r"\(\s*[mwfd](\s*/\s*[mwfd])*\s*\)", " ", value)`: removes "(m/w/d)", "(w/m/d)", "(f/m/d)".
+- `(r"erin\b", "er")`: "leiterin" → "leiter", only at the end of a word.
+- `while page and len(pick_contacts(...)) < max_contacts`: keep reading pages until there are 3 good matches; `next_page` is None on the last page.
+- `if chosen is None: continue`: an API problem leaves the account in the backlog (not cached, retried next run) instead of wrongly calling it "no contact".
+
+**Rules and assumptions**
+- RULE (personas.md): 1–3 contacts, persona order by size, not useful: assistants, students, interns, sales, marketing, HR, people who left.
+- RULE (CLAUDE.md): exclusions first; drop invalid emails; verified > catch_all/unknown, then recency; people calls only for this week's accounts; unmapped titles logged.
+- RULE (brief): phone column blank (the vendor has none) → README gap + next step.
+- ASSUMPTION: CFO, COO, Datenschutzbeauftragter, engineers, product, ops are not personas; "Co-Founder & CTO" → exec; unknown size → small-company order.
+
+**Live changes:** BDR capacity → `config.yaml: capacity` · add a persona title → `config.yaml: title_rules.personas` (and the expected persona in `tests/fixtures/vendor_titles.yaml`) · persona order / size cut → `config.yaml: people`.
+
+**Tests:** `tests/test_contacts.py`: normalization; ~30 titles incl. traps (assistant to the CEO, working student IT, director ≠ CTO); dropping left/invalid/unreachable/non-personas; pick order for small and large companies; reading past page 1; no-contact account replaced by the next; API failure → backlog. `tests/test_contacts_titles.py`: all 42 real vendor titles (table in `tests/fixtures/vendor_titles.yaml`) + a check that the local cache has no title missing from that table.

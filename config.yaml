@@ -392,3 +392,61 @@ signals:
   security_role_keywords: ["security", "sicherheit", "ciso", "isms", "isb", "iso 27001", "tisax"]
   # An industry label counts as automotive if it contains one of these (lowercase).
   automotive_keywords: ["automotive", "automobil", "fahrzeug", "kfz", "motor vehicle", "autozulieferer"]
+
+# --- BDR capacity ----------------------------------------------------------------
+# Source: CLAUDE.md / brief: 3 BDRs x 25 new accounts a day x 4 days = 300 a week.
+# LIVE CHANGE: change BDR capacity here.
+capacity:
+  bdrs: 3
+  accounts_per_day: 25
+  days: 4
+
+# --- People / personas -------------------------------------------------------------
+# Source: personas.md. "1-3 good contacts per company are enough."
+#   up to ~100 employees: CEO / Founder / Managing Director, then CTO, then Head of IT
+#   larger: CISO / Information Security Officer, Head of IT, CTO, Head of Quality or Compliance
+people:
+  small_company_max_employees: 100
+  order_small: [exec, tech, it]
+  order_large: [security, it, tech, quality]
+  # ASSUMPTION: unknown size -> the small-company order (most companies in the list are small).
+  max_contacts: 3
+  # Safety cap: never try more than this many accounts to fill this week's list.
+  max_accounts: 450
+  # Contact ranking inside the persona order: email status (lower = better), then recency.
+  email_status_rank: {verified: 0, catch_all: 1, unknown: 1}
+
+# Title -> persona. Titles are normalized first (lowercase, gender tags like (m/w/d)
+# removed, & / - , turned into spaces, umlauts -> ae/oe/ue, German feminine forms
+# -> masculine). Keywords are written in that normalized form and match WHOLE WORDS
+# ("cto" must not match "director").
+# Checked in this order: exclude (wins) -> personas top to bottom -> not_personas -> "unmapped".
+# LIVE CHANGE: a new persona title goes into the right list below.
+title_rules:
+  # personas.md "Not useful": assistants, working students, interns, sales, marketing, HR.
+  # Checked FIRST: "Assistant to the CEO" contains "CEO"; "Working Student IT" contains "IT".
+  exclude: [assistant, assistenz, assistentin, werkstudent, working student, student, intern, praktikant,
+            trainee, azubi, auszubildender, sales, vertrieb, account executive, account manager,
+            business development, marketing, hr, human resources, personal, personalleiter,
+            personalreferent, recruiting, recruiter, talent acquisition, office manager]
+  personas:                       # most specific first: "IT Security Manager" contains "IT Manager"
+    security: [ciso, chief information security officer, information security officer,
+               informationssicherheitsbeauftragter, it security manager, head of information security,
+               head of security, leiter informationssicherheit, isb, security officer]
+    exec: [ceo, chief executive officer, geschaeftsfuehrer, managing director, founder, co founder,
+           gruender, mitgruender, inhaber, owner, vorstand, vorstandsvorsitzender]
+    tech: [cto, chief technology officer, vp engineering, head of engineering, technischer leiter,
+           technischer geschaeftsfuehrer, leiter entwicklung, head of development]
+    it: [head of it, it leiter, leiter it, it manager, teamlead it, teamleiter it, it verantwortlicher,
+         cio, chief information officer, it director, leiter edv, edv leiter]
+    quality: [head of quality, qualitaetsmanager, qualitaetsmanagement, leiter qualitaetsmanagement,
+              quality manager, quality compliance, compliance manager, head of compliance,
+              compliance officer]
+  # Real roles that are NOT personas (personas.md doesn't list them). Labelled "not_persona"
+  # instead of "unmapped", so the log only lists titles nobody has decided on yet.
+  # ASSUMPTION (-> README): CFO, COO, Datenschutzbeauftragter, engineers, product, ops.
+  not_personas: [cfo, chief financial officer, coo, chief operating officer, kaufmaennischer leiter,
+                 datenschutzbeauftragter, data protection officer, security engineer, software engineer,
+                 backend engineer, frontend engineer, developer, entwickler, product manager,
+                 product owner, customer success, head of operations, operations manager, controller,
+                 buchhaltung, accountant]

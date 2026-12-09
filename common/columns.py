@@ -84,3 +84,19 @@ FLAGS = "flags"                    # things the BDR should know or check
 LIKELY_NEED = "likely_need"        # e.g. "TISAX (likely AL2)" or "ISO 27001"
 PRIORITY = "priority"              # A / B / C from score bands
 RANK = "rank"                      # 1 = contact first; blank for excluded companies
+
+# --- Columns added by gtm/contacts.py ------------------------------------------
+ACCOUNT_STATUS = "account_status"  # assigned (this week) / no_contact / backlog
+CONTACT_COUNT = "contact_count"
+# Contact table (one row per person; joins to accounts on company_id)
+PERSON_ID = "person_id"            # vendor person id, e.g. cmp_09001_p03 (stable key for the upsert)
+FIRST_NAME = "first_name"
+LAST_NAME = "last_name"
+TITLE = "title"
+PERSONA = "persona"                # exec / tech / it / security / quality
+EMAIL = "email"
+EMAIL_STATUS = "email_status"      # verified / catch_all / unknown
+LINKEDIN_URL = "linkedin_url"
+PHONE = "phone"                    # always blank: the vendor has no phone field (README gap)
+LAST_VERIFIED_DAYS = "last_verified_days_ago"
+CONTACT_RANK = "contact_rank"      # 1 = contact first at this company
