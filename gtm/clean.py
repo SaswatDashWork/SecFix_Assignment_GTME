@@ -13,12 +13,14 @@ Output columns: source_row, company_name, name_key, domain, linkedin_slug,
     industry_group, source, notes, website_raw, country_raw, employees_raw.
 
 Rules implemented:
-    ICP.md: DACH only → country spellings mapped to ISO codes (config `countries`).
+    ICP.md: DACH only → country spellings mapped to ISO codes (cfg["countries"]:
+        every English/German name + ISO code, plus config `country_aliases`).
     ICP.md: industry groups tech / tech_near / not_fit (config `industry_groups`).
     CLAUDE.md "Traps": comma domains, emails, LinkedIn URLs, employee formats.
 
 LIVE CHANGES:
-    New country spelling → config.yaml `countries`.
+    New country spelling → config.yaml `country_aliases` (official names in
+                           reference/countries.yaml, generated).
     New industry label    → config.yaml `industry_groups`.
     New legal form        → config.yaml `legal_forms`.
     New employee format   → parse_employees() (+ a test).
@@ -210,25 +212,51 @@ def name_key(name: str | None, legal_forms: list[str]) -> str:
     return re.sub(r"[\W_]+", " ", value).strip()
 
 
+def normalize_label(label: str) -> str:
+    """Reduce an industry label to a form where small spelling differences vanish.
+
+    Args:
+        label: any industry label.
+    Returns:
+        Lowercase words separated by single spaces; "&", "and", "und" removed;
+        umlauts spelled out; hyphens, slashes and commas become spaces.
+    Example:
+        normalize_label("IT Services & Consulting")    -> "it services consulting"
+        normalize_label("IT Services and Consulting")  -> "it services consulting"
+        normalize_label("IT-Dienstleistungen")         -> "it dienstleistungen"
+        normalize_label("Öffentliche Verwaltung")      -> "oeffentliche verwaltung"
+    Called by: industry_group().
+    """
+    value = label.strip().lower()
+    for umlaut, plain in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")):
+        value = value.replace(umlaut, plain)
+    words = re.split(r"[\W_]+", value)              # split on anything that isn't a letter/digit
+    # "and"/"und" and "&" (already split away above) carry no meaning for matching.
+    return " ".join(w for w in words if w and w not in ("and", "und"))
+
+
 def industry_group(raw: str | None, groups: dict[str, list[str]]) -> str:
     """Map an industry label to its ICP group.
 
     Args:
-        raw: an industry label (CSV or vendor), e.g. "Maschinenbau".
+        raw: an industry label (CSV, vendor or a future list), e.g. "Maschinenbau".
         groups: config `industry_groups` (group → list of labels).
     Returns:
         "tech", "tech_near", "not_fit" or "unknown".
     Example:
         industry_group("Maschinenbau", cfg["industry_groups"]) -> "tech_near"
-    Edge cases: matching ignores case; blank or unlisted → "unknown" (kept, the
+        industry_group("Computer and Network Security", ...) -> "tech"
+            (config says "Computer & Network Security")
+    Edge cases: both sides go through normalize_label(), so case, "&"/"and"/"und",
+        hyphens and umlauts don't matter; blank or unlisted → "unknown" (kept, the
         vendor's industry decides later).
-    Called by: run(); later merge (vendor industry).
+    Called by: run(); dedupe; later merge (vendor industry).
     """
-    if not isinstance(raw, str):
+    if not isinstance(raw, str) or not raw.strip():
         return "unknown"
-    value = raw.strip().lower()
+    value = normalize_label(raw)
     for group, labels in groups.items():
-        if value in [label.lower() for label in labels]:
+        if value in [normalize_label(label) for label in labels]:
             return group
     return "unknown"
 

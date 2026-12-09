@@ -3,32 +3,43 @@
 
 # --- Countries --------------------------------------------------------------
 # Source: ICP.md ("Germany, Austria or Switzerland (DACH)").
-# Keys: every spelling found in data/companies.csv, trimmed and lowercased
-# (the code trims + lowercases the raw value before looking it up).
-# Values: ISO 3166 country codes (UK -> GB is the official code).
-countries:
-  germany: "DE"
-  deutschland: "DE"
-  ger: "DE"
-  de: "DE"
-  austria: "AT"
-  österreich: "AT"
-  at: "AT"
-  switzerland: "CH"
-  schweiz: "CH"
-  suisse: "CH"
-  ch: "CH"
-  netherlands: "NL"
-  nl: "NL"
-  france: "FR"
-  fr: "FR"
-  united kingdom: "GB"
-  uk: "GB"
-  poland: "PL"
-  pl: "PL"
-  united states: "US"
-  usa: "US"
-  us: "US"
+# Every official country name in English and German, plus ISO codes (1,300+
+# spellings), is in reference/countries.yaml (generated, don't edit by hand).
+# load_config() merges it with the aliases below into cfg["countries"].
+# Keys are lowercase (the code trims + lowercases the raw value before looking it up).
+countries_file: "reference/countries.yaml"
+
+# Informal spellings that are not official names. Seen in data/companies.csv:
+# ger, uk, suisse. The rest are common ones a future list may use.
+# LIVE CHANGE: a new country spelling goes here.
+country_aliases:
+  ger: "DE"            # sports code (IOC), seen in the CSV
+  brd: "DE"            # Bundesrepublik Deutschland
+  allemagne: "DE"      # French
+  germania: "DE"       # Italian
+  autriche: "AT"       # French
+  suisse: "CH"         # French, seen in the CSV
+  svizzera: "CH"       # Italian
+  svizra: "CH"         # Romansh
+  sui: "CH"            # sports code (IOC)
+  helvetia: "CH"
+  swiss: "CH"
+  uk: "GB"             # seen in the CSV; the ISO code is GB
+  great britain: "GB"
+  england: "GB"
+  scotland: "GB"
+  wales: "GB"
+  northern ireland: "GB"
+  großbritannien: "GB"
+  grossbritannien: "GB"
+  america: "US"
+  u.s.: "US"
+  u.s.a.: "US"
+  amerika: "US"
+  holland: "NL"
+  russia: "RU"
+  russland: "RU"
+  turkey: "TR"
 
 dach: ["DE", "AT", "CH"]
 
@@ -55,13 +66,27 @@ legal_forms:
   - "ltd"
 
 # --- Industry groups --------------------------------------------------------
-# Source: ICP.md. Every label in companies.csv (59) is listed exactly once.
-# Matching is case-insensitive. Blank or unlisted labels -> "unknown"
-# (kept; the vendor's industry decides later).
+# Source: ICP.md. Maps an industry label (CSV, vendor or a future list) to an ICP group.
+# Matching is forgiving (clean.normalize_label): case, "&"/"and"/"und", hyphens,
+# slashes and umlauts are ignored, so "IT Services & Consulting" =
+# "IT Services and Consulting" and "IT-Dienstleistungen" = "IT Dienstleistungen".
+# Blank or unlisted labels -> "unknown": kept, the vendor's industry decides.
+# Labels that are genuinely unclear (Telecommunications, Wholesale, ...) are
+# deliberately NOT listed, so they stay "unknown" instead of being guessed.
+#
+# Where each label comes from:
+#   csv     = seen in data/companies.csv (all 59 are here)
+#   vendor  = returned by the vendor API (all 16 seen on 9 Dec are here)
+#   li      = LinkedIn Industry Codes V2, read verbatim on learn.microsoft.com (9 Dec)
+#   li-old  = deprecated LinkedIn V1 label, read verbatim there (still in old exports)
+#   li?     = LinkedIn label not verified on that page (it was too long to read whole)
+#   de      = common German business term
 # ASSUMPTIONS (-> README) are marked with "# assumption".
+# LIVE CHANGE: a new label goes into the right group below.
 industry_groups:
-  # "tech companies (software, SaaS, IT services, cybersecurity, fintech)"
+  # ICP.md: "tech companies (software, SaaS, IT services, cybersecurity, fintech)"
   tech:
+    # csv
     - "Software"
     - "IT/Software"
     - "Computer Software"
@@ -81,9 +106,37 @@ industry_groups:
     - "Fintech / Software"
     - "Financial Software"
     - "Automotive Software"      # assumption: software first; automotive matters for the TISAX signal later
-  # "tech-near industries (automotive suppliers, machinery and manufacturing,
-  #  medical devices, electronics)"
+    # vendor
+    - "Software / SaaS"
+    - "IT Services & Consulting" # assumption: same as IT Consulting above
+    - "Cybersecurity"
+    # li-old
+    - "Information Technology and Services"
+    - "Computer Networking"
+    - "Computer Hardware"        # assumption: hardware makers are tech
+    # li?
+    - "IT Services and IT Consulting"
+    - "Technology, Information and Internet"
+    - "Data Infrastructure and Analytics"
+    - "IT System Custom Software Development"
+    - "Internet"
+    - "Information Services"
+    # de
+    - "Softwarehersteller"
+    - "Softwareunternehmen"
+    - "IT-Dienstleister"
+    - "IT-Beratung"              # assumption: like IT Consulting
+    - "Informationstechnologie"
+    - "Cybersicherheit"
+    - "Informationssicherheit"
+    - "Finanztechnologie"
+    - "Rechenzentrum"
+    - "Cloud"
+    - "Cloud Computing"
+  # ICP.md: "tech-near industries (automotive suppliers, machinery and
+  #  manufacturing, medical devices, electronics)"
   tech_near:
+    # csv
     - "Automotive"
     - "Automobilzulieferer"
     - "Fahrzeugbau"              # assumption: vehicle building counts as automotive
@@ -97,9 +150,53 @@ industry_groups:
     - "Electronics"
     - "Elektrotechnik"           # assumption: electrical engineering = electronics
     - "Semiconductors"           # assumption: part of electronics
-  # "Other industries, e.g. construction, retail, agencies, consulting firms,
-  #  hospitals, banks and insurance, education"
+    # vendor
+    - "Machinery & Manufacturing"
+    - "Automotive Supplier"
+    - "Electronics & Semiconductors"
+    # li-old
+    - "Mechanical or Industrial Engineering"
+    - "Consumer Electronics"
+    - "Aviation & Aerospace"     # assumption: manufacturing, like automotive
+    # li?
+    - "Motor Vehicle Manufacturing"
+    - "Motor Vehicle Parts Manufacturing"
+    - "Industrial Machinery Manufacturing"
+    - "Automation Machinery Manufacturing"
+    - "Machinery Manufacturing"
+    - "Medical Equipment Manufacturing"
+    - "Appliances, Electrical, and Electronics Manufacturing"
+    - "Computers and Electronics Manufacturing"
+    - "Semiconductor Manufacturing"
+    - "Electrical Equipment Manufacturing"
+    - "Measuring and Control Instrument Manufacturing"
+    - "Aviation and Aerospace Component Manufacturing"
+    - "Electrical/Electronic Manufacturing"
+    # de
+    - "Automobilindustrie"
+    - "Automobilzulieferindustrie"
+    - "Kfz-Zulieferer"
+    - "Autozulieferer"
+    - "Anlagenbau"
+    - "Maschinen- und Anlagenbau"
+    - "Sondermaschinenbau"
+    - "Industrieautomation"
+    - "Automatisierungstechnik"
+    - "Medizinprodukte"
+    - "Elektronik"
+    - "Elektronikfertigung"
+    - "Halbleiter"
+    - "Halbleiterindustrie"
+    - "Fertigung"
+    - "Produktion"
+    - "Industrielle Fertigung"
+    - "Luft- und Raumfahrt"      # assumption: like Aviation & Aerospace
+    - "Mess- und Regeltechnik"
+  # ICP.md: "Other industries, e.g. construction, retail, agencies, consulting
+  #  firms, hospitals, banks and insurance, education". "e.g." = examples, so other
+  #  clear non-tech sectors (government, legal, hospitality, real estate) are here too.
   not_fit:
+    # csv
     - "Bau"
     - "Bauwesen"
     - "Construction"
@@ -126,6 +223,87 @@ industry_groups:
     - "Logistik"                 # assumption: not named in the ICP -> other industry
     - "Logistics"                # assumption
     - "Transport"                # assumption
+    # vendor
+    - "Retail & E-commerce"
+    - "Healthcare Provider"
+    - "Banking & Insurance"
+    # li (read verbatim)
+    - "Building Construction"
+    - "Nonresidential Building Construction"
+    - "Residential Building Construction"
+    - "Civil Engineering"
+    - "Specialty Trade Contractors"
+    - "Higher Education"
+    - "Primary and Secondary Education"
+    - "E-Learning Providers"     # assumption: LinkedIn files these under Education
+    - "Professional Training and Coaching"
+    - "Technical and Vocational Training"
+    - "Capital Markets"
+    - "Investment Banking"
+    - "Investment Management"
+    - "Venture Capital and Private Equity Principals"
+    - "Hospitality"
+    - "Restaurants"
+    - "Food and Beverage Services"
+    - "Hotels and Motels"
+    - "Non-profit Organizations"
+    - "Truck Transportation"
+    - "Warehousing and Storage"
+    - "Maritime Transportation"
+    - "Rail Transportation"
+    - "Postal Services"
+    # li-old
+    - "Outsourcing/Offshoring"   # assumption: services firm, not tech
+    - "Non-profit Organization Management"
+    # li?
+    - "Insurance"
+    - "Hospitals and Health Care"
+    - "Hospitals"
+    - "Medical Practices"
+    - "Advertising Services"
+    - "Business Consulting and Services"
+    - "Transportation, Logistics, Supply Chain and Storage"
+    - "Logistics and Supply Chain"
+    - "Government Administration"
+    - "Legal Services"
+    - "Law Practice"
+    - "Real Estate"
+    - "Education Management"
+    - "Retail Apparel and Fashion"
+    - "Online and Mail Order Retail"
+    - "Marketing Services"
+    # de
+    - "Baugewerbe"
+    - "Bauindustrie"
+    - "Hochbau"
+    - "Tiefbau"
+    - "Handel"                   # assumption: "trade" in German usually means retail/wholesale
+    - "Onlinehandel"
+    - "Versandhandel"
+    - "Marketingagentur"
+    - "Agentur"
+    - "Beratung"
+    - "Managementberatung"
+    - "Strategieberatung"
+    - "Klinik"
+    - "Gesundheitswesen"
+    - "Bank"
+    - "Banken"
+    - "Bankwesen"
+    - "Versicherungen"
+    - "Finanzdienstleistungen"
+    - "Universität"
+    - "Schule"
+    - "Weiterbildung"
+    - "Spedition"
+    - "Öffentliche Verwaltung"
+    - "Behörde"
+    - "Rechtsberatung"
+    - "Kanzlei"
+    - "Gastronomie"
+    - "Hotellerie"
+    - "Immobilien"
+    - "Gemeinnützige Organisation"
 
 # --- ICP size -----------------------------------------------------------------
 # Source: ICP.md ("Size: 10–500 employees"; not a fit: "Fewer than 10 or more than 500").
