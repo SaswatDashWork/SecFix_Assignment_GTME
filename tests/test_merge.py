@@ -70,3 +70,10 @@ def test_run_keeps_csv_copies():
     row = out.iloc[0]
     assert (row["employees_min"], row["employees_min_csv"]) == (114, 51)
     assert (row["company_name"], row["company_name_csv"]) == ("Firm Software GmbH", "Firm GmbH")
+
+
+@pytest.mark.parametrize("source", ["derived+vendor_verified", "ai+vendor_verified"])
+def test_guessed_domain_keeps_its_source(source):
+    """A guessed domain the vendor confirmed stays labelled as guessed (score flags it; README trust)."""
+    out = merge.merge_row(company(domain_source=source), CFG)
+    assert (out["domain"], out["domain_source"]) == ("firm.de", source)

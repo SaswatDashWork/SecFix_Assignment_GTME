@@ -71,6 +71,9 @@ def merge_row(row: pd.Series, cfg: dict) -> dict:
     domain, domain_source = first_known((row[C.MOVED_TO], "vendor (moved)"),
                                         (row[C.VENDOR_DOMAIN], "vendor"),
                                         (row[C.DOMAIN], row[C.DOMAIN_SOURCE]))
+    # A guessed domain the vendor confirmed keeps its "guessed" label, so score.py can flag it.
+    if domain == row[C.DOMAIN] and str(row[C.DOMAIN_SOURCE]).endswith("+vendor_verified"):
+        domain_source = row[C.DOMAIN_SOURCE]
     name, name_source = first_known((row[C.VENDOR_NAME], "vendor"), (row[C.COMPANY_NAME], "csv"))
     city, city_source = first_known((row[C.VENDOR_CITY], "vendor"), (row[C.CITY], "csv"))
 
@@ -98,6 +101,11 @@ def merge_row(row: pd.Series, cfg: dict) -> dict:
         # optional AI step) can classify it later.
         industry, industry_source = first_known((row[C.VENDOR_INDUSTRY], "vendor"), (row[C.INDUSTRY_RAW], "csv"))
         group = "unknown"
+        # Optional AI group (--ai): used only when nobody else could place the label, and
+        # only above ai.min_confidence (CLAUDE.md). .get: the column exists only with --ai.
+        ai_group, confidence = row.get(C.AI_INDUSTRY_GROUP), row.get(C.INDUSTRY_CONFIDENCE)
+        if ai_group not in (None, "unknown") and confidence >= cfg["ai"]["min_confidence"]:
+            group, industry_source = ai_group, "ai"
 
     return {
         C.COMPANY_NAME: name, C.NAME_SOURCE: name_source,
