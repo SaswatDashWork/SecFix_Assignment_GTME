@@ -1,9 +1,10 @@
-"""Tests for gtm/clean.py."""
+"""Tests for gtm/clean.py: one test per cleaning rule and per trap in companies.csv."""
 import pytest
 
 from common.config import PROJECT_ROOT, load_config
-from gtm.clean import (clean_companies, clean_domain, country_from_tld, industry_group, name_key,
-                       normalize_country, parse_employees, read_companies)
+from gtm import clean
+from gtm.clean import (clean_domain, country_from_tld, industry_group, name_key, normalize_country,
+                       parse_employees, parse_linkedin_slug, read_companies)
 
 CFG = load_config()
 
@@ -36,6 +37,16 @@ def test_clean_domain_without_a_usable_domain_gives_none(raw):
 ])
 def test_country_from_tld(domain, expected):
     assert country_from_tld(domain) == expected
+
+
+@pytest.mark.parametrize("raw, expected", [
+    ("https://www.linkedin.com/company/holzwareanalytics/", "holzwareanalytics"),
+    ("linkedin.com/company/Blauworks", "blauworks"),
+    ("firm.de", None), ("", None), (None, None),
+])
+def test_parse_linkedin_slug(raw, expected):
+    """LinkedIn URLs keep their slug for domain recovery; normal websites give None."""
+    assert parse_linkedin_slug(raw) == expected
 
 
 # All 25 spellings found in data/companies.csv, with the code we expect.
@@ -115,10 +126,11 @@ def test_industry_group(raw, expected):
 @pytest.fixture(scope="module")
 def cleaned():
     """The real kit file, cleaned once and shared by the tests below."""
-    return clean_companies(read_companies(PROJECT_ROOT / "data" / "companies.csv"), CFG)
+    return clean.run(read_companies(PROJECT_ROOT / "data" / "companies.csv"), CFG)
 
 
-def test_clean_companies_keeps_every_row(cleaned):
+def test_run_keeps_every_row(cleaned):
+    """Clean never drops or merges rows (that is dedupe's job)."""
     assert len(cleaned) == 2978
     assert cleaned["source_row"].iloc[0] == 2      # line 1 of the file is the header
     assert cleaned["source_row"].is_unique
@@ -128,3 +140,11 @@ def test_brandtwerk_rows_give_three_domains(cleaned):
     rows = cleaned[cleaned["name_key"].str.startswith("brandtwerk")]
     assert len(rows) == 5
     assert set(rows["domain"]) == {"brandtwerk-software.de", "brandtwerk.de", "brandtwerkdigital.io"}
+
+
+def test_every_linkedin_row_gets_a_slug_and_no_domain(cleaned):
+    """All 116 LinkedIn website values (checked with grep) give a slug and never a domain."""
+    linkedin = cleaned[cleaned["website_raw"].str.contains("linkedin", case=False)]
+    assert len(linkedin) == 116
+    assert linkedin["linkedin_slug"].notna().all()
+    assert linkedin["domain"].isna().all()

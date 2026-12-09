@@ -37,6 +37,11 @@ _Any assistant (Claude Code or Copilot) reads this first and updates it after ea
 ## Decisions log (becomes the README "Decisions" section)
 
 - **Python 3.13, not 3.15.** 3.15 is very new and prebuilt packages (pillow, playwright) may be missing. 3.13 was already installed. Note: `python3` points to different versions in different shells (pyenv 3.11.9 vs Homebrew 3.15), so always create the venv with `python3.13` explicitly.
+- **Open questions → assumptions (9 Dec, CLAUDE.md §10), until Secfix answers:**
+  - Q5: a name matches a customer but the domain differs (AutoData GmbH `autodata.tech` vs customer `autodata.com`) → excluded as "possible customer – review". Contacting a customer is worse than losing one lead.
+  - Q6: not-fit industry or size → excluded with a reason, not ranked low. Unknown size or industry stays until the vendor data decides.
+  - Q7: the vendor has no phone numbers → email + LinkedIn are enough for now; phone column stays empty; phone enrichment goes under "build next".
+  - Q9: companies without a website get candidate domains (twin row, LinkedIn slug, name slug, first word × TLDs; optional AI last), each kept only after a vendor `/lookup` name match; labelled `domain_source`, calls count against the quota.
 - **Kit lives in `data/`**, not edited. Our pinned `requirements.txt` is in the root; the kit's file uses `>=` and covers only the kit.
 - **"Next week's file"** ([BRIEF.md:35](BRIEF.md)) is a new raw CSV run through the same single command. The vendor's `DATANEST_SNAPSHOT=2` (found only in `app.py`, not documented) also changes vendor data. Test the weekly upsert with both a made-up week-2 CSV and snapshot 2.
 - **Merge rule:** a blank or lower-trust value never overwrites a good one. The vendor beats the CSV; record `<field>_source`.
