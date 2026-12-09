@@ -117,7 +117,7 @@ Blank values and blank-like ones ("-", "n/a", "unknown") are never sent.
 - **Domains (optional):** the same web step may propose a domain for the 26 companies with no domain found; it is used only after a vendor `/lookup` name match, like every other guess.
 - **Tests:** mocked Claude/web responses only: finding on own domain accepted; lookalike company on another domain rejected; low confidence ignored in score; never overwrites vendor; cached rerun = 0 calls; switched off = identical output.
 - **Meanwhile in step 8 (plain code):** `likely_need` from existing data (automotive + no TISAX → "TISAX AL2"; tech + no ISO 27001 → "ISO 27001"; has ISO 27001 → "lower priority"). Web findings will feed the same function later.
-- **CLAUDE.md conflict to resolve:** CLAUDE.md says "No web search for domains" and "Never AI-estimate … certifications". This decision narrows those: estimates stay banned; sourced, identity-checked web findings are allowed.
+- **CLAUDE.md updated (9 Dec):** checked BRIEF.md and every kit README first: nothing forbids web research. Two kit rules shape it: "don't use real personal data" → company facts only, no person names stored; "don't pay for any tool" → web search is billed per search, so it stays off by default (question for Secfix, CLAUDE.md open question 4). Estimates with no source stay banned; web-found domains still need a vendor name match.
 
 ## Build next (README), not building now
 
