@@ -62,3 +62,14 @@ VENDOR_FUNDING_MONTHS = "vendor_funding_months_ago"
 VENDOR_FUNDING_EUR = "vendor_funding_eur"
 VENDOR_LOGO_URL = "vendor_logo_url"
 VENDOR_OPEN_ROLES = "vendor_open_roles"           # "; "-joined job titles
+
+# --- Columns added by gtm/merge.py ---------------------------------------------
+# merge overwrites company_name, domain, country_code, city, employees_min/max and
+# industry_group with the best value; the CSV value is kept in "<field>_csv" first.
+INDUSTRY = "industry"                  # final industry label (vendor or CSV)
+NAME_SOURCE = "name_source"            # vendor / csv
+COUNTRY_SOURCE = "country_source"      # vendor / csv / tld / unknown
+CITY_SOURCE = "city_source"            # vendor / csv / unknown
+EMPLOYEES_SOURCE = "employees_source"  # vendor / csv / unknown
+INDUSTRY_SOURCE = "industry_source"    # vendor / csv / unknown
+MERGED_FIELDS = [COMPANY_NAME, DOMAIN, COUNTRY_CODE, CITY, EMPLOYEES_MIN, EMPLOYEES_MAX, INDUSTRY_GROUP]

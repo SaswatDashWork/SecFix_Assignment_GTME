@@ -7,12 +7,17 @@ so anyone can see why a company is missing from the Monday list.
 This step runs twice:
     stage "csv"    (before any API call): customers, competitors, known non-DACH
                    countries and the optional CSV pre-filter. Saves vendor calls.
-    stage "vendor" (after lookup): same checks on vendor data. Built in step 7.
+    stage "vendor" (after lookup): the same checks on the vendor's own data: its
+                   domain, the "moved" domain and its company name against
+                   customers/competitors (a recovered or moved domain can turn out
+                   to be a customer), and its country, size and industry against the ICP.
 
 Pipeline:  dedupe → THIS (stage "csv") → enrich → THIS (stage "vendor") → merge
 
-Input columns: company_name, all_name_keys, domain, country_code, employees_min,
-    employees_max, industry_raw, industry_group.
+Input columns (csv): all_name_keys, domain, country_code, employees_min,
+    employees_max, employees_raw, industry_raw, industry_group.
+Input columns (vendor): lookup_status, vendor_domain, moved_to, vendor_name,
+    vendor_country, vendor_employees, vendor_industry.
 Output columns added: exclude_reason, exclude_stage (both blank = kept).
 
 Rules implemented:
@@ -24,7 +29,7 @@ LIVE CHANGES:
     ICP size range          → config.yaml `icp`.
     Pre-filter on or off    → config.yaml `prefilter.csv_industry_size`.
     Another never-contact list → config.yaml `exclusions` (new entry, same shape).
-    Reason wording          → csv_reason() / match_never_contact().
+    Reason wording          → csv_reason() / vendor_reason() / match_never_contact().
 """
 import logging
 
@@ -32,7 +37,7 @@ import pandas as pd
 
 from common import columns as C
 from common.config import PROJECT_ROOT
-from gtm.clean import clean_domain, name_key
+from gtm.clean import clean_domain, industry_group, name_key
 
 log = logging.getLogger(__name__)
 
@@ -145,18 +150,66 @@ def csv_reason(row: pd.Series, entries: list[dict], cfg: dict) -> str | None:
     return None
 
 
+def vendor_reason(row: pd.Series, entries: list[dict], cfg: dict) -> str | None:
+    """Decide from the vendor's data whether to exclude one company.
+
+    Same order as csv_reason(): never-contact → country → industry → size.
+    Only companies the vendor found (lookup_status "ok") are checked; for the
+    rest, the CSV check in pass 1 stands.
+
+    Args:
+        row: one company after enrich.
+        entries: the never-contact list.
+        cfg: config (`dach`, `icp`, `industry_groups`, `legal_forms`).
+    Returns:
+        A plain-words reason (marked "vendor:"), or None to keep the company.
+    Example:
+        vendor_country "PL"            -> "outside DACH (vendor: PL)"
+        vendor_employees 1200          -> "too large (vendor: 1200 employees)"
+        vendor_industry "Construction" -> "not-fit industry (vendor: Construction)"
+        moved_to "autodata.com"        -> "customer (domain match: AutoData)"
+    Edge cases: blank vendor values → no reason (pass 1 already checked the CSV).
+        The pre-filter switch doesn't apply: vendor values are the trusted ones.
+    Called by: run().
+    """
+    if row[C.LOOKUP_STATUS] != "ok":
+        return None
+
+    # RULE (CLAUDE.md pipeline step 6): a recovered or moved domain, or the vendor's
+    # official name, can reveal a customer that the CSV row didn't.
+    vendor_keys = [name_key(row[C.VENDOR_NAME], cfg["legal_forms"])]
+    for domain in dict.fromkeys([row[C.MOVED_TO], row[C.VENDOR_DOMAIN]]):   # dict.fromkeys: no repeats
+        reason = match_never_contact(domain if isinstance(domain, str) else None, vendor_keys, entries)
+        if reason:
+            return reason
+
+    # RULE (ICP.md): outside DACH, other industries, fewer than 10 or more than 500.
+    country = row[C.VENDOR_COUNTRY]
+    if isinstance(country, str) and country not in cfg["dach"]:
+        return f"outside DACH (vendor: {country})"
+    if industry_group(row[C.VENDOR_INDUSTRY], cfg["industry_groups"]) == "not_fit":
+        return f"not-fit industry (vendor: {row[C.VENDOR_INDUSTRY]})"
+    employees = row[C.VENDOR_EMPLOYEES]
+    if pd.notna(employees) and employees < cfg["icp"]["employees_min"]:
+        return f"too small (vendor: {int(employees)} employees)"
+    if pd.notna(employees) and employees > cfg["icp"]["employees_max"]:
+        return f"too large (vendor: {int(employees)} employees)"
+    return None
+
+
 def run(df: pd.DataFrame, cfg: dict, stage: str) -> pd.DataFrame:
     """Add exclude_reason / exclude_stage; excluded rows stay in the table.
 
     Args:
-        df: the deduped companies (stage "csv").
+        df: the deduped companies (stage "csv") or the enriched ones (stage "vendor").
         cfg: the loaded config.yaml.
-        stage: "csv" (only stage built so far).
+        stage: "csv" (uses csv_reason) or "vendor" (uses vendor_reason).
     Returns:
         The same rows, with exclude_reason filled for excluded companies.
     Example:
         CertiFlow (certiflow,io in the CSV) -> exclude_reason
         "competitor (domain match: CertiFlow GmbH)", exclude_stage "csv"
+        a company the vendor places in Poland -> "outside DACH (vendor: PL)", stage "vendor"
     Edge cases: a company excluded in an earlier stage keeps its first reason.
     Called by: gtm/accounts.py.
     """
@@ -168,12 +221,15 @@ def run(df: pd.DataFrame, cfg: dict, stage: str) -> pd.DataFrame:
 
     # Only companies not excluded yet are checked; a first reason is never overwritten.
     todo = df[C.EXCLUDE_REASON].isna()
-    reasons = df[todo].apply(lambda row: csv_reason(row, entries, cfg), axis=1)  # axis=1: one row at a time
-    df.loc[todo, C.EXCLUDE_REASON] = reasons
-    df.loc[todo & df[C.EXCLUDE_REASON].notna(), C.EXCLUDE_STAGE] = stage
+    reason_for = csv_reason if stage == "csv" else vendor_reason
+    if todo.any():                       # apply() on an empty table would return the wrong shape
+        reasons = df[todo].apply(lambda row: reason_for(row, entries, cfg), axis=1)  # axis=1: one row at a time
+        df.loc[todo, C.EXCLUDE_REASON] = reasons
+        df.loc[todo & df[C.EXCLUDE_REASON].notna(), C.EXCLUDE_STAGE] = stage
 
-    # Count reasons by their first words ("outside DACH (NL)" -> "outside DACH").
-    summary = df[C.EXCLUDE_REASON].dropna().str.split(" \\(").str[0].value_counts()
-    log.info("exclude (%s): %d excluded, %d kept. %s", stage, df[C.EXCLUDE_REASON].notna().sum(),
+    # Count this stage's reasons by their first words ("outside DACH (NL)" -> "outside DACH").
+    this_stage = df.loc[df[C.EXCLUDE_STAGE] == stage, C.EXCLUDE_REASON]
+    summary = this_stage.str.split(" \\(").str[0].value_counts()
+    log.info("exclude (%s): %d excluded at this stage, %d kept. %s", stage, len(this_stage),
              df[C.EXCLUDE_REASON].isna().sum(), summary.to_dict())
     return df

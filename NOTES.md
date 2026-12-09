@@ -52,6 +52,8 @@ _Any assistant (Claude Code or Copilot) reads this first and updates it after ea
   - Countries: `reference/countries.yaml` = all 249 ISO 3166-1 countries, English + official German names + alpha-2/alpha-3 codes, umlauts also spelled out (1,304 spellings, 0 conflicts). Generated once by `scripts/build_countries.py` from pycountry (Debian iso-codes); pycountry is not a pipeline dependency. Informal spellings (GER, UK, Suisse, Holland, Svizzera, ...) are hand-kept in `config.yaml: country_aliases`. `load_config()` merges both into `cfg["countries"]`.
   - Industries: `config.yaml: industry_groups` now has the 59 CSV labels, all 16 vendor labels (from the cache), LinkedIn labels and common German terms, each tagged with its source. LinkedIn's official V2 list (learn.microsoft.com) was too long to read whole: only the not-fit sectors and the deprecated V1 labels were read verbatim; other LinkedIn labels are marked `li?` (unverified). Unclear sectors (Telecommunications, Wholesale) are deliberately left unmapped → "unknown" → the vendor decides.
   - Matching is now forgiving (`clean.normalize_label`): case, "&"/"and"/"und", hyphens, slashes, umlauts are ignored. Real-file results unchanged.
+- **Exclude pass 2 + merge (step 7, 9 Dec):** pass 2 checks only vendor values (vendor/moved domain and vendor name against customers/competitors; vendor country, size, industry against the ICP) and excludes **91 more** (too small 52, not-fit industry 33, too large 6) → **1,505 kept**. 1 of the 23 moved companies was excluded here. Merge: vendor → CSV (→ domain TLD for country) with `<field>_source`; the CSV value is copied to `<field>_csv` before it's replaced. Kept: 1,479 values from the vendor, 26 from the CSV (vendor didn't find them); 5 have unknown size (all vendor-not-found) → flag "size unknown – BDR to check" in score.
+- **Trade-off seen:** "Nordcore Security UG" is excluded because the vendor says "Construction" though the name sounds like security. The rule (vendor wins) applies; the reason is visible in excluded.csv for review. An unmapped vendor label never excludes and never overrides a mapped CSV label.
 - **Kit lives in `data/`**, not edited. Our pinned `requirements.txt` is in the root; the kit's file uses `>=` and covers only the kit.
 - **"Next week's file"** ([BRIEF.md:35](BRIEF.md)) is a new raw CSV run through the same single command. The vendor's `DATANEST_SNAPSHOT=2` (found only in `app.py`, not documented) also changes vendor data. Test the weekly upsert with both a made-up week-2 CSV and snapshot 2.
 - **Merge rule:** a blank or lower-trust value never overwrites a good one. The vendor beats the CSV; record `<field>_source`.
@@ -91,6 +93,15 @@ Blank values and blank-like ones ("-", "n/a", "unknown") are never sent.
 **Review:** a person copies approved lines into `config.yaml` (no automatic edits). Until then the value stays "unknown", so it can't exclude or rank a company.
 
 **Tests:** distinct values collected once; blanks skipped; invalid suggestion discarded; second run makes 0 LLM calls (mock); API failure doesn't stop the run.
+
+## Planned for step 11 (AI layer): Claude classifies industries the code can't (agreed 9 Dec)
+
+- **Trigger (plain code decides):** a kept company whose industry group is still "unknown" after the vendor label AND the CSV label (`industry_group()` found no match in `config.yaml`, or both labels are blank).
+- **Input to Claude:** only the distinct unmapped label(s) + the company name (no personal data). One call per distinct label, cached in SQLite by label, so a rerun costs 0 calls.
+- **Output:** strict JSON `{group: tech|tech_near|not_fit|unknown, confidence: 0-1, reason}`, validated; anything outside the allowed groups is discarded.
+- **Use:** stored in `industry_group_ai`, `industry_group_ai_confidence`, `industry_source = "ai"`; never overwrites a code or vendor value. Scoring uses it only above `ai.min_confidence`, the account is flagged "AI-assisted", and an AI "not_fit" never excludes on its own (flag for review instead).
+- **Learning loop:** each new label + suggestion also goes to `output/review_mappings.csv`; a person copies approved ones into `config.yaml: industry_groups`, so next time plain code handles it with 0 AI calls.
+- **Real-data check (9 Dec):** 0 of the 1,596 kept companies need it today (the vendor's 16 labels and all CSV labels are mapped). It matters for future lists with new labels.
 
 ## Build next (README), not building now
 

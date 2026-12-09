@@ -85,3 +85,40 @@ def test_nothing_is_deleted(excluded):
     has_reason = excluded["exclude_reason"].notna()
     assert (excluded.loc[has_reason, "exclude_stage"] == "csv").all()
     assert excluded.loc[~has_reason, "exclude_stage"].isna().all()
+
+
+# --- stage "vendor" ----------------------------------------------------------
+
+def found(**values) -> pd.Series:
+    """One company the vendor found, passing every check unless a test changes a field."""
+    row = {"lookup_status": "ok", "vendor_domain": "ok.de", "moved_to": None, "vendor_name": "OK GmbH",
+           "vendor_country": "DE", "vendor_employees": 80, "vendor_industry": "Software / SaaS"}
+    return pd.Series(row | values)
+
+
+@pytest.mark.parametrize("values, expected", [
+    ({}, None),
+    ({"vendor_country": "PL"}, "outside DACH (vendor: PL)"),
+    ({"vendor_industry": "Construction"}, "not-fit industry (vendor: Construction)"),
+    ({"vendor_industry": "Telecommunications"}, None),                      # unmapped label: not excluded
+    ({"vendor_employees": 5}, "too small (vendor: 5 employees)"),
+    ({"vendor_employees": 1200}, "too large (vendor: 1200 employees)"),
+    ({"vendor_employees": 10}, None),                                       # the ICP range includes 10 and 500
+    ({"vendor_employees": 500}, None),
+    ({"moved_to": "certiflow.io"}, "competitor (domain match: CertiFlow GmbH)"),       # moved to a competitor
+    ({"vendor_domain": "autodata.com"}, "customer (domain match: AutoData)"),          # recovered domain = customer
+    ({"vendor_name": "HofPath GmbH"}, "customer (name match: HofPath)"),               # vendor name = customer
+    ({"lookup_status": "not_found", "vendor_country": None}, None),          # no vendor data: pass 1 stands
+])
+def test_vendor_reason(values, expected):
+    """CLAUDE.md pipeline step 6: re-check vendor domain, moved domain, name, country, size, industry."""
+    assert exclude.vendor_reason(found(**values), ENTRIES, CFG) == expected
+
+
+def test_vendor_stage_keeps_first_reason():
+    """A company excluded in pass 1 keeps its CSV reason; pass 2 only checks the rest."""
+    df = pd.DataFrame([found(vendor_country="PL", exclude_reason="customer (domain match: X)", exclude_stage="csv"),
+                       found(vendor_country="PL", exclude_reason=None, exclude_stage=None)])
+    out = exclude.run(df, CFG, stage="vendor")
+    assert list(out["exclude_reason"]) == ["customer (domain match: X)", "outside DACH (vendor: PL)"]
+    assert list(out["exclude_stage"]) == ["csv", "vendor"]

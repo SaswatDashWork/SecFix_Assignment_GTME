@@ -15,8 +15,8 @@ Rules and numbers come from CLAUDE.md and the kit in `data/`; decisions are in `
 | 2 | dedupe (+ twin match) | `gtm/dedupe.py` | clean rows → one row per company | done (2,978 rows → 2,702 companies) |
 | 3 | exclude pass 1 (no API) | `gtm/exclude.py` (`stage="csv"`) | customers, competitors, non-DACH, CSV pre-filter | done (1,106 excluded, 1,596 kept) |
 | 4 | domain recovery + lookup | `gtm/enrich.py` | candidate domains, `/lookup`, follow `moved` once | done |
-| 5 | exclude pass 2 (vendor data) | `gtm/exclude.py` (`stage="vendor"`) | vendor domain/name vs customers; vendor country/size/industry vs ICP | todo |
-| 6 | merge | `gtm/merge.py` | vendor wins, CSV fallback, `<field>_source` | todo |
+| 5 | exclude pass 2 (vendor data) | `gtm/exclude.py` (`stage="vendor"`) | vendor domain/name vs customers; vendor country/size/industry vs ICP | done (91 more excluded, 1,505 kept) |
+| 6 | merge | `gtm/merge.py` | vendor wins, CSV fallback, `<field>_source` | done |
 | 7 | score + reason | `gtm/score.py` | points + plain-words reason, ranked | todo |
 | 8 | contacts | `gtm/contacts.py` | top N only: title → persona, 1–3 contacts; no contact → backlog | todo |
 | 9 | export + weekly upsert | `gtm/export.py` | `output/accounts.csv`, `contacts.csv`, `excluded.csv` | todo |
@@ -145,14 +145,15 @@ Rules and numbers come from CLAUDE.md and the kit in `data/`; decisions are in `
 
 **What:** marks companies we must not contact (customers, competitors) or that aren't ICP (outside DACH, not-fit industry, size outside 10–500). Nothing is deleted: each excluded company keeps a plain-words `exclude_reason` and the `exclude_stage`; later steps skip them; export writes them to `excluded.csv`.
 **Where:** `dedupe → exclude (csv) → enrich → exclude (vendor, step 7 of the plan) → merge`
-**Result on the real file (stage csv):** 2,702 → 1,106 excluded, 1,596 kept (1,452 with a domain to look up, 144 without).
+**Result on the real file:** stage csv: 2,702 → 1,106 excluded, 1,596 kept (1,452 with a domain to look up, 144 without). Stage vendor: 91 more excluded (too small 52, not-fit industry 33, too large 6) → 1,505 kept.
 
 | Function | Input | Output | What it does | Called by |
 |---|---|---|---|---|
 | `load_never_contact` | cfg (`exclusions`) | list of {kind, name, name_key, domain} | reads customers.csv + competitors.csv, cleaned like our rows | `run` |
 | `match_never_contact` | domain, all name keys, entries | reason / None | domain match → name match (one side blank) → "possible … – review" (both have different domains) | `csv_reason` |
 | `csv_reason` | one company, entries, cfg | reason / None | never-contact → country → (pre-filter) industry → size; first reason wins | `run` |
-| `run` | companies, cfg, stage | same rows + `exclude_reason`, `exclude_stage` | applies `csv_reason` to rows not excluded yet; logs counts per reason | `accounts.py` |
+| `vendor_reason` | one enriched company, entries, cfg | reason / None | vendor/moved domain + vendor name vs never-contact; vendor country, industry, size vs ICP | `run` |
+| `run` | companies, cfg, stage | same rows + `exclude_reason`, `exclude_stage` | applies `csv_reason` (stage csv) or `vendor_reason` (stage vendor) to rows not excluded yet; logs this stage's counts | `accounts.py` |
 
 **Data flow:** `load_never_contact → for each kept company: csv_reason (match_never_contact → country → industry → size) → exclude_reason`
 
@@ -242,3 +243,40 @@ Rules and numbers come from CLAUDE.md and the kit in `data/`; decisions are in `
 **Live changes:** guesses per company → `config.yaml: domain_recovery.max_tries` · endings tried → `domain_recovery.tlds` · "same company" rule → `is_same_company()` · vendor fields kept → `vendor_columns()` · ignore cache → `--refresh`.
 
 **Tests:** `tests/test_enrich.py` (fake vendor): ok; moved followed once; moved twice not followed; failed / invalid_domain / not_found; candidate order for slug, other slug, AT, unknown country, one-word names; first verified match wins; another company with that domain rejected; same name in another city rejected; max 3 tries; excluded rows make no call; vendor columns filled; recovered domain recorded. `tests/test_accounts.py` fakes the vendor too.
+
+### `gtm/merge.py`: step 6, merge
+
+**What:** picks one final value per field: vendor first, CSV as fallback, and records the source. Before a field is overwritten, its CSV value is copied to `<field>_csv`, so nothing is lost.
+**Where:** `exclude (vendor) → merge → score`
+**Result (kept companies):** 1,479 values from the vendor, 26 from the CSV (vendor didn't find them); 5 with unknown size.
+
+| Field | Order of preference | Source column |
+|---|---|---|
+| company_name | vendor name → CSV name | `name_source` |
+| domain | moved_to → vendor domain → CSV/twin/derived domain | `domain_source` |
+| country_code | vendor → CSV → domain ending (.de/.at/.ch) → "unknown" | `country_source` |
+| city | vendor → CSV | `city_source` |
+| employees_min/max | vendor exact count → CSV number or range → unknown | `employees_source` |
+| industry + industry_group | vendor label if mapped → CSV label if mapped → whichever label exists, group "unknown" | `industry_source` |
+
+| Function | Input | Output | What it does | Called by |
+|---|---|---|---|---|
+| `first_known` | (value, source) pairs | (value, source) | first non-blank pair, else (None, "unknown") | `merge_row` |
+| `merge_row` | one company, cfg | dict of final values + sources | applies the table above | `run` |
+| `run` | companies, cfg | same rows, final values | copies `<field>_csv`, writes final values, logs sources | `accounts.py` |
+
+**Data flow:** `run → copy MERGED_FIELDS to <field>_csv → merge_row per company (first_known …) → overwrite working columns → log sources`
+
+**Non-obvious lines**
+- `first_known((row[C.MOVED_TO], "vendor (moved)"), (row[C.VENDOR_DOMAIN], "vendor"), …)`: the order of the pairs *is* the rule; to change which source wins, reorder them.
+- `df[f"{column}_csv"] = df[column]` before overwriting: the "never delete data silently" rule, applied to every merged field.
+- `industry_group(row[C.VENDOR_INDUSTRY], …) != "unknown"`: an unmapped vendor label doesn't override a mapped CSV label.
+
+**Rules and assumptions**
+- RULE (open question 3): the vendor wins; the CSV is the fallback; the source is recorded.
+- RULE (traps): blank country → vendor → TLD → "unknown" (kept; flagged in score).
+- Trade-off: the vendor can disagree with the name (Nordcore Security UG → vendor "Construction" → excluded in pass 2); the reason is visible in excluded.csv.
+
+**Live changes:** which source wins → order of candidates in `merge_row()` · add a merged field → `merge_row()` + `MERGED_FIELDS` in `common/columns.py`.
+
+**Tests:** `tests/test_merge.py`: vendor wins with sources; CSV fills when the vendor has nothing; country order (vendor, TLD, unknown); moved domain; unmapped vendor label falls back to CSV; nothing mapped keeps the label as unknown; CSV copies kept. `tests/test_exclude.py` (vendor stage): PL, Construction, unmapped label not excluded, too small/large, 10 and 500 kept, moved to a competitor, recovered domain = customer, vendor name = customer, not-found skipped, first reason kept.
