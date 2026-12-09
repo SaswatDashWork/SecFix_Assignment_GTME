@@ -34,3 +34,10 @@ def test_run_writes_a_log_file(tmp_path):
     text = logs[0].read_text(encoding="utf-8")
     assert "clean: 5 rows" in text
     assert "Run finished" in text
+
+
+def test_limit_run_leaves_the_real_outputs_alone(tmp_path):
+    """Live-change protocol runs `--limit 50`: it must not overwrite the real CSVs or weekly history."""
+    main(["--input", CSV, "--limit", "5"], output_dir=tmp_path)
+    assert (tmp_path / "limit_run" / "accounts.csv").exists()
+    assert not (tmp_path / "accounts.csv").exists()

@@ -194,7 +194,7 @@ def write_csvs(conn: object, output_dir: Path) -> None:
     """Write accounts.csv, contacts.csv, excluded.csv from the database (full history).
 
     accounts.csv: every non-excluded company; this week's list first (by day, BDR, rank).
-    contacts.csv: every contact in the BDRs' work order (day, BDR, account rank,
+    contacts.csv: every contact of an assigned account (this or an earlier week), in the BDRs' work order (day, BDR, account rank,
         contact rank); inactive ones last, so the CRM still receives their status.
     excluded.csv: excluded companies with their reason.
     Called by: run().
@@ -202,8 +202,11 @@ def write_csvs(conn: object, output_dir: Path) -> None:
     accounts = pd.read_sql("SELECT * FROM accounts", conn)
     contacts = pd.read_sql("SELECT * FROM contacts", conn)
     # merge = SQL-style join: add each contact's company name, BDR, day and rank.
-    contacts = contacts.merge(accounts[["company_id", "company_name", "bdr", "day", "rank"]],
-                              on="company_id", how="left")
+    # how="inner" + assigned_week: only contacts of accounts a BDR works on (this or an
+    # earlier week). Contacts of accounts that left the list stay in the database.
+    assigned = accounts[accounts["assigned_week"].notna()]
+    contacts = contacts.merge(assigned[["company_id", "company_name", "bdr", "day", "rank"]],
+                              on="company_id", how="inner")
     for table in (accounts, contacts):
         for column in WHOLE_NUMBERS:
             if column in table:
@@ -242,6 +245,9 @@ def run(df: pd.DataFrame, contacts: pd.DataFrame, cfg: dict, conn: object, week:
 
     db.ensure_table(conn, "accounts", "company_id", list(ACCOUNT_COLUMNS) + BDR_FIELDS["accounts"])
     db.ensure_table(conn, "contacts", C.PERSON_ID, CONTACT_COLUMNS + BDR_FIELDS["contacts"])
+    # Only assignments from EARLIER weeks are kept (keep-first). This week's are recomputed,
+    # so a same-week rerun after a change (capacity, weights, --limit test) gives a clean split.
+    conn.execute("UPDATE accounts SET assigned_week = NULL, bdr = NULL, day = NULL WHERE assigned_week = ?", (week,))
     # RULE (brief): adds and updates without duplicates and without overwriting good data.
     db.upsert_rows(conn, "accounts", "company_id", accounts, ACCOUNT_STATE, KEEP_FIRST)
     db.upsert_rows(conn, "contacts", C.PERSON_ID, people, CONTACT_STATE, [])

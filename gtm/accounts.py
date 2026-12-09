@@ -2,7 +2,7 @@
 
 Run from the project root (venv active):
     python -m gtm.accounts --input data/companies.csv
-    python -m gtm.accounts --input data/companies.csv --limit 50   # quick test run
+    python -m gtm.accounts --input data/companies.csv --limit 50   # quick test run → output/limit_run/
     python -m gtm.accounts --input data/companies.csv --refresh    # ignore the API cache
     python -m gtm.accounts --input data/companies.csv --week 2026-W51   # simulate next week
     python -m gtm.accounts --input data/companies.csv --ai --ai-limit 20   # optional Claude layer
@@ -28,7 +28,7 @@ from pathlib import Path
 import pandas as pd
 
 from common.config import PROJECT_ROOT, load_config
-from common import api_client, llm as L
+from common import api_client, db, llm as L
 from common.log import setup_logging
 from gtm import ai_fill, ai_reasons, ai_research, clean, contacts, dedupe, enrich, exclude, export, merge, score
 
@@ -101,14 +101,23 @@ def main(argv: list[str] | None = None, output_dir: Path = OUTPUT_DIR) -> pd.Dat
     df = exclude.run(df, cfg, stage="vendor")      # step 5: re-check with vendor data
     df = merge.run(df, cfg)                        # step 6: vendor wins, CSV fallback
     df = score.run(df, cfg)                        # step 7: points, reason, rank
+    # --limit is a test run: its weekly history goes to a throwaway file and its CSVs to
+    # output/limit_run/, so the real history and the committed CSVs stay untouched.
+    # (The API cache is still shared, so a test run reuses earlier answers.)
+    history = client["conn"]
+    if args.limit:
+        output_dir = output_dir / "limit_run"
+        output_dir.mkdir(parents=True, exist_ok=True)
+        (output_dir / "history.sqlite").unlink(missing_ok=True)      # start empty each time
+        history = db.connect(output_dir / "history.sqlite")
     # Accounts assigned in earlier weeks keep their BDR; only their contacts are refreshed.
-    assigned_before = export.load_assigned_before(client["conn"], week)
+    assigned_before = export.load_assigned_before(history, week)
     df, people = contacts.run(df, cfg, client, assigned_before)   # step 8: 1-3 contacts per account
     if llm and cfg["ai"]["web_research"]:
         df = ai_research.run(df, cfg, llm, args.ai_limit)          # optional: sourced web signals
     if llm and cfg["ai"]["talking_points"]:
         df = ai_reasons.run(df, people, cfg, llm, args.ai_limit)   # optional: BDR talking points
-    export.run(df, people, cfg, client["conn"], week, output_dir, assigned_before)  # step 9: CSVs + upsert
+    export.run(df, people, cfg, history, week, output_dir, assigned_before)  # step 9: CSVs + upsert
 
     api_client.log_summary(client)                 # calls per stage, cache hits, quota left
     if llm:

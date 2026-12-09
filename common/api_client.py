@@ -68,6 +68,7 @@ def make_client(cfg: dict, refresh: bool = False) -> dict:
         "conn": db.connect(PROJECT_ROOT / cfg["db_path"]),
         "refresh": refresh,
         "last_call": 0.0,             # time of the last real call (for the rate limit)
+        "failed_in_a_row": 0,         # companies in a row where every try failed
         "stopped": False,             # True after quota_exceeded / low quota / bad key
         "quota_remaining": None,      # last X-Quota-Remaining seen
         "calls": Counter(),           # real API calls per stage (Counter = dict that starts at 0)
@@ -162,6 +163,7 @@ def fetch_json(client: dict, path: str, params: dict, stage: str) -> tuple[int |
             time.sleep(backoff)
             continue
 
+        client["failed_in_a_row"] = 0                   # the vendor answered: it's up
         # Every answer (errors too) reports the quota left; remember the latest.
         if "X-Quota-Remaining" in response.headers:
             client["quota_remaining"] = int(response.headers["X-Quota-Remaining"])
@@ -197,6 +199,12 @@ def fetch_json(client: dict, path: str, params: dict, stage: str) -> tuple[int |
         return (status, body)
 
     log.warning("%s: gave up after %d tries", key, settings["max_retries"] + 1)
+    # One bad company never stops the run, but 3 in a row means the vendor is down or
+    # unreachable: stop instead of waiting ~30 s per company for hours. LIVE CHANGE: the 3.
+    client["failed_in_a_row"] += 1
+    if client["failed_in_a_row"] >= 3:
+        stop(client, "3 companies in a row failed completely: is the vendor API running? "
+                     "(check http://localhost:8000/v1/health)")
     return (None, None)
 
 

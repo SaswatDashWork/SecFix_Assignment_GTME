@@ -137,3 +137,13 @@ def test_missing_key_gives_a_clear_error(monkeypatch):
     monkeypatch.setattr(api_client, "load_dotenv", lambda path: None)   # don't read the real .env
     with pytest.raises(RuntimeError, match="DATANEST_API_KEY is missing"):
         api_client.make_client(CFG)
+
+
+def test_vendor_down_stops_after_three_companies(client):
+    """If the vendor API isn't running, stop after 3 companies in a row fail completely,
+    instead of waiting ~30 s per company for hours. Calls already cached still work."""
+    tries = CFG["api"]["max_retries"] + 1
+    client["replies"] = [requests.ConnectionError("refused")] * (3 * tries)
+    for n in range(4):
+        assert api_client.fetch_json(client, LOOKUP, {"domain": f"x{n}.de"}, "lookup") == (None, None)
+    assert client["stopped"] and client["replies"] == []      # the 4th company made no call

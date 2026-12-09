@@ -131,3 +131,21 @@ def test_bdr_and_day_split():
     out = export.assign_bdr_and_day(df, cfg, W1, frozenset()).set_index("company_id")
     assert [out.loc[f"c{i}", "bdr"] for i in (1, 2, 3, 4)] == ["BDR 1", "BDR 2", "BDR 3", "BDR 1"]
     assert (out.loc["c75", "day"], out.loc["c76", "day"]) == (1, 2)
+
+
+def test_same_week_rerun_reassigns_after_a_change(tmp_path):
+    """Live drill "change capacity / rerun": within the same week the assignment is
+    recomputed (only EARLIER weeks' assignments are kept). An account that drops out of
+    this week loses its week stamp, and its contacts leave contacts.csv (kept in the DB)."""
+    conn = sqlite3.connect(tmp_path / "t.sqlite")
+    week(conn, tmp_path, W1, [account("a", 1, "assigned"), account("b", 2, "assigned"), account("c", 3, "backlog")],
+         [contact("p1", "a", 1, "CEO"), contact("p2", "b", 1, "CEO")])
+    # Rerun the same week after a change: b is no longer assigned, c is.
+    week(conn, tmp_path, W1, [account("a", 1, "assigned"), account("b", 2, "backlog"), account("c", 3, "assigned")],
+         [contact("p1", "a", 1, "CEO"), contact("p3", "c", 1, "CEO")])
+    accounts = rows(conn, "accounts")
+    assert accounts.loc["c", "bdr"] == "BDR 2" and accounts.loc["c", "assigned_week"] == W1
+    assert pd.isna(accounts.loc["b", "assigned_week"]) and pd.isna(accounts.loc["b", "bdr"])
+    assert export.load_assigned_before(conn, W2) == {"a", "c"}
+    assert set(pd.read_csv(tmp_path / "contacts.csv")["person_id"]) == {"p1", "p3"}
+    assert "p2" in rows(conn, "contacts").index          # never deleted

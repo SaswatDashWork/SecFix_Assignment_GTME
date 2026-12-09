@@ -122,7 +122,7 @@ flowchart TD
   - Exclusion keywords are checked first ("Assistant to the CEO" is not the CEO), then personas from most to least specific (security before IT). Matching uses whole words ("director" doesn't contain "CTO").
   - All 42 vendor titles are mapped. Unknown titles are logged.
   - An account with no usable contact (25) goes to the backlog, and the next account takes its slot. The Monday list only holds accounts a BDR can start.
-- **Second dedupe after enrich:** a recovered or moved domain can land on a domain another row already has. The snapshot-2 test found 8 such pairs, including Klarline GmbH assigned twice.
+- **Second dedupe after enrich:** a recovered or moved domain can land on a domain another row already has. A test of next week's run found 8 such pairs, including Klarline GmbH assigned twice.
   - Rows that resolve to the same vendor company are merged.
   - The row with its own CSV domain survives, so its ID stays stable.
   - The other moves its notes, sources and CSV rows in, and is listed in `excluded.csv` as "duplicate of acc_…".
@@ -151,22 +151,6 @@ flowchart TD
 7. BDR-owned fields come back from the CRM through a sync that isn't built yet.
 8. The optional web research uses a paid search tool, so it stays off by default because the kit says "don't pay for any tool". The trusted-registry list and the $10 per 1,000 searches price need checking.
 
-## Next week's run (tested against the vendor's snapshot 2)
-
-The vendor's `DATANEST_SNAPSHOT=2` serves "next week" data: some sizes change and some CEOs leave. Test: week 1 (2026-W50), then 3 BDR notes added by hand, then week 2 (2026-W51) with `--refresh`.
-
-| Check | Result |
-|---|---|
-| Duplicates | 0 company IDs, 0 people, 0 accounts sharing a vendor company (1,497 accounts both weeks) |
-| Changed sizes | 23 employee counts updated (e.g. KlarFlow AG 123 → 162) |
-| Departed CEO | AxioWorks AG: old CEO `inactive` with a reason, not deleted. New CEO added as contact #1 |
-| Earlier assignments | 300 / 300 week-1 accounts kept their week, BDR and day |
-| BDR fields | all 3 test notes kept |
-| New work | 300 new accounts assigned for 2026-W51 (600 total), 1,099 contacts |
-| Vendor calls | 2,819 fresh calls (`--refresh`), within the 10,000/day quota |
-
-The committed CSVs are the week-1 state.
-
 ## Known gaps
 
 - **No phone numbers:** the vendor has no phone field. The `phone` column exists but is always blank. Email (with status) and LinkedIn cover the email and LinkedIn steps of the sequence. The call step needs phone enrichment (see What to build next).
@@ -193,7 +177,7 @@ The committed CSVs are the week-1 state.
 ## Tests
 
 ```bash
-pytest -q        # 324 tests, about 5 s. No real vendor or Claude calls (fakes and mocks)
+pytest -q        # 327 tests, about 5 s. No real vendor or Claude calls (fakes and mocks)
 ```
 
 The tests cover:
