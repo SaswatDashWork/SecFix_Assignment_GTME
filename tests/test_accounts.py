@@ -1,8 +1,23 @@
-"""Tests for gtm/accounts.py (the orchestrator) and common/log.py."""
+"""Tests for gtm/accounts.py (the orchestrator) and common/log.py.
+The vendor is faked (every domain answers 404), so no real API call is made."""
+import pytest
+
+from common import api_client
 from common.config import PROJECT_ROOT
 from gtm.accounts import main
 
 CSV = str(PROJECT_ROOT / "data" / "companies.csv")
+
+
+@pytest.fixture(autouse=True)
+def no_real_api(monkeypatch, tmp_path):
+    """autouse=True: applies to every test in this file. Fake vendor + a temp cache file."""
+    monkeypatch.setenv("DATANEST_API_KEY", "dn_test_fake")
+    monkeypatch.setattr(api_client, "fetch_json",
+                        lambda client, path, params, stage: (404, {"detail": {"error": "not_found"}}))
+    real_make_client = api_client.make_client
+    monkeypatch.setattr(api_client, "make_client",
+                        lambda cfg, refresh=False: real_make_client(cfg | {"db_path": str(tmp_path / "t.sqlite")}, refresh))
 
 
 def test_limit_keeps_only_the_first_rows(tmp_path):

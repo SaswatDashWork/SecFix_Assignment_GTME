@@ -7,14 +7,14 @@ Rules and numbers come from CLAUDE.md and the kit in `data/`; decisions are in `
 
 **Goal:** BDRs open one list on Monday and know whom to contact first (300 accounts a week = 3 BDRs × 25 × 4 days).
 
-**One command:** `python -m gtm.accounts --input data/companies.csv` (`--limit N` for quick runs).
+**One command:** `python -m gtm.accounts --input data/companies.csv` (`--limit N` for quick runs, `--refresh` to ignore the API cache). Needs the vendor API running and `DATANEST_API_KEY` in `.env`.
 
 | # | Step | File | Input → output | Status |
 |---|---|---|---|---|
 | 1 | clean | `gtm/clean.py` | raw CSV → one clean row per CSV line | done |
 | 2 | dedupe (+ twin match) | `gtm/dedupe.py` | clean rows → one row per company | done (2,978 rows → 2,702 companies) |
 | 3 | exclude pass 1 (no API) | `gtm/exclude.py` (`stage="csv"`) | customers, competitors, non-DACH, CSV pre-filter | done (1,106 excluded, 1,596 kept) |
-| 4 | domain recovery + lookup | `gtm/enrich.py` | candidate domains, `/lookup`, follow `moved` once | todo |
+| 4 | domain recovery + lookup | `gtm/enrich.py` | candidate domains, `/lookup`, follow `moved` once | done |
 | 5 | exclude pass 2 (vendor data) | `gtm/exclude.py` (`stage="vendor"`) | vendor domain/name vs customers; vendor country/size/industry vs ICP | todo |
 | 6 | merge | `gtm/merge.py` | vendor wins, CSV fallback, `<field>_source` | todo |
 | 7 | score + reason | `gtm/score.py` | points + plain-words reason, ranked | todo |
@@ -203,3 +203,36 @@ Rules and numbers come from CLAUDE.md and the kit in `data/`; decisions are in `
 **Live changes:** rate limit → `config.yaml: api.rate_per_second` · retries → `api.max_retries`, `api.backoff_seconds` · quota margin → `api.min_quota_remaining` · cache lifetime → `api.cache_max_age_days` · ignore cache → `make_client(cfg, refresh=True)` (later `--refresh`).
 
 **Tests:** `tests/test_api_client.py` (fake session, no real calls, no real sleeping): second call from cache; 404 cached; 503 retried with 1 s, 2 s waits; `rate_limited` waits `Retry-After`; `quota_exceeded` stops with no retry and no later calls; give up after max retries and don't cache; timeout retried; low quota stops but keeps the answer; refresh ignores the cache; cache expiry; missing key → clear error.
+
+### `gtm/enrich.py`: step 4, lookup + domain recovery
+
+**What:** asks the vendor about every company still kept after exclude (csv). With a domain: `/lookup`, following "moved" once. Without one: tries up to 3 guessed domains and keeps the first whose vendor company has the same name (and city). Vendor values go into `vendor_*` columns; merge decides later which value wins.
+**Where:** `exclude (csv) → enrich → exclude (vendor) → merge`
+**Checked on the real API:** `--limit 50` twice → 28 calls, then 0. Full run: 1,596 kept → 1,570 found, 26 no domain found; 118 of 144 missing domains recovered; 23 moved; 61 random 503s all retried; 1,709 calls (quota left 8,252).
+
+| Function | Input | Output | What it does | Called by |
+|---|---|---|---|---|
+| `lookup_domain` | client, domain, stage | (status, company, moved_to) | `/lookup`; on "moved" asks once more for the new domain | `run`, `recover_domain` |
+| `candidate_domains` | company row, cfg | ≤3 domains | stems (LinkedIn slug, name slug, first word) × country TLD, then × `.com .io .cloud .tech` | `recover_domain` |
+| `is_same_company` | vendor company, our row, legal forms | bool | vendor name matches one of our names, cities don't disagree | `recover_domain` |
+| `recover_domain` | client, row, cfg | (domain, status, company, moved_to) | tries candidates in order, stops at the first verified one | `run` |
+| `vendor_columns` | vendor company / None | dict of `vendor_*` | flattens the answer; lists → "; "-joined text | `run` |
+| `run` | companies, cfg, client | + `lookup_status`, `moved_to`, `vendor_*` | loops over kept companies; logs progress every 100 | `accounts.py` |
+
+**Data flow:** `run → for each kept company: domain? lookup_domain : recover_domain (candidate_domains → lookup_domain → is_same_company) → vendor_columns → columns joined back by row index`
+
+**Non-obvious lines**
+- `if status == 200 and body["status"] == "moved"`: "moved" is a *successful* HTTP 200 answer with `new_domain`, not an error; we ask once more, never twice (`moved_again`).
+- `candidates = [stem.country_tld …] + [stem.tld for tld for stem]`: order measured on the 2,448 known domains: name slug 81%, first word 18%; country TLD 61%, others ~7% each. So the 3 tries are: full name + country TLD → first word + country TLD → full name + `.com`.
+- `df[column].astype(object)`: a column holding only blanks is stored as numbers; pandas 3 refuses to write text into it. `object` = any value allowed.
+- `pd.DataFrame.from_dict(results, orient="index")`: turns {row index: {column: value}} into a table, so results go back onto the right rows.
+
+**Rules and assumptions**
+- RULE: follow `moved` once and record the new domain (`moved_to`).
+- RULE: a guessed domain counts only after the vendor confirms the same company (name, plus city if both known). `domain_source = "derived+vendor_verified"`.
+- RULE: excluded companies are not looked up (saves calls).
+- No web search: the kit companies are fictional, so a search would find nothing or a wrong real company.
+
+**Live changes:** guesses per company → `config.yaml: domain_recovery.max_tries` · endings tried → `domain_recovery.tlds` · "same company" rule → `is_same_company()` · vendor fields kept → `vendor_columns()` · ignore cache → `--refresh`.
+
+**Tests:** `tests/test_enrich.py` (fake vendor): ok; moved followed once; moved twice not followed; failed / invalid_domain / not_found; candidate order for slug, other slug, AT, unknown country, one-word names; first verified match wins; another company with that domain rejected; same name in another city rejected; max 3 tries; excluded rows make no call; vendor columns filled; recovered domain recorded. `tests/test_accounts.py` fakes the vendor too.

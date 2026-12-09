@@ -44,3 +44,21 @@ ALL_NAME_KEYS = "all_name_keys"    # every name_key of the merged rows, "|"-join
 # --- Columns added by gtm/exclude.py -----------------------------------------
 EXCLUDE_REASON = "exclude_reason"  # plain-words reason; blank = still in the pipeline
 EXCLUDE_STAGE = "exclude_stage"    # "csv" (before the API) or "vendor" (after lookup)
+
+# --- Columns added by gtm/enrich.py (vendor /lookup) -------------------------
+# Vendor values get their own columns; merge decides later which value wins.
+LOOKUP_STATUS = "lookup_status"    # ok / not_found / invalid_domain / moved_again / failed / no_domain_found
+MOVED_TO = "moved_to"              # new domain when the vendor answered "moved"
+VENDOR_ID = "vendor_id"            # e.g. cmp_00259; needed for the people endpoint
+VENDOR_NAME = "vendor_name"
+VENDOR_DOMAIN = "vendor_domain"
+VENDOR_COUNTRY = "vendor_country"
+VENDOR_CITY = "vendor_city"
+VENDOR_EMPLOYEES = "vendor_employees"
+VENDOR_INDUSTRY = "vendor_industry"
+VENDOR_FOUNDED = "vendor_founded"
+VENDOR_CERTIFICATIONS = "vendor_certifications"   # "; "-joined, e.g. "ISO 27001; TISAX"
+VENDOR_FUNDING_MONTHS = "vendor_funding_months_ago"
+VENDOR_FUNDING_EUR = "vendor_funding_eur"
+VENDOR_LOGO_URL = "vendor_logo_url"
+VENDOR_OPEN_ROLES = "vendor_open_roles"           # "; "-joined job titles

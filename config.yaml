@@ -169,3 +169,14 @@ api:
 # One SQLite file for the API cache (and later the weekly account/contact upsert).
 # Gitignored (*.sqlite): it is rebuilt by running the pipeline.
 db_path: "output/gtm.sqlite"
+
+# --- Domain recovery (companies with no website) -------------------------------
+# Source: CLAUDE.md "domain recovery" 2b + open question 9. Candidates are tried
+# with /lookup and kept only if the vendor's company name (and city, if known) match.
+# Order measured on the 2,448 known domains (9 Dec): name slug = 81%, first word = 18%;
+# country TLD = 61%, then .com/.cloud/.tech/.io ~7% each. So the order is:
+# each stem + country TLD first, then each stem + the TLDs below.
+# LIVE CHANGE: more tries = more domains found, but more vendor calls (144 companies × max_tries).
+domain_recovery:
+  max_tries: 3
+  tlds: ["com", "io", "cloud", "tech"]

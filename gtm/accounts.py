@@ -3,6 +3,7 @@
 Run from the project root (venv active):
     python -m gtm.accounts --input data/companies.csv
     python -m gtm.accounts --input data/companies.csv --limit 50   # quick test run
+    python -m gtm.accounts --input data/companies.csv --refresh    # ignore the API cache
 
 The pipeline reads top to bottom in main(): each step is one line,
 `df = <step>.run(df, cfg)`, and each step file has its own module map in
@@ -13,6 +14,8 @@ Rule (brief): "One command runs each task."
 LIVE CHANGES:
     Add, remove or reorder a step → the step lines in main().
     New command-line option       → parse_args().
+
+Needs the vendor API running (see README) and DATANEST_API_KEY in .env.
 """
 import argparse
 import logging
@@ -21,8 +24,9 @@ from pathlib import Path
 import pandas as pd
 
 from common.config import PROJECT_ROOT, load_config
+from common import api_client
 from common.log import setup_logging
-from gtm import clean, dedupe, exclude
+from gtm import clean, dedupe, enrich, exclude
 
 log = logging.getLogger(__name__)
 
@@ -35,7 +39,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     Args:
         argv: the options as a list; None means "use what was typed in the terminal".
     Returns:
-        An object with .input (Path) and .limit (int or None).
+        An object with .input (Path), .limit (int or None) and .refresh (bool).
     Example:
         parse_args(["--input", "data/companies.csv", "--limit", "50"]).limit -> 50
     Called by: main().
@@ -43,6 +47,8 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Task 1: build the Monday account and contact list.")
     parser.add_argument("--input", type=Path, required=True, help="raw companies CSV (;-separated)")
     parser.add_argument("--limit", type=int, default=None, help="only use the first N rows (quick runs)")
+    # store_true: the flag takes no value; present = True, absent = False.
+    parser.add_argument("--refresh", action="store_true", help="ask the vendor again, ignoring the cache")
     return parser.parse_args(argv)
 
 
@@ -61,7 +67,9 @@ def main(argv: list[str] | None = None, output_dir: Path = OUTPUT_DIR) -> pd.Dat
     args = parse_args(argv)
     log_file = setup_logging(output_dir)
     cfg = load_config()
-    log.info("Run started: input=%s limit=%s log=%s", args.input, args.limit, log_file)
+    log.info("Run started: input=%s limit=%s refresh=%s log=%s", args.input, args.limit, args.refresh, log_file)
+    # One API client for the whole run: shared cache, rate limit and call counts.
+    client = api_client.make_client(cfg, refresh=args.refresh)
 
     df = clean.read_companies(args.input)
     # --limit keeps only the first N rows, so a test run is fast and uses few API calls.
@@ -73,13 +81,14 @@ def main(argv: list[str] | None = None, output_dir: Path = OUTPUT_DIR) -> pd.Dat
     log.info("clean: %d rows", len(df))
     df = dedupe.run(df, cfg)                       # step 2: one row per company
     df = exclude.run(df, cfg, stage="csv")         # step 3: customers, competitors, non-DACH
-    # df = enrich.run(df, cfg)                     # step 4: domain recovery + /lookup
+    df = enrich.run(df, cfg, client)               # step 4: domain recovery + /lookup
     # df = exclude.run(df, cfg, stage="vendor")    # step 5: re-check with vendor data
     # df = merge.run(df, cfg)                      # step 6: vendor wins, CSV fallback
     # df = score.run(df, cfg)                      # step 7: points, reason, rank
     # df = contacts.run(df, cfg)                   # step 8: 1-3 contacts for the top N
     # export.run(df, cfg, output_dir)              # step 9: CSVs + weekly upsert
 
+    api_client.log_summary(client)                 # calls per stage, cache hits, quota left
     log.info("Run finished")
     return df
 
