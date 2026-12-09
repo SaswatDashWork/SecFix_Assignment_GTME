@@ -73,3 +73,14 @@ CITY_SOURCE = "city_source"            # vendor / csv / unknown
 EMPLOYEES_SOURCE = "employees_source"  # vendor / csv / unknown
 INDUSTRY_SOURCE = "industry_source"    # vendor / csv / unknown
 MERGED_FIELDS = [COMPANY_NAME, DOMAIN, COUNTRY_CODE, CITY, EMPLOYEES_MIN, EMPLOYEES_MAX, INDUSTRY_GROUP]
+
+# --- Columns added by gtm/score.py ---------------------------------------------
+SCORE = "score"                    # total points
+SCORE_DETAIL = "score_detail"      # every component, e.g. "tech +25; funding +20"
+SIGNALS = "signals"                # e.g. "funding; security hiring; no TISAX"
+SIGNAL_COUNT = "signal_count"
+REASON = "reason"                  # plain-words reason for the BDR
+FLAGS = "flags"                    # things the BDR should know or check
+LIKELY_NEED = "likely_need"        # e.g. "TISAX (likely AL2)" or "ISO 27001"
+PRIORITY = "priority"              # A / B / C from score bands
+RANK = "rank"                      # 1 = contact first; blank for excluded companies

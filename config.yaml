@@ -358,3 +358,37 @@ db_path: "output/gtm.sqlite"
 domain_recovery:
   max_tries: 3
   tlds: ["com", "io", "cloud", "tech"]
+
+# --- Scoring -------------------------------------------------------------------
+# Source: ICP.md gives fit rules, three "needs us now" signals and "ISO 27001 =
+# lower priority", but no weights. These weights are OUR assumption (-> README),
+# agreed with Dash on 9 Dec. Every kept company is scored; higher = contact first.
+# LIVE CHANGE: change a weight here; add a signal here + in score.find_signals().
+scoring:
+  industry:                    # ICP.md "Good fit": tech listed first
+    tech: 25
+    tech_near: 20
+  size_known: 10               # size known and inside 10-500 (else flag "size unknown")
+  signals:                     # ICP.md "Signals that a company needs us now"
+    funding: 20                # raised funding in the last `funding_max_months`
+    security_hiring: 20        # an open role matches security_role_keywords
+    automotive_no_tisax: 20    # automotive and no TISAX in vendor certifications
+  iso27001_held: -15           # ICP.md: "already have ISO 27001 = lower priority"
+  notes:                       # CSV notes: small nudges, never exclusions (open question 2)
+    "hot lead (old)": 5        # assumption: some past interest
+    "call back Q1": 5          # assumption: Q1 2027 is coming up
+    "not interested 2024": -5  # assumption: lower, but 2024 was a while ago
+  sources:                     # CLAUDE.md: "optional small priority signal"
+    "Messe it-sa 2025": 3      # security trade fair
+    "Webinar": 2
+  priority_bands:              # score >= A -> "A"; >= B -> "B"; else "C"
+    A: 70                      # about 2+ signals
+    B: 50                      # about 1 signal
+
+signals:
+  funding_max_months: 12       # ICP.md: "in the last 12 months"
+  # A job title counts as a security role if it contains one of these (lowercase).
+  # "Senior Backend Engineer" (763 kept companies) must NOT count.
+  security_role_keywords: ["security", "sicherheit", "ciso", "isms", "isb", "iso 27001", "tisax"]
+  # An industry label counts as automotive if it contains one of these (lowercase).
+  automotive_keywords: ["automotive", "automobil", "fahrzeug", "kfz", "motor vehicle", "autozulieferer"]

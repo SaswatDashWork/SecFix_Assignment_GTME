@@ -17,7 +17,7 @@ Rules and numbers come from CLAUDE.md and the kit in `data/`; decisions are in `
 | 4 | domain recovery + lookup | `gtm/enrich.py` | candidate domains, `/lookup`, follow `moved` once | done |
 | 5 | exclude pass 2 (vendor data) | `gtm/exclude.py` (`stage="vendor"`) | vendor domain/name vs customers; vendor country/size/industry vs ICP | done (91 more excluded, 1,505 kept) |
 | 6 | merge | `gtm/merge.py` | vendor wins, CSV fallback, `<field>_source` | done |
-| 7 | score + reason | `gtm/score.py` | points + plain-words reason, ranked | todo |
+| 7 | score + reason | `gtm/score.py` | points + plain-words reason, ranked | done (1,505 ranked; Brandtwerk Software #1) |
 | 8 | contacts | `gtm/contacts.py` | top N only: title → persona, 1–3 contacts; no contact → backlog | todo |
 | 9 | export + weekly upsert | `gtm/export.py` | `output/accounts.csv`, `contacts.csv`, `excluded.csv` | todo |
 | – | orchestrator | `gtm/accounts.py` | runs steps 1–9 in order | done (runs clean; other steps added as built) |
@@ -280,3 +280,56 @@ Rules and numbers come from CLAUDE.md and the kit in `data/`; decisions are in `
 **Live changes:** which source wins → order of candidates in `merge_row()` · add a merged field → `merge_row()` + `MERGED_FIELDS` in `common/columns.py`.
 
 **Tests:** `tests/test_merge.py`: vendor wins with sources; CSV fills when the vendor has nothing; country order (vendor, TLD, unknown); moved domain; unmapped vendor label falls back to CSV; nothing mapped keeps the label as unknown; CSV copies kept. `tests/test_exclude.py` (vendor stage): PL, Construction, unmapped label not excluded, too small/large, 10 and 500 kept, moved to a competitor, recovered domain = customer, vendor name = customer, not-found skipped, first reason kept.
+
+### `gtm/score.py`: step 7, score + reason + rank
+
+**What:** gives every kept company points from `config.yaml: scoring`, a plain-words `reason`, BDR `flags`, a `likely_need`, an A/B/C `priority` and a `rank` (1 = contact first). Excluded companies get no score or rank. No API calls: the signals come from vendor fields enrich already saved.
+**Where:** `merge → score → contacts`
+**Real run:** 1,505 ranked; A 16 / B 250 / C 1,239; median 35, rank 300 = 43. Brandtwerk Software GmbH ranks #1 (93).
+
+**The scoring (weights in `config.yaml`, agreed 9 Dec, an assumption for the README)**
+
+| Component | Points | Where the data comes from |
+|---|---|---|
+| Industry tech / tech-near | +25 / +20 | final `industry_group` (merge) |
+| Size known (10–500) | +10 | final `employees_min` (vendor or CSV) |
+| Funding ≤ 12 months | +20 | vendor `last_funding.months_ago` |
+| Security hiring | +20 | vendor `open_roles`, title contains a `security_role_keywords` word |
+| Automotive without TISAX | +20 | final `industry` contains an `automotive_keywords` word; "TISAX" not in vendor `certifications` |
+| Has ISO 27001 | −15 | vendor `certifications` |
+| Notes: hot lead (old) / call back Q1 / not interested 2024 | +5 / +5 / −5 | CSV `notes` |
+| Source: Messe it-sa 2025 / Webinar | +3 / +2 | CSV `source` |
+| Priority | A ≥ 70, B ≥ 50, else C | `scoring.priority_bands` |
+
+| Function | Input | Output | What it does | Called by |
+|---|---|---|---|---|
+| `split_list` | "; "-joined cell | list | "ISO 27001; TISAX" → 2 items | `find_signals` |
+| `matches_any` | text, keywords | bool | case-insensitive "contains any" | `find_signals` |
+| `find_signals` | one company, cfg | facts dict | funding, security roles, automotive, TISAX, ISO, notes, sources, size | `score_company` |
+| `signal_names` | facts | list | the ICP signals that fired, fixed order | `score_points`, `score_company` |
+| `score_points` | facts, cfg | (score, detail) | adds up weights; detail like "tech +25; funding +20" | `score_company` |
+| `describe_size` / `describe_money` | facts / euros | text | "85 staff", "51-200 staff (CSV)" / "€6.0M", "€750k" | `build_reason` |
+| `build_reason` | facts | text | the BDR's one-line reason, fixed order | `score_company` |
+| `build_flags` | facts | text | notes, "already has ISO?" vs vendor, size unknown, not found, domain guessed | `score_company` |
+| `likely_need` | facts | text | TISAX (likely AL2) / ISO 27001 / check renewal | `score_company` |
+| `priority` | score, bands | A/B/C | score bands from config | `score_company` |
+| `score_company` | one company, cfg | dict | all of the above for one company | `run` |
+| `run` | companies, cfg | sorted table + score columns | scores kept companies, ranks with tie-breaks, joins back | `accounts.py` |
+
+**Data flow:** `run → score_company per kept company (find_signals → score_points, signal_names, build_reason, build_flags, likely_need, priority) → sort + rank → join onto all rows`
+
+**Non-obvious lines**
+- `matches_any(r, settings["security_role_keywords"])`: a substring check, so "IT Security Manager (m/w/d)" and "Informationssicherheitsbeauftragter" both count, "Senior Backend Engineer" doesn't.
+- `f"{label} {points:+d}"`: `+d` prints the sign, so the detail reads "+20" and "-15".
+- `sort_values([SCORE, SIGNAL_COUNT, "_funding_months", COMPANY_ID], ascending=[False, False, True, True])`: score high → low, then more signals, then more recent funding, then ID, so the order is identical on every run.
+- `df.join(scored)`: adds the score columns by row index; excluded rows get blanks.
+
+**Rules and assumptions**
+- RULE (ICP.md): the three signals; ISO 27001 = lower priority, never excluded.
+- RULE (CLAUDE.md): only security titles count; notes are flags (never facts); "already has ISO?" is checked against the vendor; the reason is deterministic.
+- ASSUMPTION: all weights; TISAX AL2 as the usual level for suppliers.
+- The vendor's industry wins even when the name suggests otherwise ("BauWerk GmbH" = Automotive Supplier).
+
+**Live changes:** add a scoring signal → `config.yaml: scoring.signals` + `find_signals()` + `signal_names()` + `build_reason()` · change a weight or band → `config.yaml: scoring` · funding window / keywords → `config.yaml: signals`.
+
+**Tests:** `tests/test_score.py`: base company; all three signals with exact reason; each signal edge (12 vs 13 months, backend role, German security title, German automotive label, has TISAX); ISO lowers not excludes; notes nudge + flag; "already has ISO?" vs vendor; source nudge; unknown size + CSV range; deterministic reason; rank order with tie-breaks and excluded rows unranked.

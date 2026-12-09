@@ -26,7 +26,7 @@ import pandas as pd
 from common.config import PROJECT_ROOT, load_config
 from common import api_client
 from common.log import setup_logging
-from gtm import clean, dedupe, enrich, exclude, merge
+from gtm import clean, dedupe, enrich, exclude, merge, score
 
 log = logging.getLogger(__name__)
 
@@ -84,7 +84,7 @@ def main(argv: list[str] | None = None, output_dir: Path = OUTPUT_DIR) -> pd.Dat
     df = enrich.run(df, cfg, client)               # step 4: domain recovery + /lookup
     df = exclude.run(df, cfg, stage="vendor")      # step 5: re-check with vendor data
     df = merge.run(df, cfg)                        # step 6: vendor wins, CSV fallback
-    # df = score.run(df, cfg)                      # step 7: points, reason, rank
+    df = score.run(df, cfg)                        # step 7: points, reason, rank
     # df = contacts.run(df, cfg)                   # step 8: 1-3 contacts for the top N
     # export.run(df, cfg, output_dir)              # step 9: CSVs + weekly upsert
 
