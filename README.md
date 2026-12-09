@@ -34,16 +34,16 @@ python -m gtm.accounts --input data/companies.csv
 
 | File | Rows | What |
 |---|---|---|
-| `accounts.csv` | 1,505 | every ICP-fit company, ranked: 300 `assigned` (BDR 1–3, day 1–4), 25 `no_contact`, 1,180 `backlog`. Includes the plain-words `reason`, `signals`, `likely_need`, `flags`, and a `<field>_source` for each value |
+| `accounts.csv` | 1,497 | every ICP-fit company, ranked: 300 `assigned` (BDR 1–3, day 1–4), 25 `no_contact`, 1,172 `backlog`. Includes the plain-words `reason`, `signals`, `likely_need`, `flags`, and a `<field>_source` for each value |
 | `contacts.csv` | 553 | 1–3 persona contacts per assigned account, in work order: email, email status, LinkedIn URL, `phone` (always blank, see Known gaps) |
-| `excluded.csv` | 1,197 | every excluded company with its reason (customer, possible customer – review, competitor, outside DACH, size, industry) |
+| `excluded.csv` | 1,205 | every excluded company with its reason (customer, possible customer – review, competitor, outside DACH, size, industry, duplicate of another account) |
 | `run_<time>.log` | – | API calls per stage, cache hits, quota left, unmapped values (git-ignored) |
 
 The history lives in `output/gtm.sqlite`, which is git-ignored. It holds the vendor cache plus the account and contact tables. The CSVs are written from it.
 
 **Results of the real run:**
 - 2,978 rows → 2,702 companies. Brandtwerk's 5 rows → 3 companies.
-- Two exclusion passes leave 1,505 ICP fits, ranked A 16 / B 250 / C 1,239.
+- Two exclusion passes and a second dedupe after enrich leave 1,497 ICP fits, ranked A 16 / B 250 / C 1,231.
 - Brandtwerk Software GmbH, the Task 2 call company, ranks #1. Its contacts are the CEO, CTO and Head of IT, the same people as in the call transcript.
 - The run used 2,214 vendor calls out of 10,000/day. A rerun makes **0 calls** and writes byte-identical CSVs.
 
@@ -122,6 +122,10 @@ flowchart TD
   - Exclusion keywords are checked first ("Assistant to the CEO" is not the CEO), then personas from most to least specific (security before IT). Matching uses whole words ("director" doesn't contain "CTO").
   - All 42 vendor titles are mapped. Unknown titles are logged.
   - An account with no usable contact (25) goes to the backlog, and the next account takes its slot. The Monday list only holds accounts a BDR can start.
+- **Second dedupe after enrich:** a recovered or moved domain can land on a domain another row already has. The snapshot-2 test found 8 such pairs, including Klarline GmbH assigned twice.
+  - Rows that resolve to the same vendor company are merged.
+  - The row with its own CSV domain survives, so its ID stays stable.
+  - The other moves its notes, sources and CSV rows in, and is listed in `excluded.csv` as "duplicate of acc_…".
 - **Weekly upsert:** SQLite tables keyed by `company_id` and `person_id`. Column types:
   - **State** columns (status, score, reason) are always recomputed.
   - **Data** columns: a new non-blank value wins, and a blank never erases.
@@ -147,10 +151,25 @@ flowchart TD
 7. BDR-owned fields come back from the CRM through a sync that isn't built yet.
 8. The optional web research uses a paid search tool, so it stays off by default because the kit says "don't pay for any tool". The trusted-registry list and the $10 per 1,000 searches price need checking.
 
+## Next week's run (tested against the vendor's snapshot 2)
+
+The vendor's `DATANEST_SNAPSHOT=2` serves "next week" data: some sizes change and some CEOs leave. Test: week 1 (2026-W50), then 3 BDR notes added by hand, then week 2 (2026-W51) with `--refresh`.
+
+| Check | Result |
+|---|---|
+| Duplicates | 0 company IDs, 0 people, 0 accounts sharing a vendor company (1,497 accounts both weeks) |
+| Changed sizes | 23 employee counts updated (e.g. KlarFlow AG 123 → 162) |
+| Departed CEO | AxioWorks AG: old CEO `inactive` with a reason, not deleted. New CEO added as contact #1 |
+| Earlier assignments | 300 / 300 week-1 accounts kept their week, BDR and day |
+| BDR fields | all 3 test notes kept |
+| New work | 300 new accounts assigned for 2026-W51 (600 total), 1,099 contacts |
+| Vendor calls | 2,819 fresh calls (`--refresh`), within the 10,000/day quota |
+
+The committed CSVs are the week-1 state.
+
 ## Known gaps
 
 - **No phone numbers:** the vendor has no phone field. The `phone` column exists but is always blank. Email (with status) and LinkedIn cover the email and LinkedIn steps of the sequence. The call step needs phone enrichment (see What to build next).
-- **Snapshot 2 run:** the weekly upsert is tested with made-up week-1/week-2 data. A real run against the vendor's next-week data needs the vendor restarted with `DATANEST_SNAPSHOT=2`, then `--week <next> --refresh`.
 
 ## What breaks at 50,000 companies, and the fix
 
@@ -174,7 +193,7 @@ flowchart TD
 ## Tests
 
 ```bash
-pytest -q        # 321 tests, about 5 s. No real vendor or Claude calls (fakes and mocks)
+pytest -q        # 324 tests, about 5 s. No real vendor or Claude calls (fakes and mocks)
 ```
 
 The tests cover:

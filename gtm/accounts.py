@@ -97,6 +97,7 @@ def main(argv: list[str] | None = None, output_dir: Path = OUTPUT_DIR) -> pd.Dat
     df = enrich.run(df, cfg, client)               # step 4: domain recovery + /lookup
     if llm:
         df = ai_fill.run(df, cfg, client, llm, args.ai_limit)   # optional: AI domains + industry
+    df = dedupe.run(df, cfg, stage="vendor")       # step 4b: merge rows that are one vendor company
     df = exclude.run(df, cfg, stage="vendor")      # step 5: re-check with vendor data
     df = merge.run(df, cfg)                        # step 6: vendor wins, CSV fallback
     df = score.run(df, cfg)                        # step 7: points, reason, rank

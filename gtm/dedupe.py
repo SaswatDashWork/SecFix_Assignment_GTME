@@ -1,11 +1,16 @@
-"""Step 2, dedupe: merge the CSV rows of the same company into one row.
+"""Step 2, dedupe: merge the CSV rows of the same company into one row (+ a second pass after enrich).
 
 The CSV lists some companies several times (234+ domains repeat), and the
 copies disagree: one has the city, another the industry, a third a different
 note. This step groups rows that are the same company, keeps the best value of
 each field, and records which CSV lines were merged, so nothing is lost.
 
-Pipeline:  clean → THIS (dedupe) → exclude (stage "csv")
+Pipeline:  clean → THIS (stage "csv") → exclude (stage "csv") → enrich → [ai_fill] →
+           THIS (stage "vendor") → exclude (stage "vendor")
+
+Stage "vendor" catches what the CSV pass can't see: a recovered or moved domain can land
+on a domain another row already has (real run: 8 pairs, e.g. Klarline GmbH ×2 → two BDRs
+calling the same people). Rows that resolve to the same vendor company are merged.
 
 Input columns: everything clean.run() makes (see common/columns.py).
 Output columns added: company_id, dedupe_key, domain_source, source_rows, row_count,
@@ -21,6 +26,7 @@ Rules implemented (CLAUDE.md "Traps" → Duplicates; "domain recovery" 2a):
 LIVE CHANGES:
     Which value wins in a merge → merge_rows() (row order + best_value()).
     What counts as the same company → dedupe_key().
+    Which duplicate survives after enrich → survivor_order().
 """
 import hashlib
 import logging
@@ -187,19 +193,78 @@ def merge_rows(rows: pd.DataFrame, cfg: dict) -> dict:
     return merged
 
 
-def run(df: pd.DataFrame, cfg: dict) -> pd.DataFrame:
-    """Turn the clean rows into one row per company.
+def survivor_order(rows: pd.DataFrame) -> list:
+    """Sort the duplicates of one vendor company: the row to keep comes first.
+
+    The survivor is the row that still has its own CSV domain (not moved, not guessed),
+    so its company_id (built from that domain) stays the same week after week.
+    Example: [Klarline (derived+vendor_verified, row 1575), Klarline (csv, row 1856)]
+             -> the csv row first
+    Called by: merge_same_vendor().
+    """
+    def rank(index) -> tuple:
+        row = rows.loc[index]
+        return (not is_blank(row[C.MOVED_TO]),                 # moved domains last
+                row[C.DOMAIN_SOURCE] not in ("csv", "twin"),    # guessed domains after real ones
+                min(int(r) for r in str(row[C.SOURCE_ROWS]).split(",")))   # then CSV order
+    return sorted(rows.index, key=rank)
+
+
+def merge_same_vendor(df: pd.DataFrame) -> pd.DataFrame:
+    """Merge kept companies that turned out to be the same vendor company.
 
     Args:
-        df: the clean table from clean.run().
-        cfg: the loaded config.yaml.
+        df: companies after enrich (needs vendor_id, moved_to, exclude_reason).
     Returns:
-        One row per company with company_id first, in CSV order of first appearance.
+        The same rows; each survivor gains the others' notes, sources, names and CSV rows;
+        the others are excluded with "duplicate of <id> (same vendor company)".
+    Example: Klarline GmbH (klarline.ch, csv) + Klarline GmbH (recovered klarline.ch)
+             -> one account; the second appears in excluded.csv pointing to the first
+    Edge cases: companies the vendor didn't find (no vendor_id) are never merged here.
+    Called by: run(stage="vendor").
+    """
+    df = df.copy()
+    kept = df[df[C.EXCLUDE_REASON].isna() & df[C.VENDOR_ID].notna()]
+    for _, rows in kept.groupby(C.VENDOR_ID, sort=False):
+        if len(rows) < 2:
+            continue
+        order = survivor_order(rows)
+        keep, others = order[0], order[1:]
+        rows = rows.loc[order]                     # survivor's values first in every join
+        # RULE (CLAUDE.md §5): never delete silently: notes, sources, names, rows all move over.
+        for column, separator in JOINED_COLUMNS.items():
+            df.at[keep, column] = join_distinct(rows[column], separator)
+        names = (name for keys in rows[C.ALL_NAME_KEYS] for name in str(keys).split("|"))
+        df.at[keep, C.ALL_NAME_KEYS] = "|".join(dict.fromkeys(names))
+        source_rows = sorted(int(r) for keys in rows[C.SOURCE_ROWS] for r in str(keys).split(","))
+        df.at[keep, C.SOURCE_ROWS] = ",".join(map(str, source_rows))
+        df.at[keep, C.ROW_COUNT] = int(rows[C.ROW_COUNT].sum())
+        for other in others:
+            df.at[other, C.EXCLUDE_REASON] = f"duplicate of {df.at[keep, C.COMPANY_ID]} (same vendor company)"
+            df.at[other, C.EXCLUDE_STAGE] = "vendor"
+    merged = df[C.EXCLUDE_REASON].fillna("").str.startswith("duplicate of").sum()
+    log.info("dedupe (vendor): %d companies merged into another with the same vendor company", merged)
+    return df
+
+
+def run(df: pd.DataFrame, cfg: dict, stage: str = "csv") -> pd.DataFrame:
+    """Turn the clean rows into one row per company (stage "csv"), or merge rows that
+    turned out to be the same vendor company (stage "vendor").
+
+    Args:
+        df: the clean table from clean.run() (csv), or the table after enrich (vendor).
+        cfg: the loaded config.yaml.
+        stage: "csv" (before any API call) or "vendor" (after enrich).
+    Returns:
+        csv: one row per company with company_id first, in CSV order of first appearance.
+        vendor: the same rows; duplicates excluded with a reason (see merge_same_vendor).
     Example:
         the 5 Brandtwerk rows -> 3 companies (brandtwerk-software.de,
         brandtwerk.de, brandtwerkdigital.io)
     Called by: gtm/accounts.py.
     """
+    if stage == "vendor":
+        return merge_same_vendor(df)
     df = fill_twin_domains(df)
     df[C.DEDUPE_KEY] = [dedupe_key(d, n, c, r) for d, n, c, r in
                         zip(df[C.DOMAIN], df[C.NAME_KEY], df[C.CITY], df[C.SOURCE_ROW])]

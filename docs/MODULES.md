@@ -141,6 +141,8 @@ Rules and numbers come from CLAUDE.md and the kit in `data/`; decisions are in `
 
 **Tests:** `tests/test_dedupe.py`: Brandtwerk 5 → 3; unique domains and IDs; all 2,978 lines traceable in `source_rows`; best-value merge (city, exact count, notes); twin fill; ambiguous twin not filled; never merge on name alone; stable ID.
 
+**Stage "vendor" (added 9 Dec, after enrich):** `merge_same_vendor(df)` merges kept rows that resolved to the same `vendor_id` (a recovered or moved domain landed on another row's domain). `survivor_order(rows)` keeps the row with its own CSV domain first (not moved → real domain → CSV order), so its `company_id` is stable; the others fold their notes, sources, `all_name_keys`, `source_rows` into it and are excluded as "duplicate of acc_… (same vendor company)". Test: `test_same_vendor_company_is_merged_after_enrich`.
+
 ### `gtm/exclude.py`: steps 3 and 5, exclude
 
 **What:** marks companies we must not contact (customers, competitors) or that aren't ICP (outside DACH, not-fit industry, size outside 10–500). Nothing is deleted: each excluded company keeps a plain-words `exclude_reason` and the `exclude_stage`; later steps skip them; export writes them to `excluded.csv`.

@@ -97,3 +97,26 @@ def test_company_id_is_stable():
     """The same company gets the same ID on every run (needed for the weekly upsert)."""
     assert dedupe.company_id("domain:brandtwerk.de") == dedupe.company_id("domain:brandtwerk.de")
     assert dedupe.company_id("domain:brandtwerk.de") != dedupe.company_id("domain:brandtwerk-software.de")
+
+
+def test_same_vendor_company_is_merged_after_enrich():
+    """Trap: a recovered or moved domain can land on another row's domain (Klarline GmbH ×2).
+    The row that kept its own CSV domain survives; the other folds in and is excluded with a reason."""
+    from common import columns as C
+    base = {C.EXCLUDE_REASON: None, C.EXCLUDE_STAGE: None, C.VENDOR_ID: "cmp_02267", C.MOVED_TO: None,
+            C.DOMAIN: "klarline.ch", C.SOURCE: "", C.WEBSITE_RAW: "", C.COUNTRY_RAW: "", C.EMPLOYEES_RAW: ""}
+    df = pd.DataFrame([
+        base | {C.COMPANY_ID: "acc_guessed", C.DOMAIN_SOURCE: "derived+vendor_verified", C.NOTES: "call back Q1",
+                C.ALL_NAME_KEYS: "klarline", C.SOURCE_ROWS: "1575", C.ROW_COUNT: 1},
+        base | {C.COMPANY_ID: "acc_csv", C.DOMAIN_SOURCE: "csv", C.NOTES: "hot lead (old)",
+                C.ALL_NAME_KEYS: "klarline|klarline schweiz", C.SOURCE_ROWS: "1856", C.ROW_COUNT: 1},
+        base | {C.COMPANY_ID: "acc_other", C.VENDOR_ID: "cmp_1", C.DOMAIN_SOURCE: "csv", C.NOTES: None,
+                C.ALL_NAME_KEYS: "other", C.SOURCE_ROWS: "7", C.ROW_COUNT: 1},
+    ])
+    out = dedupe.run(df, CFG, stage="vendor").set_index(C.COMPANY_ID)
+    kept = out.loc["acc_csv"]
+    assert pd.isna(kept[C.EXCLUDE_REASON])
+    assert (kept[C.NOTES], kept[C.SOURCE_ROWS], kept[C.ROW_COUNT]) == ("hot lead (old); call back Q1", "1575,1856", 2)
+    assert kept[C.ALL_NAME_KEYS] == "klarline|klarline schweiz"
+    assert out.loc["acc_guessed", C.EXCLUDE_REASON] == "duplicate of acc_csv (same vendor company)"
+    assert pd.isna(out.loc["acc_other", C.EXCLUDE_REASON])
