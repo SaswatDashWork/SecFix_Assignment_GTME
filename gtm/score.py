@@ -96,7 +96,9 @@ def find_signals(row: pd.Series, cfg: dict) -> dict:
         "vendor_found": row[C.LOOKUP_STATUS] == "ok",
         "notes": split_list(row[C.NOTES]),
         "sources": split_list(row[C.SOURCE]),
-        "domain_recovered": row[C.DOMAIN_SOURCE] == "derived+vendor_verified",
+        "domain_recovered": row[C.DOMAIN_SOURCE] in ("derived+vendor_verified", "ai+vendor_verified"),
+        # RULE (CLAUDE.md): an account that uses any AI value is flagged "AI-assisted".
+        "ai_assisted": "ai" in (row[C.DOMAIN_SOURCE] or "").split("+") or row.get(C.INDUSTRY_SOURCE) == "ai",
     }
 
 
@@ -224,6 +226,8 @@ def build_flags(facts: dict) -> str:
         flags.append("not found at vendor – CSV data only")
     if facts["domain_recovered"]:
         flags.append("domain guessed, confirmed by vendor")
+    if facts["ai_assisted"]:
+        flags.append("AI-assisted")
     return " | ".join(flags)
 
 

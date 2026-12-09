@@ -428,3 +428,50 @@ Matching is **whole words** (`\b`): "cto" must not match "director".
 **Live changes:** CRM column names/order → `ACCOUNT_COLUMNS` / `CONTACT_COLUMNS` · BDR-owned fields → `BDR_FIELDS` · BDR/day split → `assign_bdr_and_day()` · capacity → `config.yaml: capacity`.
 
 **Tests:** `tests/test_export.py` (temp DB, made-up rows): week 1 → BDR edits → week 2 with a size change, old CEO gone + new CEO, a failed refresh, a newly assigned account, a blank domain: no duplicates; size updated; blank doesn't erase; BDR fields and assignment kept; departed contact inactive with reason; new CEO active; un-checked company untouched; earlier-week ids; excluded.csv; phone column blank; same-week rerun identical; BDR/day split.
+
+### `common/llm.py` + `gtm/ai_fill.py` + `gtm/ai_research.py` + `gtm/ai_reasons.py`: step 11, optional Claude layer
+
+**What:** only with `--ai`. Fills gaps plain code and the vendor left (domains, industries), adds sourced web signals (off by default) and BDR talking points. With it off, the output is identical (the 5 AI columns stay blank).
+`enrich → ai_fill → exclude (vendor) → merge → score → contacts → ai_research → ai_reasons → export`
+
+**Terms**
+- **Batching:** one request carries `ai.batch_size` companies (10), so the instructions are paid once per 10 companies, not once each.
+- **Parallel:** `ThreadPoolExecutor` sends `ai.max_workers` requests (4) at the same time; the program waits for the whole "wave", saves, then sends the next one.
+- **Structured output:** `client.beta.messages.parse(output_format=PydanticModel)` makes Claude's answer match the schema; pydantic checks it again.
+- **Effort:** how hard Claude thinks; `low` is enough for classification and costs fewer (output-billed) thinking tokens.
+- **Fallbacks:** `fallbacks="default"`: if the model declines a request, the API reruns it on another model in the same call.
+
+| Function | Input | Output | What it does | Called by |
+|---|---|---|---|---|
+| `llm.make_llm` | cfg, conn | llm dict | Claude client (SDK retries 429/5xx/timeouts `max_retries` times) + counters | `accounts.py` |
+| `llm.plain` | value | JSON-safe value | NaN → None, numpy → Python | `ask_each`, `ai_reasons` |
+| `llm.cache_key` | task, model, prompt, item | "llm:task:sha1" | new prompt/model/data → new key | `ask_each` |
+| `llm.request_cost` | usage, settings | USD | tokens × price + searches × price | `ask_batch` |
+| `llm.parse_json_text` | text, schema | model or None | JSON from plain text (web search can't use structured output) | `ask_batch` |
+| `llm.ask_batch` | llm, prompt, items, schema, sites | answers, cost, outcome | one request; errors → logged, never raised; bad credentials stop the AI layer | `ask_each` |
+| `llm.ask_each` | llm, task, prompt, items, schema | {id: answer} | cache → batches → parallel waves → save each answer → cost cap | AI steps |
+| `ai_fill.verify_domains` | client, row, guesses, cfg | domain, conf, company, moved | vendor `/lookup` + name/city match per guess | `ai_fill.run` |
+| `ai_fill.run` | df, cfg, client, llm, limit | + domain_confidence, ai_industry_group, industry_confidence | domain fallback for `no_domain_found`; industry for labels nobody maps | `accounts.py` |
+| `ai_research.is_trusted_finding` | finding, row, registries, forms | bool | own domain, or registry + our name + city/domain in the quote | `ai_research.run` |
+| `ai_research.run` | df, cfg, llm, limit | + web_findings, web_checked_at | web search on own domain + registries only (assigned accounts) | `accounts.py` |
+| `ai_reasons.check_point` | bullet, item, allowed | bool | drop unknown field, number or capitalized name | `ai_reasons.run` |
+| `ai_reasons.account_item` | row, top contact | dict | the only fields Claude may use | `ai_reasons.run` |
+| `ai_reasons.run` | df, people, cfg, llm, limit | + talking_points | 2-3 checked bullets per assigned account | `accounts.py` |
+
+**Data flow (per task):** `items → ask_each: cache hits | batches → ask_batch (×4 parallel) → save each answer → plain-code check → columns`
+
+**Non-obvious lines**
+- `create_model("Batch", results=(list[schema], ...))`: builds the wrapper schema `{"results": [...]}` on the fly, so one request can answer many companies.
+- `pool.map(lambda batch: ask_batch(...), wave)`: runs one batch per thread; results come back in order. Saving happens afterwards in the main thread because one SQLite connection must stay in one thread.
+- `if answer["id"] in asked`: an id Claude invented is ignored; an id it skipped isn't cached, so it's asked again next run (nothing paid is wasted, nothing missing is cached).
+- `confidence >= cfg["ai"]["min_confidence"]` in `merge_row`: the only place an AI value can change the ranking.
+- `set(NUMBER.findall(text)) <= set(NUMBER.findall(data))`: `<=` on sets means "is a subset of": every number in the bullet must be in the data.
+
+**Rules and assumptions**
+- RULE (CLAUDE.md): AI never overwrites CSV/vendor values; own columns with source + confidence; AI domains need a vendor name match; never AI-estimated sizes or certifications; tests never call Claude.
+- ASSUMPTION: web findings are display-only (not scored), flagged "web – verify"; web search price $10 / 1,000 searches; trusted registries list (enx.com, iaf.nu, certipedia.com) to confirm.
+- Cost: Opus 5.5 at $4 / $20 per 1M tokens; `ai.max_cost_usd` (5) stops new requests mid-run.
+
+**Live changes:** model / effort / batch size / workers / cost cap → `config.yaml: ai` · new check on AI output → `ai_reasons.check_point()` · trusted sites → `ai.trusted_registries` · turn a task on/off → `ai.domain_fallback`, `ai.classify_industry`, `ai.talking_points`, `ai.web_research`.
+
+**Tests:** `tests/test_ai.py` (all mocked): batching + cached rerun 0 calls + unanswered not cached; AI domain only after vendor name match; low-confidence industry ignored; talking point with unknown number/name dropped; web identity check.

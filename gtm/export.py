@@ -50,6 +50,9 @@ ACCOUNT_COLUMNS = {
     "vendor_id": C.VENDOR_ID, "name_source": C.NAME_SOURCE, "domain_source": C.DOMAIN_SOURCE,
     "country_source": C.COUNTRY_SOURCE, "employees_source": C.EMPLOYEES_SOURCE,
     "industry_source": C.INDUSTRY_SOURCE, "last_updated_week": "last_updated_week",
+    # Optional AI layer (--ai); blank without it.
+    "domain_confidence": C.DOMAIN_CONFIDENCE, "industry_confidence": C.INDUSTRY_CONFIDENCE,
+    "talking_points": C.TALKING_POINTS, "web_findings": C.WEB_FINDINGS, "web_checked_at": C.WEB_CHECKED_AT,
 }
 CONTACT_COLUMNS = [C.PERSON_ID, C.COMPANY_ID, "status", "inactive_reason", C.CONTACT_RANK,
                    C.FIRST_NAME, C.LAST_NAME, C.TITLE, C.PERSONA, C.EMAIL, C.EMAIL_STATUS,
@@ -127,7 +130,8 @@ def account_rows(df: pd.DataFrame, week: str) -> list[dict]:
     df["employees"] = [describe_employees(lo, hi) for lo, hi in zip(df[C.EMPLOYEES_MIN], df[C.EMPLOYEES_MAX])]
     df[C.ACCOUNT_STATUS] = df[C.ACCOUNT_STATUS].where(df[C.EXCLUDE_REASON].isna(), "excluded")
     df["last_updated_week"] = week
-    return [{crm: to_python(row[source]) for crm, source in ACCOUNT_COLUMNS.items()}
+    # row.get: AI columns exist only after an --ai run; missing → blank.
+    return [{crm: to_python(row.get(source)) for crm, source in ACCOUNT_COLUMNS.items()}
             for _, row in df.iterrows()]
 
 

@@ -102,3 +102,13 @@ LINKEDIN_URL = "linkedin_url"
 PHONE = "phone"                    # always blank: the vendor has no phone field (README gap)
 LAST_VERIFIED_DAYS = "last_verified_days_ago"
 CONTACT_RANK = "contact_rank"      # 1 = contact first at this company
+
+# --- Columns added by the optional AI layer (gtm/ai_*.py, only with --ai) --------
+# RULE (CLAUDE.md): every AI value lives in its own column with a source and a
+# confidence (0-1); plain-code and vendor values always win.
+DOMAIN_CONFIDENCE = "domain_confidence"        # Claude's confidence in a domain the vendor then confirmed
+AI_INDUSTRY_GROUP = "ai_industry_group"        # tech / tech_near / not_fit / unknown, from name + label only
+INDUSTRY_CONFIDENCE = "industry_confidence"    # used by merge.py only if >= ai.min_confidence
+TALKING_POINTS = "talking_points"              # 2-3 BDR bullets, " | "-joined, each checked by code
+WEB_FINDINGS = "web_findings"                  # sourced web facts: "signal: value (url, conf)"; "; "-joined
+WEB_CHECKED_AT = "web_checked_at"              # date of the web check
