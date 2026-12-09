@@ -103,6 +103,22 @@ Blank values and blank-like ones ("-", "n/a", "unknown") are never sent.
 - **Learning loop:** each new label + suggestion also goes to `output/review_mappings.csv`; a person copies approved ones into `config.yaml: industry_groups`, so next time plain code handles it with 0 AI calls.
 - **Real-data check (9 Dec):** 0 of the 1,596 kept companies need it today (the vendor's 16 labels and all CSV labels are mapped). It matters for future lists with new labels.
 
+## Planned for step 11 (AI layer): Claude web research for signals (decided 9 Dec, Dash)
+
+**Why:** the tool must adapt to real lists, not only the fictional kit. On real data, public sources often show certifications and signals the vendor lacks. On kit data it will find nothing verifiable and leave the columns blank: that's expected and fine.
+
+- **Off by default** (`ai.web_research: false`, `--ai`); runs only for the top accounts (this week's 300), cached in SQLite by company + question, cost cap per run in `config.yaml`.
+- **What it looks for:** certifications they already hold (ISO 27001, TISAX + level, SOC 2), security/compliance roles or job ads, recent funding, an audit deadline or customer requirement mentioned publicly. Then "likely next need" is derived by plain code from those facts.
+- **Where it may look (trust order, in config):** the company's own domain (trust/security/imprint pages), official registries (ENX TISAX results list, certification bodies' ISO 27001 databases), the company's own job postings, press releases.
+- **Identity check (plain code, required):** a finding counts only if the source is on the company's own domain, or a registry entry whose name + city (or domain) matches ours. Anything else is dropped. This is what stops a "real AutoData" from leaking into a fictional "AutoData GmbH".
+- **Output per finding:** `value`, `source_url`, `checked_at`, `confidence` (0–1), `evidence_quote` (the sentence it's based on), stored in `web_*` columns, strict JSON validated with pydantic.
+- **Rules:** never overwrites a vendor or CSV value; never excludes on its own; used in the score only above `ai.min_confidence`; the account is flagged "web – verify"; the reason text names the source ("ISO 27001 per company website, checked 9 Dec").
+- **Still banned:** estimating a value with no source (employee counts, certifications "probably held"). A web finding is allowed because it carries a URL and a quote; a guess isn't.
+- **Domains (optional):** the same web step may propose a domain for the 26 companies with no domain found; it is used only after a vendor `/lookup` name match, like every other guess.
+- **Tests:** mocked Claude/web responses only: finding on own domain accepted; lookalike company on another domain rejected; low confidence ignored in score; never overwrites vendor; cached rerun = 0 calls; switched off = identical output.
+- **Meanwhile in step 8 (plain code):** `likely_need` from existing data (automotive + no TISAX → "TISAX AL2"; tech + no ISO 27001 → "ISO 27001"; has ISO 27001 → "lower priority"). Web findings will feed the same function later.
+- **CLAUDE.md conflict to resolve:** CLAUDE.md says "No web search for domains" and "Never AI-estimate … certifications". This decision narrows those: estimates stay banned; sourced, identity-checked web findings are allowed.
+
 ## Build next (README), not building now
 
 - **Claude web research for missing company data** when CSV and vendor have nothing: value + source URL + confidence + "needs review", labelled in the priority reason, never used to exclude without a human check, cached with a cost cap. Skipped now: the kit's companies are fictional (a search would find nothing or the wrong real company), and depth beats breadth.
