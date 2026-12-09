@@ -32,3 +32,10 @@ NOTES = "notes"
 WEBSITE_RAW = "website_raw"
 COUNTRY_RAW = "country_raw"
 EMPLOYEES_RAW = "employees_raw"
+
+# --- Columns added by gtm/dedupe.py ------------------------------------------
+COMPANY_ID = "company_id"          # stable ID: same company -> same ID every week
+DEDUPE_KEY = "dedupe_key"          # what rows were grouped on (domain or name+city)
+DOMAIN_SOURCE = "domain_source"    # where the domain came from: csv / twin
+SOURCE_ROWS = "source_rows"        # CSV line numbers merged into this company
+ROW_COUNT = "row_count"            # how many CSV rows were merged

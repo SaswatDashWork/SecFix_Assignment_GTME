@@ -22,7 +22,7 @@ import pandas as pd
 
 from common.config import PROJECT_ROOT, load_config
 from common.log import setup_logging
-from gtm import clean
+from gtm import clean, dedupe
 
 log = logging.getLogger(__name__)
 
@@ -71,7 +71,7 @@ def main(argv: list[str] | None = None, output_dir: Path = OUTPUT_DIR) -> pd.Dat
     # --- The pipeline, one step per line (CLAUDE.md "Task 1 pipeline order") ---
     df = clean.run(df, cfg)
     log.info("clean: %d rows", len(df))
-    # df = dedupe.run(df, cfg)                     # step 2: one row per company
+    df = dedupe.run(df, cfg)                       # step 2: one row per company
     # df = exclude.run(df, cfg, stage="csv")       # step 3: customers, competitors, non-DACH
     # df = enrich.run(df, cfg)                     # step 4: domain recovery + /lookup
     # df = exclude.run(df, cfg, stage="vendor")    # step 5: re-check with vendor data

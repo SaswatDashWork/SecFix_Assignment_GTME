@@ -12,7 +12,7 @@ Rules and numbers come from CLAUDE.md and the kit in `data/`; decisions are in `
 | # | Step | File | Input → output | Status |
 |---|---|---|---|---|
 | 1 | clean | `gtm/clean.py` | raw CSV → one clean row per CSV line | done |
-| 2 | dedupe (+ twin match) | `gtm/dedupe.py` | clean rows → one row per company | todo |
+| 2 | dedupe (+ twin match) | `gtm/dedupe.py` | clean rows → one row per company | done (2,978 rows → 2,702 companies) |
 | 3 | exclude pass 1 (no API) | `gtm/exclude.py` (`stage="csv"`) | customers, competitors, non-DACH, CSV pre-filter | todo |
 | 4 | domain recovery + lookup | `gtm/enrich.py` | candidate domains, `/lookup`, follow `moved` once | todo |
 | 5 | exclude pass 2 (vendor data) | `gtm/exclude.py` (`stage="vendor"`) | vendor domain/name vs customers; vendor country/size/industry vs ICP | todo |
@@ -96,3 +96,37 @@ Rules and numbers come from CLAUDE.md and the kit in `data/`; decisions are in `
 **Live changes:** add/reorder a step → the step lines in `main()` · new option (e.g. `--refresh`, `--ai`) → `parse_args()` · log detail → `level` in `setup_logging`.
 
 **Tests:** `tests/test_accounts.py`: `--limit 5` gives 5 rows; a run writes a log with "clean: 5 rows" and "Run finished".
+
+### `gtm/dedupe.py`: step 2, dedupe
+
+**What:** merges CSV rows of the same company into one row, keeps the best value per field, and lists every source line. Before merging, a row without a domain borrows one from its "twin" (same name + city).
+**Where:** `clean → dedupe → exclude (csv)`
+**Result on the real file:** 2,978 rows → 2,702 companies; 276 merged from 2+ rows; 29 domains from twins.
+
+| Function | Input | Output | What it does | Called by |
+|---|---|---|---|---|
+| `is_blank` | any value | bool | None, NaN, `<NA>` or "" → True | helpers |
+| `best_value` | column of one company's rows | first non-blank value | picks the winner after sorting | `merge_rows` |
+| `join_distinct` | column, separator | joined text | keeps every distinct note/source/raw value | `merge_rows` |
+| `fill_twin_domains` | clean df | df + `domain_source` | copies a domain from a same name+city row (only if exactly one domain) | `run` |
+| `dedupe_key` | domain, name_key, city, row | key text | `domain:…` → `name:…\|city` → `row:N` | `run` |
+| `company_id` | key | `acc_` + 10 hex | stable ID from the key (same key → same ID every week) | `run` |
+| `merge_rows` | one company's rows, cfg | dict | exact headcount first; best value per field; join notes/sources; `source_rows` | `run` |
+| `run` | clean df, cfg | one row per company | twin fill → key → group → merge | `accounts.py` |
+
+**Data flow:** `fill_twin_domains → dedupe_key → groupby(key) → merge_rows (best_value, join_distinct, company_id) → one table`
+
+**Non-obvious lines**
+- `df.groupby(C.DEDUPE_KEY, sort=False)`: splits the table into one mini-table per key; `sort=False` keeps CSV order, so the output is the same every run.
+- `exact.sort_values(ascending=False, kind="stable")`: puts rows with an exact headcount ("114") before ranges ("51-200"); "stable" keeps CSV order among equals.
+- `dict.fromkeys(...)`: removes repeats but keeps first-seen order (a `set` would shuffle).
+- `hashlib.sha1(key)…[:10]`: a fingerprint of the key. Same text in → same ID out, which is what lets next week's file update a company instead of adding it again.
+
+**Rules and assumptions**
+- RULE: never merge on the name alone. No domain and no city → the row stays on its own (34 rows).
+- Twin match needs a city on both sides and exactly one domain for that name+city (15 pairs are ambiguous, e.g. alpenpoint Nürnberg).
+- CLAUDE.md expected 31 twins; the real count is 29 because the other 2 would need a name-only match.
+
+**Live changes:** which value wins → `merge_rows()` · what counts as the same company → `dedupe_key()` · keep more fields joined → `JOINED_COLUMNS`.
+
+**Tests:** `tests/test_dedupe.py`: Brandtwerk 5 → 3; unique domains and IDs; all 2,978 lines traceable in `source_rows`; best-value merge (city, exact count, notes); twin fill; ambiguous twin not filled; never merge on name alone; stable ID.
