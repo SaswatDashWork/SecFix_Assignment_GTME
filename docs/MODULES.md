@@ -21,7 +21,7 @@ Rules and numbers come from CLAUDE.md and the kit in `data/`; decisions are in `
 | 8 | contacts | `gtm/contacts.py` | top N only: title → persona, 1–3 contacts; no contact → backlog | todo |
 | 9 | export + weekly upsert | `gtm/export.py` | `output/accounts.csv`, `contacts.csv`, `excluded.csv` | todo |
 | – | orchestrator | `gtm/accounts.py` | runs steps 1–9 in order | done (runs clean; other steps added as built) |
-| – | shared code | `common/` | config, columns, logging, SQLite cache, API client | config, columns, log done |
+| – | shared code | `common/` | config, columns, logging, SQLite cache, API client | done |
 | – | optional AI layer | `gtm/ai_fill.py`, `gtm/ai_reasons.py` | gap filling + talking points (off by default) | todo |
 
 **Where data lives**
@@ -30,7 +30,7 @@ Rules and numbers come from CLAUDE.md and the kit in `data/`; decisions are in `
 |---|---|---|
 | Kit inputs (never changed) | `data/` | nobody: read only |
 | Rows between steps | in memory (pandas DataFrames passed from step to step) | each `run()` |
-| Vendor + LLM responses (cache, so reruns make 0 calls) | SQLite file in `output/` | `common/db.py` (step 5 of the plan) |
+| Vendor + LLM responses (cache, so reruns make 0 calls) | `output/gtm.sqlite`, table `api_cache` (gitignored) | `common/db.py` |
 | Accounts/contacts history for the weekly upsert | same SQLite file | `gtm/export.py` |
 | Final lists | `output/*.csv` (committed) | `gtm/export.py` |
 | Run log | `output/run_<date>.log` | `common/log.py` |
@@ -40,6 +40,10 @@ Rules and numbers come from CLAUDE.md and the kit in `data/`; decisions are in `
 - **`run(df, cfg)`:** every step's single entry function: takes the table and the config, returns a new table.
 - **Pure function:** takes values, returns values, touches no file or network, so it's easy to test.
 - **Regex:** a text pattern, e.g. `(\d+)-(\d+)` matches "51-200".
+- **SQLite:** a database in one file; built into Python (`sqlite3`), no server.
+- **Cache:** a saved copy of an answer, so the same question isn't paid for twice.
+- **Backoff:** waiting longer after each failed try (1, 2, 4, 8 s) so a struggling server can recover.
+- **Mock / fake:** a stand-in for the real API in tests, playing back prepared answers.
 
 ---
 
@@ -161,3 +165,41 @@ Rules and numbers come from CLAUDE.md and the kit in `data/`; decisions are in `
 **Live changes:** ICP size → `config.yaml: icp` · pre-filter → `prefilter.csv_industry_size` · new never-contact list → `exclusions` · reason wording → `csv_reason()` / `match_never_contact()`.
 
 **Tests:** `tests/test_exclude.py`: every never-contact case (domain, name with a blank side, possible-customer review, different name kept, empty name); every ICP rule and its "unknown stays" twin; pre-filter off; real traps (CertiFlow comma domain, AutoData, BrandtTec short name, Autodata Handel kept); nothing deleted.
+
+### `common/api_client.py` + `common/db.py`: vendor API client and cache
+
+**What:** every vendor call goes through `fetch_json()`. It answers from the SQLite cache when it can; otherwise it calls the API at ≤4/s, retries temporary failures, stops on quota problems, caches final answers (200/400/404) and counts calls per stage. One bad answer returns `(None, None)` and a log warning; the run continues.
+**Where:** used by enrich (lookups, domain recovery) and contacts (people). `make_client()` is created once per run in `accounts.py`.
+**Checked on the real API:** 6 lookups → 6 calls; the same 6 again → 0 calls, 6 from cache.
+
+| Function | Input | Output | What it does | Called by |
+|---|---|---|---|---|
+| `db.connect` | file path | connection | opens/creates `gtm.sqlite` and the `api_cache` table | `make_client` |
+| `db.load_cached` | conn, key, max age | (status, body) / None | cached answer if younger than the max age | `fetch_json` |
+| `db.save_cached` | conn, key, status, body | – | upsert one answer, commit at once | `fetch_json` |
+| `make_client` | cfg, refresh | client dict | reads the key from `.env`, sets up session, cache, counters | `accounts.py` |
+| `wait_for_rate_limit` | client | – | sleeps so calls are ≥ 1/rate apart | `fetch_json` |
+| `error_code` | response | e.g. "quota_exceeded" | reads `detail.error` from the vendor's error body | `fetch_json` |
+| `stop` | client, why | – | blocks further calls, logs the reason once | `fetch_json` |
+| `fetch_json` | client, path, params, stage | (status, body) / (None, None) | cache → quota guard → call with retries → cache | enrich, contacts |
+| `log_summary` | client | – | logs calls + cache hits per stage and quota left | `accounts.py` |
+
+**Data flow:** `fetch_json: cache hit? → return │ stopped? → (None, None) │ loop: wait_for_rate_limit → GET → quota header → 429 quota_exceeded: stop │ 429 rate_limited: wait Retry-After, retry │ 5xx/timeout: backoff, retry │ 401: stop │ 200/400/404: save_cached → low quota? stop → return`
+
+**Non-obvious lines**
+- `INSERT … ON CONFLICT(cache_key) DO UPDATE SET …`: an "upsert". Insert a new row, or overwrite the existing row with that key (after `--refresh` or expiry) instead of failing.
+- `WHERE cache_key = ?`: `?` placeholders let SQLite insert values safely; never build SQL by gluing strings.
+- `backoff_seconds * 2 ** attempt`: 1, 2, 4, 8 s, doubling after each failure.
+- `urlencode(sorted(params.items()))`: the cache key is the same whatever order the params were given in.
+- `quota_exceeded` → `return` without retrying (no `Retry-After`; retrying would only waste time). `rate_limited` → `continue` after waiting `Retry-After`.
+- Failures are not cached, so the next run tries those companies again.
+
+**Rules and assumptions**
+- RULE (README): Bearer auth; 5/s (we use 4); 10k/day; 503s and slow answers expected.
+- Stop below 300 remaining calls (`min_quota_remaining`) to keep room for next week's run.
+- A 401 (bad key) stops all calls at once instead of failing 1,600 times.
+- Client = dict + functions, not a class (CLAUDE.md rule).
+
+**Live changes:** rate limit → `config.yaml: api.rate_per_second` · retries → `api.max_retries`, `api.backoff_seconds` · quota margin → `api.min_quota_remaining` · cache lifetime → `api.cache_max_age_days` · ignore cache → `make_client(cfg, refresh=True)` (later `--refresh`).
+
+**Tests:** `tests/test_api_client.py` (fake session, no real calls, no real sleeping): second call from cache; 404 cached; 503 retried with 1 s, 2 s waits; `rate_limited` waits `Retry-After`; `quota_exceeded` stops with no retry and no later calls; give up after max retries and don't cache; timeout retried; low quota stops but keeps the answer; refresh ignores the cache; cache expiry; missing key → clear error.

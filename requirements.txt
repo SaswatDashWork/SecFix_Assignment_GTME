@@ -15,3 +15,7 @@ playwright==1.65.3    # headless Chrome that prints the HTML to PDF
 pandas==3.1.2         # tables (DataFrames): load the CSV, clean columns
 PyYAML==6.0.4         # reads config.yaml (imported as `yaml`)
 pytest==9.2.0         # runs the tests in tests/
+
+# Vendor API client (added in step 5)
+requests==2.34.2      # makes the HTTP calls to the vendor API
+python-dotenv==1.2.4  # reads DATANEST_API_KEY from .env (imported as `dotenv`)
