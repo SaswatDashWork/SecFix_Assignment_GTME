@@ -7,7 +7,7 @@ Rules and numbers come from CLAUDE.md and the kit in `data/`; decisions are in `
 
 **Goal:** BDRs open one list on Monday and know whom to contact first (300 accounts a week = 3 BDRs × 25 × 4 days).
 
-**One command:** `python -m gtm.accounts --input data/companies.csv` (`--limit N` for quick runs, `--refresh` to ignore the API cache). Needs the vendor API running and `DATANEST_API_KEY` in `.env`.
+**One command:** `python -m gtm.accounts --input data/companies.csv` (`--limit N` for quick runs, `--refresh` to ignore the API cache, `--week 2026-W51` to simulate another week). Needs the vendor API running and `DATANEST_API_KEY` in `.env`.
 
 | # | Step | File | Input → output | Status |
 |---|---|---|---|---|
@@ -19,8 +19,8 @@ Rules and numbers come from CLAUDE.md and the kit in `data/`; decisions are in `
 | 6 | merge | `gtm/merge.py` | vendor wins, CSV fallback, `<field>_source` | done |
 | 7 | score + reason | `gtm/score.py` | points + plain-words reason, ranked | done (1,505 ranked; Brandtwerk Software #1) |
 | 8 | contacts | `gtm/contacts.py` | top N only: title → persona, 1–3 contacts; no contact → backlog | done (300 assigned, 553 contacts) |
-| 9 | export + weekly upsert | `gtm/export.py` | `output/accounts.csv`, `contacts.csv`, `excluded.csv` | todo |
-| – | orchestrator | `gtm/accounts.py` | runs steps 1–9 in order | done (runs clean; other steps added as built) |
+| 9 | export + weekly upsert | `gtm/export.py` | `output/accounts.csv`, `contacts.csv`, `excluded.csv` | done (1,505 / 553 / 1,197 rows) |
+| – | orchestrator | `gtm/accounts.py` | runs steps 1–9 in order | done (all steps) |
 | – | shared code | `common/` | config, columns, logging, SQLite cache, API client | done |
 | – | optional AI layer | `gtm/ai_fill.py`, `gtm/ai_reasons.py` | gap filling + talking points (off by default) | todo |
 
@@ -31,7 +31,7 @@ Rules and numbers come from CLAUDE.md and the kit in `data/`; decisions are in `
 | Kit inputs (never changed) | `data/` | nobody: read only |
 | Rows between steps | in memory (pandas DataFrames passed from step to step) | each `run()` |
 | Vendor + LLM responses (cache, so reruns make 0 calls) | `output/gtm.sqlite`, table `api_cache` (gitignored) | `common/db.py` |
-| Accounts/contacts history for the weekly upsert | same SQLite file | `gtm/export.py` |
+| Accounts/contacts history for the weekly upsert | `output/gtm.sqlite`, tables `accounts` + `contacts` | `gtm/export.py` via `common/db.py` |
 | Final lists | `output/*.csv` (committed) | `gtm/export.py` |
 | Run log | `output/run_<date>.log` | `common/log.py` |
 
@@ -381,3 +381,50 @@ Matching is **whole words** (`\b`): "cto" must not match "director".
 **Live changes:** BDR capacity → `config.yaml: capacity` · add a persona title → `config.yaml: title_rules.personas` (and the expected persona in `tests/fixtures/vendor_titles.yaml`) · persona order / size cut → `config.yaml: people`.
 
 **Tests:** `tests/test_contacts.py`: normalization; ~30 titles incl. traps (assistant to the CEO, working student IT, director ≠ CTO); dropping left/invalid/unreachable/non-personas; pick order for small and large companies; reading past page 1; no-contact account replaced by the next; API failure → backlog. `tests/test_contacts_titles.py`: all 42 real vendor titles (table in `tests/fixtures/vendor_titles.yaml`) + a check that the local cache has no title missing from that table.
+
+### `gtm/export.py` (+ `common/db.py` upsert helpers): step 9, export + weekly upsert
+
+**What:** gives this week's new accounts a BDR and a day, upserts accounts and contacts into SQLite (the history), marks departed contacts inactive, and writes `accounts.csv`, `contacts.csv`, `excluded.csv` from the database.
+**Where:** `contacts → export` (last step). `accounts.py` first calls `load_assigned_before()` so `contacts.run()` knows which accounts are from earlier weeks.
+**Real run (2026-W50):** 1,505 accounts (300 assigned: 25 per BDR per day), 553 contacts, 1,197 excluded; rerun → 0 calls, identical CSVs.
+
+**How the weekly update treats each column**
+
+| Kind | Columns | Next week |
+|---|---|---|
+| state | status, rank, priority, score, reason, signals, likely_need, flags, contact_count, exclude_reason; contact status/rank | always replaced |
+| data | company_name, domain, country, city, employees, industry, sources, …; contact name, title, email, … | new non-blank value wins; a blank never erases |
+| keep-first | assigned_week, bdr, day | set once, never changed |
+| BDR-owned | bdr_status, bdr_notes (accounts); bdr_notes (contacts) | never written by the pipeline |
+
+| Function | Input | Output | What it does | Called by |
+|---|---|---|---|---|
+| `db.ensure_table` | conn, table, key, columns | – | creates the table; adds columns a newer version introduced | `run` |
+| `db.upsert_rows` | conn, table, key, rows, state, keep-first | – | one `INSERT … ON CONFLICT DO UPDATE` per row with the rules above | `run` |
+| `db.table_exists` | conn, table | bool | checks `sqlite_master` | `load_assigned_before` |
+| `describe_employees` | min, max | "85" / "51-200" | one CRM cell | `account_rows` |
+| `assign_bdr_and_day` | accounts, cfg, week, earlier ids | + assigned_week, bdr, day | rank order, round-robin over BDRs, 75 per day | `run` |
+| `to_python` | value | value | pandas blanks → None, numpy numbers → int/float (SQLite can't store numpy types) | row builders |
+| `account_rows` / `contact_rows` | table, week | list of dicts | CRM column names; excluded → status "excluded"; contacts → "active" | `run` |
+| `mark_inactive` | conn, checked ids, picked ids, week | count | active contacts at re-checked companies that weren't picked → inactive + reason | `run` |
+| `load_assigned_before` | conn, week | set of ids | accounts assigned in an EARLIER week | `accounts.py` |
+| `write_csvs` | conn, output dir | – | three CSVs from the DB, BDR work order, whole numbers | `run` |
+| `run` | accounts, contacts, cfg, conn, week, out, earlier ids | – | assign → upsert → inactive → CSVs | `accounts.py` |
+
+**Data flow:** `load_assigned_before → (contacts.run) → assign_bdr_and_day → account_rows / contact_rows → ensure_table → upsert_rows → mark_inactive → write_csvs`
+
+**Non-obvious lines**
+- `COALESCE(excluded."x", accounts."x")`: in an upsert, SQLite calls the incoming row `excluded` (nothing to do with our exclude step). `COALESCE` returns the first non-blank, so a blank never overwrites. For keep-first columns the order is flipped: the old value wins.
+- `assigned_week < ?`: weeks are text like "2026-W50"; zero-padding ("W09") makes text order = time order. Only EARLIER weeks count, so rerunning a week is idempotent.
+- `slot % bdrs + 1` / `slot // (bdrs * per_day) + 1`: BDR 1, 2, 3, 1, …; day 1 for the first 75 slots, day 2 for the next 75.
+- `CREATE TEMP TABLE checked / picked`: holds the id lists so the `UPDATE … WHERE company_id IN (SELECT …) AND person_id NOT IN (SELECT …)` stays short.
+- `.astype("Int64")` before writing CSVs: blanks would otherwise turn 1 into 1.0.
+
+**Rules and assumptions**
+- RULE (brief): one row per company, stable `company_id`; next week adds/updates without duplicates or overwriting good data; outputs committed.
+- RULE (CLAUDE.md): departed contacts inactive, not deleted; BDR-edited fields kept; phone column present and empty.
+- ASSUMPTION: BDR-owned fields + a CRM sync that writes them back; 300 NEW accounts each week; a blank never erases (trade-off: a value the vendor removed stays until replaced).
+
+**Live changes:** CRM column names/order → `ACCOUNT_COLUMNS` / `CONTACT_COLUMNS` · BDR-owned fields → `BDR_FIELDS` · BDR/day split → `assign_bdr_and_day()` · capacity → `config.yaml: capacity`.
+
+**Tests:** `tests/test_export.py` (temp DB, made-up rows): week 1 → BDR edits → week 2 with a size change, old CEO gone + new CEO, a failed refresh, a newly assigned account, a blank domain: no duplicates; size updated; blank doesn't erase; BDR fields and assignment kept; departed contact inactive with reason; new CEO active; un-checked company untouched; earlier-week ids; excluded.csv; phone column blank; same-week rerun identical; BDR/day split.

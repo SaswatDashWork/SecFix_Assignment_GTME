@@ -92,3 +92,78 @@ def save_cached(conn: sqlite3.Connection, key: str, status: int, body: dict | No
         (key, status, json.dumps(body) if body is not None else None, datetime.now().isoformat()),
     )
     conn.commit()   # write to the file now, so a crash later doesn't lose paid calls
+
+
+# --- Account / contact history (weekly upsert) ------------------------------------
+# Used by gtm/export.py. The tables are created from the column lists export.py
+# passes in, so adding an export column needs no SQL change.
+
+def ensure_table(conn: sqlite3.Connection, table: str, key: str, columns: list[str]) -> None:
+    """Create the table if missing, and add any new columns to an existing one.
+
+    Args:
+        conn: open connection.
+        table: e.g. "accounts".
+        key: the primary key column, e.g. "company_id".
+        columns: every column the table should have (key included).
+    Example: ensure_table(conn, "accounts", "company_id", ["company_id", "company_name", ...])
+    Edge cases: columns have no fixed type (SQLite stores numbers as numbers, text as text).
+    Called by: export.run().
+    """
+    others = ", ".join(f'"{c}"' for c in columns if c != key)
+    conn.execute(f'CREATE TABLE IF NOT EXISTS {table} ("{key}" PRIMARY KEY, {others})')
+    # PRAGMA table_info lists the existing columns; add the ones a newer version introduced.
+    existing = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+    for column in columns:
+        if column not in existing:
+            conn.execute(f'ALTER TABLE {table} ADD COLUMN "{column}"')
+
+
+def upsert_rows(conn: sqlite3.Connection, table: str, key: str, rows: list[dict],
+                always_set: list[str], keep_first: list[str]) -> None:
+    """Insert new rows; update existing ones by key without losing good data.
+
+    Args:
+        conn: open connection.
+        table: table name.
+        key: primary key column.
+        rows: one dict per row (column → value; None = blank).
+        always_set: columns that describe THIS run (status, rank, ...): always replaced.
+        keep_first: columns set once and never changed (assigned week, BDR, day).
+        Every other column in the row is "data": a new non-blank value replaces the
+        old one, a blank keeps the old one. Columns NOT in the row (BDR-owned
+        fields like bdr_notes) are never touched.
+    Example:
+        week 1: {"company_id": "acc_1", "employees": "85", "status": "assigned"}
+        week 2: {"company_id": "acc_1", "employees": None, "status": "assigned"}
+        -> employees stays "85" (a blank never erases), status is replaced.
+    Called by: export.run().
+    """
+    if not rows:
+        return
+    columns = list(rows[0])
+    updates = []
+    for c in columns:
+        if c == key:
+            continue
+        if c in always_set:
+            updates.append(f'"{c}" = excluded."{c}"')
+        elif c in keep_first:
+            updates.append(f'"{c}" = COALESCE({table}."{c}", excluded."{c}")')   # old value wins
+        else:
+            updates.append(f'"{c}" = COALESCE(excluded."{c}", {table}."{c}")')   # new non-blank wins
+    # "excluded" here is SQLite's name for the row we tried to insert (not our exclude step).
+    quoted = ", ".join(f'"{c}"' for c in columns)             # "company_id", "company_name", ...
+    sql = (f'INSERT INTO {table} ({quoted}) '
+           f'VALUES ({", ".join("?" for _ in columns)}) '
+           f'ON CONFLICT("{key}") DO UPDATE SET {", ".join(updates)}')
+    conn.executemany(sql, [tuple(row[c] for c in columns) for row in rows])
+    conn.commit()
+
+
+def table_exists(conn: sqlite3.Connection, table: str) -> bool:
+    """True if the table exists (sqlite_master lists every table in the file).
+
+    Called by: export.load_assigned_before().
+    """
+    return conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (table,)).fetchone() is not None

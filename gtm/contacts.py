@@ -243,49 +243,70 @@ def capacity(cfg: dict) -> int:
     return c["bdrs"] * c["accounts_per_day"] * c["days"]
 
 
-def run(df: pd.DataFrame, cfg: dict, client: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Fill this week's slots with accounts that have at least one usable contact.
+def run(df: pd.DataFrame, cfg: dict, client: dict,
+        assigned_before: frozenset[str] = frozenset()) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Fill this week's slots with NEW accounts that have at least one usable contact.
 
     Args:
         df: ranked companies from score.run().
         cfg: the loaded config.yaml.
         client: API client.
+        assigned_before: company_ids assigned in an EARLIER week (from the database).
+            Their contacts are refreshed (to catch people who left), they stay
+            "assigned", and they don't take one of this week's slots.
     Returns:
-        (accounts with account_status + contact_count, contact table).
-        account_status: "assigned" (this week), "no_contact" (tried, none usable),
+        (accounts with account_status, contact_count, contacts_checked; contact table).
+        account_status: "assigned", "no_contact" (tried, none usable),
         "backlog" (ranked, not reached this week). Excluded companies: blank.
-    Example: 1,505 ranked → 300 "assigned", ~N "no_contact", the rest "backlog"
-    Edge cases: a company the vendor didn't find has no vendor_id → "no_contact"
-        without a call; a failed people call → "backlog" (retried next run).
+    Example: 1,505 ranked → 300 new "assigned", ~25 "no_contact", the rest "backlog"
+    Edge cases: a company the vendor didn't find has no vendor_id → no call;
+        a failed people call → contacts_checked False (retried next run).
     Called by: gtm/accounts.py.
     """
     df = df.copy()
     df[C.ACCOUNT_STATUS] = None
     df.loc[df[C.RANK].notna(), C.ACCOUNT_STATUS] = "backlog"
     df[C.CONTACT_COUNT] = 0
-
-    slots, tried, assigned = capacity(cfg), 0, 0
+    df[C.CONTACTS_CHECKED] = False
     rows, unmapped = [], Counter()
+
+    def check(index: object, company: pd.Series) -> list[dict] | None:
+        """Fetch and record one company's contacts; None if the API couldn't answer."""
+        if is_blank(company[C.VENDOR_ID]):
+            chosen = []                                       # vendor never found it: no people to ask for
+        else:
+            chosen = fetch_contacts(client, company[C.VENDOR_ID], company[C.EMPLOYEES_MAX], cfg, unmapped)
+        if chosen is None:
+            return None                                       # API problem: retried next run
+        df.at[index, C.CONTACT_COUNT] = len(chosen)
+        df.at[index, C.CONTACTS_CHECKED] = True
+        rows.extend(contact_row(p, company[C.COMPANY_ID], i) for i, p in enumerate(chosen, start=1))
+        return chosen
+
     ranked = df[df[C.RANK].notna()].sort_values(C.RANK)
-    for index, company in ranked.iterrows():
+    earlier = ranked[C.COMPANY_ID].isin(assigned_before)
+
+    # 1. Accounts from earlier weeks: refresh their contacts, keep them assigned, no slot used.
+    for index, company in ranked[earlier].iterrows():
+        df.at[index, C.ACCOUNT_STATUS] = "assigned"
+        check(index, company)
+
+    # 2. New accounts, best rank first, until this week's slots are full.
+    slots, tried, assigned = capacity(cfg), 0, 0
+    for index, company in ranked[~earlier].iterrows():
         if assigned >= slots or tried >= cfg["people"]["max_accounts"]:
             break
         tried += 1
-        if is_blank(company[C.VENDOR_ID]):
-            df.at[index, C.ACCOUNT_STATUS] = "no_contact"     # vendor never found it: no people to ask for
-            continue
-        chosen = fetch_contacts(client, company[C.VENDOR_ID], company[C.EMPLOYEES_MAX], cfg, unmapped)
+        chosen = check(index, company)
         if chosen is None:
-            continue                                          # API problem: stays "backlog", retried next run
+            continue                                          # stays "backlog"
         # RULE (CLAUDE.md step 9): no usable contact → flagged, the next account fills the slot.
         df.at[index, C.ACCOUNT_STATUS] = "assigned" if chosen else "no_contact"
-        df.at[index, C.CONTACT_COUNT] = len(chosen)
         assigned += bool(chosen)                              # True counts as 1
-        rows += [contact_row(p, company[C.COMPANY_ID], i) for i, p in enumerate(chosen, start=1)]
 
     contacts = pd.DataFrame(rows, columns=CONTACT_COLUMNS)
-    log.info("contacts: %d accounts tried, %s, %d contacts", tried,
-             df[C.ACCOUNT_STATUS].value_counts().to_dict(), len(contacts))
+    log.info("contacts: %d earlier accounts refreshed, %d new accounts tried, %d new assigned, %s, %d contacts",
+             earlier.sum(), tried, assigned, df[C.ACCOUNT_STATUS].value_counts().to_dict(), len(contacts))
     if unmapped:
         # LIVE CHANGE: add each of these to config.yaml title_rules (or not_personas).
         log.warning("contacts: unmapped titles (add to config.yaml title_rules): %s", dict(unmapped.most_common()))

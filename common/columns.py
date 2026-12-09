@@ -88,6 +88,8 @@ RANK = "rank"                      # 1 = contact first; blank for excluded compa
 # --- Columns added by gtm/contacts.py ------------------------------------------
 ACCOUNT_STATUS = "account_status"  # assigned (this week) / no_contact / backlog
 CONTACT_COUNT = "contact_count"
+CONTACTS_CHECKED = "contacts_checked"  # True = the vendor's people were read this run (export
+                                       # marks contacts that are no longer picked as inactive)
 # Contact table (one row per person; joins to accounts on company_id)
 PERSON_ID = "person_id"            # vendor person id, e.g. cmp_09001_p03 (stable key for the upsert)
 FIRST_NAME = "first_name"

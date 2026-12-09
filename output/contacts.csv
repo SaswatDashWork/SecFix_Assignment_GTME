@@ -1,0 +1,554 @@
+person_id,company_id,status,inactive_reason,contact_rank,first_name,last_name,title,persona,email,email_status,linkedin_url,phone,last_verified_days_ago,last_updated_week,bdr_notes,company_name,bdr,day,rank
+cmp_09001_k01,acc_f6db9c9821,active,,1,Michael,Brandt,CEO,exec,michael.brandt@brandtwerk-software.de,verified,https://www.linkedin.com/in/michael-brandt-412,,12,2026-W50,,Brandtwerk Software GmbH,BDR 1,1,1
+cmp_09001_k02,acc_f6db9c9821,active,,2,Jana,Kessler,CTO,tech,jana.kessler@brandtwerk-software.de,verified,https://www.linkedin.com/in/jana-kessler-587,,9,2026-W50,,Brandtwerk Software GmbH,BDR 1,1,1
+cmp_09001_k03,acc_f6db9c9821,active,,3,Tobias,Wendt,Head of IT,it,tobias.wendt@brandtwerk-software.de,verified,https://www.linkedin.com/in/tobias-wendt-236,,15,2026-W50,,Brandtwerk Software GmbH,BDR 1,1,1
+cmp_01333_p01,acc_9ada5b5dec,active,,1,Janin,Fischer,Co-Founder & CEO,exec,janin@eichgrid.de,verified,https://www.linkedin.com/in/janin-fischer-144,,99,2026-W50,,Eichgrid Bau AG,BDR 1,1,5
+cmp_01333_p02,acc_9ada5b5dec,active,,2,Hansjörg,Ehlert,Chief Technology Officer,tech,hehlert@eichgrid.de,verified,https://www.linkedin.com/in/hansjörg-ehlert-754,,283,2026-W50,,Eichgrid Bau AG,BDR 1,1,5
+cmp_00998_p02,acc_4575eade3d,active,,1,Janko,Kostolzin,Co-Founder & CTO,exec,janko.kostolzin@datasys.de,verified,https://www.linkedin.com/in/janko-kostolzin-205,,5,2026-W50,,DataSys GmbH,BDR 1,1,8
+cmp_00998_p01,acc_4575eade3d,active,,2,Giovanna,Hein,Founder,exec,giovanna.hein@datasys.de,verified,https://www.linkedin.com/in/giovanna-hein-235,,247,2026-W50,,DataSys GmbH,BDR 1,1,8
+cmp_00741_p01,acc_96839d99bb,active,,1,Delia,Förster,Managing Director,exec,dfoerster@suedbit.at,verified,https://www.linkedin.com/in/delia-förster-292,,102,2026-W50,,Südbit GmbH,BDR 1,1,11
+cmp_00741_p02,acc_96839d99bb,active,,2,Daria,Rörricht,CTO,tech,droerricht@suedbit.at,verified,https://www.linkedin.com/in/daria-rörricht-917,,182,2026-W50,,Südbit GmbH,BDR 1,1,11
+cmp_02434_p03,acc_20ea06db48,active,,1,Erdmute,Röhricht,IT-Leiter,it,erdmute.roehricht@mainnovamaschinenbau.de,catch_all,https://www.linkedin.com/in/erdmute-röhricht-750,,374,2026-W50,,Mainnova Maschinenbau SE,BDR 1,1,14
+cmp_02434_p02,acc_20ea06db48,active,,2,Benjamin,Müller,VP Engineering,tech,,verified,https://www.linkedin.com/in/benjamin-müller-760,,91,2026-W50,,Mainnova Maschinenbau SE,BDR 1,1,14
+cmp_02421_p01,acc_667d5af7d8,active,,1,Jessica,Langern,Founder,exec,jessica.langern@prismatec.com,verified,,,349,2026-W50,,Prismatec Robotics AG,BDR 1,1,17
+cmp_02421_p02,acc_667d5af7d8,active,,2,Greta,Krein,CTO,tech,gkrein@prismatec.com,verified,https://www.linkedin.com/in/greta-krein-115,,164,2026-W50,,Prismatec Robotics AG,BDR 1,1,17
+cmp_02421_p03,acc_667d5af7d8,active,,3,Herwig,Steckel,Head of IT,it,,verified,https://www.linkedin.com/in/herwig-steckel-322,,392,2026-W50,,Prismatec Robotics AG,BDR 1,1,17
+cmp_01027_p01,acc_42a57a790a,active,,1,Emmy,Weiß,Founder,exec,eweiss@datapath.de,catch_all,https://www.linkedin.com/in/emmy-weiß-139,,57,2026-W50,,DataPath AG,BDR 1,1,20
+cmp_01027_p02,acc_42a57a790a,active,,2,Arne,Wulf,Head of IT,it,awulf@datapath.de,verified,https://www.linkedin.com/in/arne-wulf-769,,198,2026-W50,,DataPath AG,BDR 1,1,20
+cmp_02578_p01,acc_e884d8c6be,active,,1,Hans-Georg,Graf,Managing Director,exec,hans-georg.graf@kerncloud.de,catch_all,,,320,2026-W50,,KernCloud GmbH,BDR 1,1,24
+cmp_02578_p02,acc_e884d8c6be,active,,2,Severin,Säuberlich,Head of Engineering,tech,,verified,https://www.linkedin.com/in/severin-säuberlich-873,,280,2026-W50,,KernCloud GmbH,BDR 1,1,24
+cmp_00405_p01,acc_8d6b0f0887,active,,1,Sibylla,Neuschäfer,Geschäftsführer,exec,sibylla.neuschaefer@falksense.ch,verified,https://www.linkedin.com/in/sibylla-neuschäfer-860,,307,2026-W50,,Falksense SA,BDR 1,1,27
+cmp_00405_p02,acc_8d6b0f0887,active,,2,Steven,Ruppersberger,CTO,tech,steven.ruppersberger@falksense.ch,verified,https://www.linkedin.com/in/steven-ruppersberger-927,,159,2026-W50,,Falksense SA,BDR 1,1,27
+cmp_00026_p03,acc_c3d2515ca4,active,,1,Elke,Rohleder,IT-Leiter,it,elke.rohleder@talnet.de,verified,https://www.linkedin.com/in/elke-rohleder-752,,349,2026-W50,,Talnet Security UG (haftungsbeschränkt),BDR 1,1,30
+cmp_01386_p01,acc_773f8e2a95,active,,1,Walfried,Bohnbach,Geschäftsführer,exec,walfried.bohnbach@variwerk.de,verified,https://www.linkedin.com/in/walfried-bohnbach-545,,210,2026-W50,,VariWerk AG,BDR 1,1,33
+cmp_01386_p02,acc_773f8e2a95,active,,2,Sofia,Schaaf,Co-Founder & CTO,exec,sschaaf@variwerk.de,catch_all,https://www.linkedin.com/in/sofia-schaaf-252,,231,2026-W50,,VariWerk AG,BDR 1,1,33
+cmp_01386_p03,acc_773f8e2a95,active,,3,Editha,Reuter,IT-Leiter,it,editha.reuter@variwerk.de,verified,https://www.linkedin.com/in/editha-reuter-389,,374,2026-W50,,VariWerk AG,BDR 1,1,33
+cmp_01396_p01,acc_1cb85f8460,active,,1,Gabriel,Schleich,Geschäftsführer,exec,gabriel.schleich@feinsoft.io,verified,https://www.linkedin.com/in/gabriel-schleich-401,,23,2026-W50,,Feinsoft GmbH & Co. KG,BDR 1,1,37
+cmp_01396_p02,acc_1cb85f8460,active,,2,Severin,Schleich,CTO,tech,severin@feinsoft.io,verified,https://www.linkedin.com/in/severin-schleich-659,,33,2026-W50,,Feinsoft GmbH & Co. KG,BDR 1,1,37
+cmp_01396_p03,acc_1cb85f8460,active,,3,Arnim,Heintze,IT Manager,it,arnim@feinsoft.io,verified,https://www.linkedin.com/in/arnim-heintze-717,,186,2026-W50,,Feinsoft GmbH & Co. KG,BDR 1,1,37
+cmp_01648_p01,acc_5832937e1a,active,,1,Ida,Pölitz,Co-Founder & CEO,exec,ipoelitz@axioflow.ch,verified,https://www.linkedin.com/in/ida-pölitz-478,,135,2026-W50,,Axioflow GmbH,BDR 1,1,40
+cmp_01648_p03,acc_5832937e1a,active,,2,Ramazan,Wieloch,Head of IT,it,rwieloch@axioflow.ch,verified,https://www.linkedin.com/in/ramazan-wieloch-697,,59,2026-W50,,Axioflow GmbH,BDR 1,1,40
+cmp_01599_p03,acc_d65664e57c,active,,1,Herta,Nerger,Leiter IT,it,hnerger@cloudhub.de,verified,https://www.linkedin.com/in/herta-nerger-903,,261,2026-W50,,Cloudhub GmbH & Co. KG,BDR 1,1,43
+cmp_02340_p02,acc_e2f65d6234,active,,1,Meryem,Zobel,Teamlead IT,it,meryem.zobel@pronova.de,verified,https://www.linkedin.com/in/meryem-zobel-234,,47,2026-W50,,Pronova UG (haftungsbeschränkt),BDR 1,1,46
+cmp_02600_p01,acc_238c88ea4c,active,,1,Roswita,Kraus,Founder,exec,roswita@blausys.cloud,verified,https://www.linkedin.com/in/roswita-kraus-131,,108,2026-W50,,BlauSys Health SE,BDR 1,1,49
+cmp_02567_p01,acc_1b0279e741,active,,1,Flora,Fliegner,Founder,exec,flora@nexoworkssoftware.io,verified,https://www.linkedin.com/in/flora-fliegner-590,,101,2026-W50,,Nexoworks Software UG (haftungsbeschränkt),BDR 1,1,52
+cmp_02567_p02,acc_1b0279e741,active,,2,Elke,Trüb,VP Engineering,tech,elke@nexoworkssoftware.io,verified,https://www.linkedin.com/in/elke-trüb-608,,399,2026-W50,,Nexoworks Software UG (haftungsbeschränkt),BDR 1,1,52
+cmp_01365_p01,acc_77fd03c1f6,active,,1,Hanne-Lore,Gorlitz,Geschäftsführerin,exec,hgorlitz@helltecmedia.at,verified,https://www.linkedin.com/in/hanne-lore-gorlitz-803,,290,2026-W50,,Helltec Media GmbH,BDR 1,1,55
+cmp_01365_p02,acc_77fd03c1f6,active,,2,Arne,Stiebitz,Head of Engineering,tech,arne.stiebitz@helltecmedia.at,verified,https://www.linkedin.com/in/arne-stiebitz-847,,50,2026-W50,,Helltec Media GmbH,BDR 1,1,55
+cmp_01365_p03,acc_77fd03c1f6,active,,3,Claus-Peter,Putz,IT Manager,it,cputz@helltecmedia.at,verified,https://www.linkedin.com/in/claus-peter-putz-565,,276,2026-W50,,Helltec Media GmbH,BDR 1,1,55
+cmp_02228_p01,acc_90ec0c46b0,active,,1,Harold,Beer,Geschäftsführer,exec,harold.beer@eichline.de,unknown,https://www.linkedin.com/in/harold-beer-963,,365,2026-W50,,Eichline GmbH,BDR 1,1,58
+cmp_01176_p01,acc_a854c0b7ad,active,,1,Sebastiano,Zirme,Managing Director,exec,szirme@suedbase.cloud,verified,https://www.linkedin.com/in/sebastiano-zirme-178,,307,2026-W50,,SüdBase GmbH & Co. KG,BDR 1,1,61
+cmp_00024_p01,acc_f8c66d57f9,active,,1,Rocco,Zänker,Managing Director,exec,rocco.zaenker@blaustack.de,catch_all,https://www.linkedin.com/in/rocco-zänker-755,,323,2026-W50,,Blaustack GmbH,BDR 1,1,65
+cmp_01662_p04,acc_da7b40973b,active,,1,Jutta,Winkler,CISO,security,jwinkler@logiflow.de,verified,https://www.linkedin.com/in/jutta-winkler-927,,293,2026-W50,,LogiFlow UG (haftungsbeschränkt),BDR 1,1,68
+cmp_01662_p03,acc_da7b40973b,active,,2,Dorina,Beier,Head of IT & Infrastructure,it,dorina@logiflow.de,verified,https://www.linkedin.com/in/dorina-beier-858,,346,2026-W50,,LogiFlow UG (haftungsbeschränkt),BDR 1,1,68
+cmp_01761_p01,acc_15efde6a2d,active,,1,Concetta,Ullmann,Geschäftsführer,exec,concetta.ullmann@innodata.de,verified,https://www.linkedin.com/in/concetta-ullmann-220,,376,2026-W50,,InnoData Logistik GmbH & Co. KG,BDR 1,1,71
+cmp_02379_p01,acc_04d16aa60f,active,,1,Cosimo,Löwer,Managing Director,exec,cosimo.loewer@sanupoint.de,verified,https://www.linkedin.com/in/cosimo-löwer-894,,67,2026-W50,,SanuPoint Solutions GmbH,BDR 1,1,74
+cmp_02379_p02,acc_04d16aa60f,active,,2,Carmelo,Bloch,Chief Technology Officer,tech,cbloch@sanupoint.de,verified,https://www.linkedin.com/in/carmelo-bloch-751,,201,2026-W50,,SanuPoint Solutions GmbH,BDR 1,1,74
+cmp_02379_p03,acc_04d16aa60f,active,,3,Katarzyna,Neuschäfer,Leiter IT,it,kneuschaefer@sanupoint.de,verified,https://www.linkedin.com/in/katarzyna-neuschäfer-977,,231,2026-W50,,SanuPoint Solutions GmbH,BDR 1,1,74
+cmp_00383_p03,acc_48f3353592,active,,1,Dajana,Butte,Leiter IT,it,dajana.butte@innonova.com,catch_all,,,244,2026-W50,,Innonova GmbH,BDR 1,1,77
+cmp_00383_p02,acc_48f3353592,active,,2,Otto,Junitz,Chief Technology Officer,tech,otto.junitz@innonova.com,verified,https://www.linkedin.com/in/otto-junitz-284,,321,2026-W50,,Innonova GmbH,BDR 1,1,77
+cmp_00745_p02,acc_0adc4ba41e,active,,1,Fanny,Klingelhöfer,Co-Founder & CTO,exec,fanny@eichsys.de,catch_all,https://www.linkedin.com/in/fanny-klingelhöfer-699,,278,2026-W50,,Eichsys GmbH & Co. KG,BDR 2,1,3
+cmp_00745_p03,acc_0adc4ba41e,active,,2,Magarete,Rudolph,Head of IT,it,magarete@eichsys.de,verified,,,315,2026-W50,,Eichsys GmbH & Co. KG,BDR 2,1,3
+cmp_00625_p02,acc_f03dde5eff,active,,1,Cora,Vogt,IT-Leiter,it,cora.vogt@hellnovaanalytics.tech,catch_all,,,58,2026-W50,,HellNova Analytics GmbH,BDR 2,1,6
+cmp_01607_p03,acc_5b4e2558b4,active,,1,Maritta,Jungfer,CISO,security,mjungfer@kesselnet.de,catch_all,https://www.linkedin.com/in/maritta-jungfer-971,,330,2026-W50,,KesselNet SE,BDR 2,1,9
+cmp_01607_p02,acc_5b4e2558b4,active,,2,Patricia,Salz,Head of IT & Infrastructure,it,patricia@kesselnet.de,verified,https://www.linkedin.com/in/patricia-salz-970,,177,2026-W50,,KesselNet SE,BDR 2,1,9
+cmp_00669_p01,acc_c61bc143b7,active,,1,Hans-Adolf,Ullmann,Managing Director,exec,hullmann@sternnovahandel.de,verified,https://www.linkedin.com/in/hans-adolf-ullmann-224,,157,2026-W50,,Sternnova Handel AG,BDR 2,1,12
+cmp_00669_p02,acc_c61bc143b7,active,,2,Josefa,Sauer,Head of IT,it,josefa.sauer@sternnovahandel.de,verified,https://www.linkedin.com/in/josefa-sauer-909,,277,2026-W50,,Sternnova Handel AG,BDR 2,1,12
+cmp_01103_p01,acc_4e1ae1e8c4,active,,1,Friedrich-Karl,Schlosser,CEO,exec,friedrich-karl.schlosser@mainpoint.de,verified,https://www.linkedin.com/in/friedrich-karl-schlosser-538,,32,2026-W50,,Mainpoint SE,BDR 2,1,15
+cmp_01103_p02,acc_4e1ae1e8c4,active,,2,Ilija,Aumann,Co-Founder & CTO,exec,ilija.aumann@mainpoint.de,verified,https://www.linkedin.com/in/ilija-aumann-893,,326,2026-W50,,Mainpoint SE,BDR 2,1,15
+cmp_01959_p03,acc_d7b8f28271,active,,1,Benjamin,Wirth,Head of IT,it,benjamin.wirth@glasbase.de,verified,https://www.linkedin.com/in/benjamin-wirth-117,,64,2026-W50,,Glasbase Solutions AG,BDR 2,1,18
+cmp_01959_p02,acc_d7b8f28271,active,,2,Branka,Mielcarek,CTO,tech,branka.mielcarek@glasbase.de,verified,https://www.linkedin.com/in/branka-mielcarek-504,,191,2026-W50,,Glasbase Solutions AG,BDR 2,1,18
+cmp_01959_p04,acc_d7b8f28271,active,,3,Wilfried,Stumpf,Qualitätsmanager,quality,wstumpf@glasbase.de,verified,,,344,2026-W50,,Glasbase Solutions AG,BDR 2,1,18
+cmp_00957_p01,acc_726f4fc33d,active,,1,Marcus,Albers,Founder,exec,marcus.albers@rheintec.de,verified,,,82,2026-W50,,RheinTec GmbH,BDR 2,1,21
+cmp_00957_p02,acc_726f4fc33d,active,,2,Aziz,Keudel,VP Engineering,tech,akeudel@rheintec.de,catch_all,,,24,2026-W50,,RheinTec GmbH,BDR 2,1,21
+cmp_01159_p03,acc_ee14526c7a,active,,1,Leni,Rosemann,Leiter IT,it,leni.rosemann@feincore.at,catch_all,https://www.linkedin.com/in/leni-rosemann-436,,304,2026-W50,,FeinCore GmbH,BDR 2,1,25
+cmp_01159_p02,acc_ee14526c7a,active,,2,Elsa,Kroker,CTO,tech,elsa.kroker@feincore.at,verified,https://www.linkedin.com/in/elsa-kroker-174,,229,2026-W50,,FeinCore GmbH,BDR 2,1,25
+cmp_01667_p03,acc_09e021e936,active,,1,Gerard,Gutknecht,IT Manager,it,gerard@talline.de,verified,https://www.linkedin.com/in/gerard-gutknecht-820,,97,2026-W50,,TalLine GmbH,BDR 2,1,28
+cmp_00148_p02,acc_4a75f74b0a,active,,1,Maria-Theresia,Riehl,Co-Founder & CTO,exec,maria-theresia.riehl@falklogic.at,verified,https://www.linkedin.com/in/maria-theresia-riehl-217,,292,2026-W50,,FalkLogic UG (haftungsbeschränkt),BDR 2,1,31
+cmp_00148_p01,acc_4a75f74b0a,active,,2,Abram,Schleich,Managing Director,exec,abram.schleich@falklogic.at,unknown,https://www.linkedin.com/in/abram-schleich-713,,1,2026-W50,,FalkLogic UG (haftungsbeschränkt),BDR 2,1,31
+cmp_02152_p02,acc_bc69832c0b,active,,1,Egon,Flantz,Chief Technology Officer,tech,egon.flantz@quantbase-group.com,verified,,,60,2026-W50,,QuantBase UG (haftungsbeschränkt),BDR 2,1,34
+cmp_01136_p02,acc_23cc723d08,active,,1,Alwine,Budig,Co-Founder & CTO,exec,abudig@falksoft.tech,catch_all,https://www.linkedin.com/in/alwine-budig-865,,45,2026-W50,,FalkSoft GmbH,BDR 2,1,38
+cmp_00835_p01,acc_a7ab87bded,active,,1,Susanne,Lorch,Geschäftsführer,exec,susanne.lorch@birkware.at,verified,,,48,2026-W50,,Birkware GmbH,BDR 2,1,41
+cmp_00835_p02,acc_a7ab87bded,active,,2,Roland,Stahr,Chief Technology Officer,tech,roland.stahr@birkware.at,verified,https://www.linkedin.com/in/roland-stahr-318,,75,2026-W50,,Birkware GmbH,BDR 2,1,41
+cmp_00333_p01,acc_dba47d4999,active,,1,Torben,Jähn,Co-Founder & CEO,exec,torben.jaehn@netforgesolutions.cloud,unknown,https://www.linkedin.com/in/torben-jähn-436,,203,2026-W50,,NetForge Solutions SA,BDR 2,1,44
+cmp_00333_p02,acc_dba47d4999,active,,2,Gaby,Herrmann,Head of Engineering,tech,gaby.herrmann@netforgesolutions.cloud,verified,https://www.linkedin.com/in/gaby-herrmann-681,,359,2026-W50,,NetForge Solutions SA,BDR 2,1,44
+cmp_01086_p01,acc_e7aba2e6c7,active,,1,Massimo,Bohlander,Geschäftsführerin,exec,massimo.bohlander@medisys.de,verified,https://www.linkedin.com/in/massimo-bohlander-613,,282,2026-W50,,Medisys UG (haftungsbeschränkt),BDR 2,1,47
+cmp_01086_p02,acc_e7aba2e6c7,active,,2,Cecilia,Krein,Chief Technology Officer,tech,cecilia.krein@medisys.de,verified,https://www.linkedin.com/in/cecilia-krein-449,,88,2026-W50,,Medisys UG (haftungsbeschränkt),BDR 2,1,47
+cmp_01086_p03,acc_e7aba2e6c7,active,,3,Roman,Gude,Teamlead IT,it,rgude@medisys.de,verified,,,145,2026-W50,,Medisys UG (haftungsbeschränkt),BDR 2,1,47
+cmp_00018_p01,acc_5d5df6b1fd,active,,1,Adolf,Hölzenbecher,Managing Director,exec,,verified,https://www.linkedin.com/in/adolf-hölzenbecher-214,,297,2026-W50,,Falksys GmbH,BDR 2,1,50
+cmp_00018_p02,acc_5d5df6b1fd,active,,2,Hans-Wolfgang,Häring,CTO,tech,hans-wolfgang@falksys.de,verified,https://www.linkedin.com/in/hans-wolfgang-häring-863,,330,2026-W50,,Falksys GmbH,BDR 2,1,50
+cmp_00018_p03,acc_5d5df6b1fd,active,,3,Leo,Römer,Head of IT & Infrastructure,it,leo@falksys.de,verified,https://www.linkedin.com/in/leo-römer-510,,24,2026-W50,,Falksys GmbH,BDR 2,1,50
+cmp_01124_p01,acc_21ffebac11,active,,1,Tina,Ring,Geschäftsführer,exec,tring@kessellink.tech,verified,,,82,2026-W50,,Kessellink SE,BDR 2,1,53
+cmp_01124_p02,acc_21ffebac11,active,,2,Hanife,Schuchhardt,Chief Technology Officer,tech,hanife.schuchhardt@kessellink.tech,verified,https://www.linkedin.com/in/hanife-schuchhardt-366,,382,2026-W50,,Kessellink SE,BDR 2,1,53
+cmp_02485_p01,acc_7b5659f5f5,active,,1,Annika,Karz,Geschäftsführerin,exec,annika.karz@feinlogic.tech,verified,https://www.linkedin.com/in/annika-karz-185,,62,2026-W50,,FeinLogic Technologies AG,BDR 2,1,56
+cmp_02485_p02,acc_7b5659f5f5,active,,2,Filiz,Hentschel,Chief Technology Officer,tech,filiz.hentschel@feinlogic.tech,catch_all,https://www.linkedin.com/in/filiz-hentschel-163,,64,2026-W50,,FeinLogic Technologies AG,BDR 2,1,56
+cmp_00862_p04,acc_9c134f305d,active,,1,Calogero,Kuhl,Information Security Officer,security,calogero.kuhl@alpenpath.com,verified,https://www.linkedin.com/in/calogero-kuhl-844,,285,2026-W50,,Alpenpath AG,BDR 2,1,59
+cmp_01191_p02,acc_a894d865e8,active,,1,Bernhard,Söding,Head of Engineering,tech,bernhard.soeding@kernsys.cloud,verified,,,376,2026-W50,,Kernsys GmbH,BDR 2,1,62
+cmp_00730_p01,acc_fa9411a9cc,active,,1,Kirstin,Weimer,Founder,exec,kirstin@birklabs.cloud,verified,https://www.linkedin.com/in/kirstin-weimer-648,,263,2026-W50,,Birklabs GmbH & Co. KG,BDR 2,1,66
+cmp_00730_p02,acc_fa9411a9cc,active,,2,Alex,Thanel,Head of Engineering,tech,alex.thanel@birklabs.cloud,verified,,,379,2026-W50,,Birklabs GmbH & Co. KG,BDR 2,1,66
+cmp_01231_p01,acc_36cf3b846b,active,,1,Kristin,Junken,Geschäftsführerin,exec,kjunken@prismapoint.de,verified,https://www.linkedin.com/in/kristin-junken-878,,395,2026-W50,,PrismaPoint SE,BDR 2,1,69
+cmp_01231_p02,acc_36cf3b846b,active,,2,Hildegard,Rohleder,CTO,tech,hrohleder@prismapoint.de,verified,,,97,2026-W50,,PrismaPoint SE,BDR 2,1,69
+cmp_02091_p01,acc_bb1339dc79,active,,1,Anne,Kohl,Managing Director,exec,akohl@birkdata.com,catch_all,https://www.linkedin.com/in/anne-kohl-943,,143,2026-W50,,BirkData SA,BDR 2,1,72
+cmp_02091_p02,acc_bb1339dc79,active,,2,Caren,auch Schlauchin,VP Engineering,tech,caren@birkdata.com,verified,https://www.linkedin.com/in/caren-auch schlauchin-165,,283,2026-W50,,BirkData SA,BDR 2,1,72
+cmp_01500_p01,acc_1dc0a63bfc,active,,1,Helma,Köster,CEO,exec,,verified,https://www.linkedin.com/in/helma-köster-553,,331,2026-W50,,Talsoft Analytics AG,BDR 2,1,75
+cmp_02451_p01,acc_5770cc82cc,active,,1,Hans-Hermann,Seifert,Founder,exec,hseifert@medicoresolutions.cloud,unknown,,,266,2026-W50,,MediCore Solutions GmbH,BDR 2,1,78
+cmp_00212_p02,acc_e4d85492c8,active,,1,Christina,Finke,Leiter IT,it,christina.finke@bauwerk.ch,catch_all,https://www.linkedin.com/in/christina-finke-598,,242,2026-W50,,BauWerk GmbH,BDR 3,1,4
+cmp_01734_p02,acc_ff3a8170f5,active,,1,Else,Rudolph,Chief Technology Officer,tech,else.rudolph@sanucloudautomotive.de,verified,https://www.linkedin.com/in/else-rudolph-774,,243,2026-W50,,Sanucloud Automotive GmbH,BDR 3,1,7
+cmp_01890_p02,acc_f8dbbf5015,active,,1,Hubertine,Nette,CTO,tech,hubertine.nette@gruenpath.de,verified,,,47,2026-W50,,Grünpath GmbH & Co. KG,BDR 3,1,10
+cmp_01890_p03,acc_f8dbbf5015,active,,2,Konstanze,Johann,Head of IT & Infrastructure,it,konstanze@gruenpath.de,verified,https://www.linkedin.com/in/konstanze-johann-593,,364,2026-W50,,Grünpath GmbH & Co. KG,BDR 3,1,10
+cmp_00703_p02,acc_167a16547c,active,,1,Hanspeter,Henschel,Head of Engineering,tech,hanspeter.henschel@nordlink.ch,unknown,https://www.linkedin.com/in/hanspeter-henschel-314,,195,2026-W50,,Nordlink SA,BDR 3,1,13
+cmp_01981_p01,acc_6ac2f7b7c2,active,,1,Manja,Börner,Geschäftsführerin,exec,manja.boerner@datawaveautomotive.de,verified,https://www.linkedin.com/in/manja-börner-552,,392,2026-W50,,Datawave Automotive UG (haftungsbeschränkt),BDR 3,1,16
+cmp_02660_p01,acc_a90039b5ac,active,,1,Augusta,Müller,Co-Founder & CEO,exec,amueller@kesselwave.ch,verified,https://www.linkedin.com/in/augusta-müller-957,,178,2026-W50,,KesselWave Media AG,BDR 3,1,19
+cmp_02660_p02,acc_a90039b5ac,active,,2,Luigi,Eigenwillig,IT-Leiter,it,leigenwillig@kesselwave.ch,catch_all,,,11,2026-W50,,KesselWave Media AG,BDR 3,1,19
+cmp_00243_p01,acc_c586fe8025,active,,1,Sükrü,Hartmann,Geschäftsführer,exec,suekrue.hartmann@eichnovadigital.de,verified,https://www.linkedin.com/in/sükrü-hartmann-323,,211,2026-W50,,Eichnova Digital GmbH,BDR 3,1,23
+cmp_00243_p02,acc_c586fe8025,active,,2,Yusuf,Neureuther,Head of Engineering,tech,yusuf@eichnovadigital.de,unknown,https://www.linkedin.com/in/yusuf-neureuther-926,,90,2026-W50,,Eichnova Digital GmbH,BDR 3,1,23
+cmp_00243_p03,acc_c586fe8025,active,,3,Annemarie,Rohleder,IT Manager,it,arohleder@eichnovadigital.de,verified,https://www.linkedin.com/in/annemarie-rohleder-491,,180,2026-W50,,Eichnova Digital GmbH,BDR 3,1,23
+cmp_02146_p01,acc_43e9c9a832,active,,1,Hildegund,Jacob,Founder,exec,hildegund.jacob@tallabs.ch,verified,https://www.linkedin.com/in/hildegund-jacob-634,,48,2026-W50,,TalLabs GmbH,BDR 3,1,26
+cmp_02264_p01,acc_5c97aa9d1a,active,,1,Helmtrud,Röhrdanz,Geschäftsführerin,exec,helmtrud@taltec.ch,catch_all,https://www.linkedin.com/in/helmtrud-röhrdanz-431,,171,2026-W50,,TalTec GmbH,BDR 3,1,29
+cmp_01559_p01,acc_c7a8349185,active,,1,Beata,Gnatz,Geschäftsführer,exec,beata.gnatz@smartsense.cloud,catch_all,https://www.linkedin.com/in/beata-gnatz-241,,392,2026-W50,,SmartSense AG,BDR 3,1,32
+cmp_01559_p02,acc_c7a8349185,active,,2,Rosel,Holzapfel,Chief Technology Officer,tech,rholzapfel@smartsense.cloud,verified,https://www.linkedin.com/in/rosel-holzapfel-226,,156,2026-W50,,SmartSense AG,BDR 3,1,32
+cmp_02531_p03,acc_3f9cba6de1,active,,1,Trudel,Stahr,Teamlead IT,it,trudel.stahr@brandtgrid.cloud,verified,https://www.linkedin.com/in/trudel-stahr-560,,32,2026-W50,,Brandtgrid Solutions SE,BDR 3,1,35
+cmp_02531_p02,acc_3f9cba6de1,active,,2,Giesela,Holzapfel,Head of Engineering,tech,gholzapfel@brandtgrid.cloud,verified,https://www.linkedin.com/in/giesela-holzapfel-270,,244,2026-W50,,Brandtgrid Solutions SE,BDR 3,1,35
+cmp_02531_p05,acc_3f9cba6de1,active,,3,Bernard,Scheibe,Head of Quality,quality,bernard.scheibe@brandtgrid.cloud,verified,https://www.linkedin.com/in/bernard-scheibe-475,,368,2026-W50,,Brandtgrid Solutions SE,BDR 3,1,35
+cmp_00417_p01,acc_5137bcaedc,active,,1,Fernando,Schäfer,CEO,exec,fernando@blaudata.io,catch_all,https://www.linkedin.com/in/fernando-schäfer-121,,380,2026-W50,,Blaudata GmbH,BDR 3,1,39
+cmp_00091_p01,acc_ba6831f359,active,,1,Frida,Kramer,Geschäftsführerin,exec,frida@innoforge.de,verified,https://www.linkedin.com/in/frida-kramer-826,,86,2026-W50,,InnoForge Automotive AG,BDR 3,1,42
+cmp_01233_p01,acc_dc3211b2ec,active,,1,Rolf-Peter,Wesack,Co-Founder & CEO,exec,rwesack@alpenworksautomotive.de,catch_all,https://www.linkedin.com/in/rolf-peter-wesack-918,,327,2026-W50,,AlpenWorks Automotive AG,BDR 3,1,45
+cmp_00819_p01,acc_b270967d20,active,,1,Mirella,Gnatz,Geschäftsführerin,exec,mirella.gnatz@klarflow.at,verified,https://www.linkedin.com/in/mirella-gnatz-299,,158,2026-W50,,Klarflow GmbH,BDR 3,1,48
+cmp_00819_p02,acc_b270967d20,active,,2,Cord,Bohnbach,Head of Engineering,tech,cbohnbach@klarflow.at,verified,https://www.linkedin.com/in/cord-bohnbach-893,,40,2026-W50,,Klarflow GmbH,BDR 3,1,48
+cmp_02302_p04,acc_0f47a50b97,active,,1,Theodora,Vollbrecht,CISO,security,theodora.vollbrecht@stahlsense.de,catch_all,https://www.linkedin.com/in/theodora-vollbrecht-572,,74,2026-W50,,Stahlsense GmbH,BDR 3,1,51
+cmp_02302_p03,acc_0f47a50b97,active,,2,Gülten,Schwital,Head of IT & Infrastructure,it,guelten.schwital@stahlsense.de,verified,https://www.linkedin.com/in/gülten-schwital-190,,223,2026-W50,,Stahlsense GmbH,BDR 3,1,51
+cmp_02302_p02,acc_0f47a50b97,active,,3,Johannes,Kranz,Head of Engineering,tech,jkranz@stahlsense.de,verified,https://www.linkedin.com/in/johannes-kranz-846,,20,2026-W50,,Stahlsense GmbH,BDR 3,1,51
+cmp_01750_p01,acc_59efe19153,active,,1,Lia,Rosemann,Managing Director,exec,lia.rosemann@lindeworkslogistik.de,verified,https://www.linkedin.com/in/lia-rosemann-977,,227,2026-W50,,Lindeworks Logistik GmbH & Co. KG,BDR 3,1,54
+cmp_01750_p02,acc_59efe19153,active,,2,Anneli,Austermühle,CTO,tech,anneli.austermuehle@lindeworkslogistik.de,catch_all,https://www.linkedin.com/in/anneli-austermühle-610,,183,2026-W50,,Lindeworks Logistik GmbH & Co. KG,BDR 3,1,54
+cmp_01750_p03,acc_59efe19153,active,,3,Gundolf,Langern,IT-Leiter,it,gundolf.langern@lindeworkslogistik.de,catch_all,https://www.linkedin.com/in/gundolf-langern-272,,258,2026-W50,,Lindeworks Logistik GmbH & Co. KG,BDR 3,1,54
+cmp_00298_p01,acc_8c310ecc44,active,,1,Ayten,Heinrich,Managing Director,exec,ayten.heinrich@verodata.cloud,verified,https://www.linkedin.com/in/ayten-heinrich-726,,344,2026-W50,,Verodata Bau GmbH,BDR 3,1,57
+cmp_00298_p02,acc_8c310ecc44,active,,2,Ivan,Ritter,Chief Technology Officer,tech,iritter@verodata.cloud,verified,https://www.linkedin.com/in/ivan-ritter-154,,66,2026-W50,,Verodata Bau GmbH,BDR 3,1,57
+cmp_01398_p01,acc_a5af54460e,active,,1,Alf,Dörschner,CEO,exec,alf.doerschner@kernsysconsulting.cloud,verified,https://www.linkedin.com/in/alf-dörschner-613,,384,2026-W50,,Kernsys Consulting GmbH & Co. KG,BDR 3,1,60
+cmp_01398_p02,acc_a5af54460e,active,,2,Giovanna,Schmidtke,Co-Founder & CTO,exec,,verified,https://www.linkedin.com/in/giovanna-schmidtke-872,,151,2026-W50,,Kernsys Consulting GmbH & Co. KG,BDR 3,1,60
+cmp_01398_p03,acc_a5af54460e,active,,3,Margit,Grein Groth,Teamlead IT,it,mgreingroth@kernsysconsulting.cloud,verified,https://www.linkedin.com/in/margit-grein groth-737,,170,2026-W50,,Kernsys Consulting GmbH & Co. KG,BDR 3,1,60
+cmp_00894_p01,acc_d0367ef562,active,,1,Tilo,Hölzenbecher,Founder,exec,tilo.hoelzenbecher@brandtsystems.ch,verified,https://www.linkedin.com/in/tilo-hölzenbecher-797,,210,2026-W50,,BrandtSystems Engineering SA,BDR 3,1,64
+cmp_00894_p03,acc_d0367ef562,active,,2,Cengiz,Löwer,IT-Leiter,it,cloewer@brandtsystems.ch,verified,https://www.linkedin.com/in/cengiz-löwer-431,,321,2026-W50,,BrandtSystems Engineering SA,BDR 3,1,64
+cmp_01503_p04,acc_0aa3f0a426,active,,1,Karl-Heinz,Bloch,IT Security Manager,security,karl-heinz@verobit.cloud,verified,,,233,2026-W50,,VeroBit GmbH & Co. KG,BDR 3,1,67
+cmp_01503_p02,acc_0aa3f0a426,active,,2,Cathleen,Rust,CTO,tech,,verified,https://www.linkedin.com/in/cathleen-rust-130,,185,2026-W50,,VeroBit GmbH & Co. KG,BDR 3,1,67
+cmp_01974_p01,acc_a73768b1e1,active,,1,Ilja,Reinhardt,Co-Founder & CEO,exec,ireinhardt@taldataengineering.de,verified,https://www.linkedin.com/in/ilja-reinhardt-175,,390,2026-W50,,TalData Engineering GmbH & Co. KG,BDR 3,1,70
+cmp_01974_p02,acc_a73768b1e1,active,,2,Pirmin,Tlustek,Chief Technology Officer,tech,pirmin.tlustek@taldataengineering.de,catch_all,https://www.linkedin.com/in/pirmin-tlustek-351,,179,2026-W50,,TalData Engineering GmbH & Co. KG,BDR 3,1,70
+cmp_00652_p02,acc_d0fcae9c94,active,,1,Mahmoud,Seidel,CTO,tech,mahmoud.seidel@spreedata.de,verified,https://www.linkedin.com/in/mahmoud-seidel-106,,235,2026-W50,,Spreedata Automotive AG,BDR 3,1,73
+cmp_02078_p01,acc_264f204997,active,,1,Meinolf,Schaaf,CEO,exec,meinolf.schaaf@glasworks.de,verified,https://www.linkedin.com/in/meinolf-schaaf-802,,289,2026-W50,,Glasworks GmbH & Co. KG,BDR 3,1,76
+cmp_02078_p02,acc_264f204997,active,,2,Fernando,Ruppersberger,Head of Engineering,tech,fernando.ruppersberger@glasworks.de,verified,https://www.linkedin.com/in/fernando-ruppersberger-376,,67,2026-W50,,Glasworks GmbH & Co. KG,BDR 3,1,76
+cmp_00379_p01,acc_9196250a16,active,,1,Theres,Beer,Geschäftsführer,exec,tbeer@glaswerk.de,verified,,,149,2026-W50,,Glaswerk SE,BDR 3,1,80
+cmp_00379_p02,acc_9196250a16,active,,2,Elzbieta,Becker,Co-Founder & CTO,exec,elzbieta.becker@glaswerk.de,unknown,https://www.linkedin.com/in/elzbieta-becker-239,,59,2026-W50,,Glaswerk SE,BDR 3,1,80
+cmp_00774_p01,acc_ae60b8e24e,active,,1,Gerolf,Neureuther,Geschäftsführerin,exec,gerolf.neureuther@hoflogic.com,catch_all,https://www.linkedin.com/in/gerolf-neureuther-232,,268,2026-W50,,Hoflogic Logistik AG,BDR 1,2,81
+cmp_00774_p02,acc_ae60b8e24e,active,,2,Adelgunde,Wulff,Chief Technology Officer,tech,adelgunde.wulff@hoflogic.com,verified,https://www.linkedin.com/in/adelgunde-wulff-957,,124,2026-W50,,Hoflogic Logistik AG,BDR 1,2,81
+cmp_00795_p04,acc_daf27a63a8,active,,1,Marita,Cichorius,CISO,security,marita.cichorius@nexoware.tech,unknown,https://www.linkedin.com/in/marita-cichorius-493,,219,2026-W50,,Nexoware GmbH,BDR 1,2,84
+cmp_00795_p03,acc_daf27a63a8,active,,2,Sergio,Striebitz,Leiter IT,it,sstriebitz@nexoware.tech,verified,https://www.linkedin.com/in/sergio-striebitz-221,,398,2026-W50,,Nexoware GmbH,BDR 1,2,84
+cmp_00795_p02,acc_daf27a63a8,active,,3,Udo,Ernst,Head of Engineering,tech,udo.ernst@nexoware.tech,verified,https://www.linkedin.com/in/udo-ernst-890,,356,2026-W50,,Nexoware GmbH,BDR 1,2,84
+cmp_02297_p01,acc_6dd6268eb7,active,,1,Marko,Eckbauer,Founder,exec,marko@nexoflow.ch,verified,,,173,2026-W50,,Nexoflow Handel SA,BDR 1,2,88
+cmp_02297_p02,acc_6dd6268eb7,active,,2,Iris,Koch,VP Engineering,tech,ikoch@nexoflow.ch,verified,https://www.linkedin.com/in/iris-koch-425,,36,2026-W50,,Nexoflow Handel SA,BDR 1,2,88
+cmp_01730_p01,acc_e266950aff,active,,1,Georgios,Holzapfel,Geschäftsführer,exec,georgios.holzapfel@brandtstackconsulting.de,verified,https://www.linkedin.com/in/georgios-holzapfel-766,,331,2026-W50,,BrandtStack Consulting GmbH,BDR 1,2,91
+cmp_01730_p02,acc_e266950aff,active,,2,Marija,Nerger,CTO,tech,,verified,https://www.linkedin.com/in/marija-nerger-417,,284,2026-W50,,BrandtStack Consulting GmbH,BDR 1,2,91
+cmp_01730_p03,acc_e266950aff,active,,3,Tassilo,Holt,Leiter IT,it,tassilo@brandtstackconsulting.de,verified,https://www.linkedin.com/in/tassilo-holt-523,,210,2026-W50,,BrandtStack Consulting GmbH,BDR 1,2,91
+cmp_02214_p01,acc_01eef734f7,active,,1,Waldemar,Weihmann,CEO,exec,waldemar@prismasense.at,verified,https://www.linkedin.com/in/waldemar-weihmann-997,,121,2026-W50,,Prismasense UG (haftungsbeschränkt),BDR 1,2,94
+cmp_01128_p01,acc_430e558e95,active,,1,Ali,Dussen van,Co-Founder & CEO,exec,ali@hofnet.ch,catch_all,https://www.linkedin.com/in/ali-dussen van-172,,128,2026-W50,,Hofnet Systemhaus GmbH,BDR 1,2,98
+cmp_01128_p02,acc_430e558e95,active,,2,Antonie,Hering,VP Engineering,tech,antonie.hering@hofnet.ch,verified,https://www.linkedin.com/in/antonie-hering-750,,271,2026-W50,,Hofnet Systemhaus GmbH,BDR 1,2,98
+cmp_01527_p01,acc_3dd2e94f08,active,,1,Gönül,Margraf,Founder,exec,gmargraf@stahlbase.de,verified,https://www.linkedin.com/in/gönül-margraf-351,,43,2026-W50,,StahlBase AG,BDR 1,2,101
+cmp_01527_p02,acc_3dd2e94f08,active,,2,Tomas,Schuchhardt,Head of Engineering,tech,tomas.schuchhardt@stahlbase.de,verified,https://www.linkedin.com/in/tomas-schuchhardt-108,,340,2026-W50,,StahlBase AG,BDR 1,2,101
+cmp_02364_p01,acc_447d523b35,active,,1,Jelena,Mielcarek,Geschäftsführer,exec,jelena.mielcarek@kernnetdigital.de,catch_all,https://www.linkedin.com/in/jelena-mielcarek-457,,145,2026-W50,,Kernnet Digital AG,BDR 1,2,105
+cmp_02489_p01,acc_0a03622991,active,,1,Hans-H.,Roskoth,Founder,exec,hans-h..roskoth@smarttec.tech,verified,https://www.linkedin.com/in/hans-h.-roskoth-454,,381,2026-W50,,SmartTec GmbH,BDR 1,2,108
+cmp_02489_p02,acc_0a03622991,active,,2,Reinhold,Ullrich,Head of Engineering,tech,reinhold.ullrich@smarttec.tech,catch_all,,,196,2026-W50,,SmartTec GmbH,BDR 1,2,108
+cmp_02630_p01,acc_1178685cf4,active,,1,Pedro,Wirth,Geschäftsführerin,exec,pedro@rheingrid.de,verified,https://www.linkedin.com/in/pedro-wirth-295,,159,2026-W50,,Rheingrid SE,BDR 1,2,111
+cmp_02630_p02,acc_1178685cf4,active,,2,Franz-Josef,Gerlach,Leiter IT,it,fgerlach@rheingrid.de,catch_all,,,285,2026-W50,,Rheingrid SE,BDR 1,2,111
+cmp_00303_p01,acc_1bb22a4789,active,,1,Alexandros,Kade,Co-Founder & CEO,exec,akade@kernstack.ch,verified,https://www.linkedin.com/in/alexandros-kade-102,,136,2026-W50,,KernStack SA,BDR 1,2,114
+cmp_00873_p01,acc_2dbdcdbbe9,active,,1,Bernhardine,Fröhlich,Co-Founder & CEO,exec,bernhardine@verosys.de,verified,https://www.linkedin.com/in/bernhardine-fröhlich-203,,36,2026-W50,,Verosys AG,BDR 1,2,117
+cmp_00873_p02,acc_2dbdcdbbe9,active,,2,Arzu,Warmer,Head of Engineering,tech,arzu.warmer@verosys.de,verified,https://www.linkedin.com/in/arzu-warmer-310,,138,2026-W50,,Verosys AG,BDR 1,2,117
+cmp_00129_p01,acc_3918290213,active,,1,Cristina,Naser,Founder,exec,cristina.naser@logilink.ch,verified,https://www.linkedin.com/in/cristina-naser-768,,196,2026-W50,,Logilink GmbH,BDR 1,2,121
+cmp_00129_p02,acc_3918290213,active,,2,Jasmin,Beckmann,CTO,tech,jasmin.beckmann@logilink.ch,verified,https://www.linkedin.com/in/jasmin-beckmann-228,,229,2026-W50,,Logilink GmbH,BDR 1,2,121
+cmp_00129_p03,acc_3918290213,active,,3,Janusz,Killer,Head of IT,it,janusz.killer@logilink.ch,verified,https://www.linkedin.com/in/janusz-killer-585,,187,2026-W50,,Logilink GmbH,BDR 1,2,121
+cmp_02382_p01,acc_4532ee2e98,active,,1,Victoria,Johann,Founder,exec,,verified,https://www.linkedin.com/in/victoria-johann-976,,224,2026-W50,,FluxoWare AG,BDR 1,2,124
+cmp_01252_p02,acc_56044d67bf,active,,1,Marina,Ruppert,Head of IT,it,marina.ruppert@gruenlabs.io,verified,https://www.linkedin.com/in/marina-ruppert-135,,178,2026-W50,,GrünLabs UG (haftungsbeschränkt),BDR 1,2,127
+cmp_00775_p02,acc_64185bae6a,active,,1,Violetta,Kühnert,Leiter IT,it,,verified,https://www.linkedin.com/in/violetta-kühnert-274,,142,2026-W50,,Rheinsoft GmbH,BDR 1,2,130
+cmp_00843_p01,acc_7670a89e70,active,,1,Freddy,Dussen van,Geschäftsführerin,exec,freddy.dussenvan@wolfflow.de,verified,https://www.linkedin.com/in/freddy-dussen van-151,,106,2026-W50,,WolfFlow GmbH,BDR 1,2,135
+cmp_00843_p02,acc_7670a89e70,active,,2,Stilla,Hövel,Head of Engineering,tech,stilla@wolfflow.de,verified,,,72,2026-W50,,WolfFlow GmbH,BDR 1,2,135
+cmp_00843_p03,acc_7670a89e70,active,,3,Suse,Mies,Head of IT & Infrastructure,it,smies@wolfflow.de,verified,https://www.linkedin.com/in/suse-mies-659,,352,2026-W50,,WolfFlow GmbH,BDR 1,2,135
+cmp_01088_p01,acc_7a70b782e3,active,,1,Carmen,Patberg,Geschäftsführerin,exec,carmen@sanusys.at,verified,,,88,2026-W50,,Sanusys GmbH & Co. KG,BDR 1,2,138
+cmp_01088_p02,acc_7a70b782e3,active,,2,Irina,Girschner,VP Engineering,tech,igirschner@sanusys.at,verified,https://www.linkedin.com/in/irina-girschner-466,,201,2026-W50,,Sanusys GmbH & Co. KG,BDR 1,2,138
+cmp_01088_p03,acc_7a70b782e3,active,,3,Paul-Gerhard,Spieß,Head of IT & Infrastructure,it,pspiess@sanusys.at,verified,https://www.linkedin.com/in/paul-gerhard-spieß-873,,28,2026-W50,,Sanusys GmbH & Co. KG,BDR 1,2,138
+cmp_01272_p01,acc_838ee23a24,active,,1,Athanasios,Weihmann,Co-Founder & CEO,exec,athanasios.weihmann@blaudatabau.de,verified,https://www.linkedin.com/in/athanasios-weihmann-839,,304,2026-W50,,Blaudata Bau GmbH & Co. KG,BDR 1,2,141
+cmp_01334_p01,acc_8dc769cbcc,active,,1,Richard,Albers,Geschäftsführer,exec,richard.albers@varicloud.de,verified,https://www.linkedin.com/in/richard-albers-985,,69,2026-W50,,Varicloud GmbH,BDR 1,2,144
+cmp_01334_p02,acc_8dc769cbcc,active,,2,Betti,Buchholz,Co-Founder & CTO,exec,betti.buchholz@varicloud.de,verified,https://www.linkedin.com/in/betti-buchholz-614,,268,2026-W50,,Varicloud GmbH,BDR 1,2,144
+cmp_01059_p01,acc_a09ed0e279,active,,1,Evelyne,Rädel,Managing Director,exec,evelyne@sternworks.at,catch_all,https://www.linkedin.com/in/evelyne-rädel-198,,118,2026-W50,,Sternworks Technologies GmbH,BDR 1,2,148
+cmp_01172_p01,acc_b25bc9ddbb,active,,1,Klaus Peter,Thies,Co-Founder & CEO,exec,klauspeter.thies@bergpathsolutions.io,verified,https://www.linkedin.com/in/klaus peter-thies-941,,264,2026-W50,,Bergpath Solutions GmbH,BDR 1,2,151
+cmp_01172_p02,acc_b25bc9ddbb,active,,2,Juliane,Dörr,Head of Engineering,tech,juliane.doerr@bergpathsolutions.io,verified,https://www.linkedin.com/in/juliane-dörr-581,,400,2026-W50,,Bergpath Solutions GmbH,BDR 1,2,151
+cmp_02437_p03,acc_c8c6e11abf,active,,1,Leonie,Weimer,IT-Leiter,it,leonie.weimer@birklogicmaschinenbau.de,verified,,,89,2026-W50,,BirkLogic Maschinenbau GmbH,BDR 1,2,154
+cmp_02437_p02,acc_c8c6e11abf,active,,2,Ilias,Mude,Chief Technology Officer,tech,imude@birklogicmaschinenbau.de,verified,https://www.linkedin.com/in/ilias-mude-919,,376,2026-W50,,BirkLogic Maschinenbau GmbH,BDR 1,2,154
+cmp_02437_p04,acc_c8c6e11abf,active,,3,Bernfried,Ullmann,Qualitätsmanager,quality,bernfried@birklogicmaschinenbau.de,verified,,,114,2026-W50,,BirkLogic Maschinenbau GmbH,BDR 1,2,154
+cmp_02393_p01,acc_e00003c9d8,active,,1,Francoise,Zorbach,CEO,exec,francoise.zorbach@kesselcoresoftware.de,verified,https://www.linkedin.com/in/francoise-zorbach-642,,340,2026-W50,,KesselCore Software SE,BDR 1,2,157
+cmp_02393_p02,acc_e00003c9d8,active,,2,Pascale,Mangold,CTO,tech,,catch_all,https://www.linkedin.com/in/pascale-mangold-783,,340,2026-W50,,KesselCore Software SE,BDR 1,2,157
+cmp_02512_p01,acc_eeec6b01d9,active,,1,Raymund,Förster,Managing Director,exec,raymund.foerster@blausoft.tech,catch_all,https://www.linkedin.com/in/raymund-förster-783,,82,2026-W50,,Blausoft Media AG,BDR 1,2,160
+cmp_02512_p02,acc_eeec6b01d9,active,,2,Danuta,Stolze,VP Engineering,tech,danuta.stolze@blausoft.tech,unknown,https://www.linkedin.com/in/danuta-stolze-472,,347,2026-W50,,Blausoft Media AG,BDR 1,2,160
+cmp_01107_p03,acc_cdcb5110de,active,,1,Denny,Bohlander,IT Manager,it,denny@nexocore.tech,verified,https://www.linkedin.com/in/denny-bohlander-278,,255,2026-W50,,Nexocore AG,BDR 2,2,82
+cmp_01152_p01,acc_f8bfe44cf9,active,,1,Branka,Pruschke,Co-Founder & CEO,exec,branka.pruschke@quantsystems.de,verified,https://www.linkedin.com/in/branka-pruschke-551,,233,2026-W50,,Quantsystems GmbH,BDR 2,2,85
+cmp_01152_p02,acc_f8bfe44cf9,active,,2,Adele,Speer,Teamlead IT,it,aspeer@quantsystems.de,verified,https://www.linkedin.com/in/adele-speer-848,,294,2026-W50,,Quantsystems GmbH,BDR 2,2,85
+cmp_01899_p02,acc_5eb362b41e,active,,1,Athanasios,Heß,Co-Founder & CTO,exec,athanasios.hess@logigrid.at,verified,https://www.linkedin.com/in/athanasios-heß-581,,281,2026-W50,,Logigrid GmbH & Co. KG,BDR 2,2,89
+cmp_01899_p01,acc_5eb362b41e,active,,2,Krzysztof,Lindau,Co-Founder & CEO,exec,krzysztof@logigrid.at,verified,https://www.linkedin.com/in/krzysztof-lindau-610,,316,2026-W50,,Logigrid GmbH & Co. KG,BDR 2,2,89
+cmp_02032_p01,acc_f85ad5723d,active,,1,August,Riehl,Founder,exec,august@talsoftmedia.de,verified,https://www.linkedin.com/in/august-riehl-172,,45,2026-W50,,Talsoft Media GmbH,BDR 2,2,92
+cmp_02032_p02,acc_f85ad5723d,active,,2,Friedhold,Nohlmans,VP Engineering,tech,friedhold.nohlmans@talsoftmedia.de,verified,,,173,2026-W50,,Talsoft Media GmbH,BDR 2,2,92
+cmp_02032_p03,acc_f85ad5723d,active,,3,Elzbieta,Kraus,Head of IT,it,ekraus@talsoftmedia.de,verified,https://www.linkedin.com/in/elzbieta-kraus-892,,167,2026-W50,,Talsoft Media GmbH,BDR 2,2,92
+cmp_00686_p02,acc_682238b261,active,,1,Stefano,Wende,Co-Founder & CTO,exec,swende@varidata.de,verified,,,284,2026-W50,,VariData GmbH,BDR 2,2,95
+cmp_01716_p04,acc_517e3d22f7,active,,1,Roy,Salz,CISO,security,roy@innoworks.com,verified,https://www.linkedin.com/in/roy-salz-930,,376,2026-W50,,InnoWorks AG,BDR 2,2,99
+cmp_01716_p03,acc_517e3d22f7,active,,2,Randolf,Heintze,Leiter IT,it,randolf@innoworks.com,catch_all,https://www.linkedin.com/in/randolf-heintze-292,,217,2026-W50,,InnoWorks AG,BDR 2,2,99
+cmp_01716_p02,acc_517e3d22f7,active,,3,Gustav,Hettner,Head of Engineering,tech,gustav.hettner@innoworks.com,catch_all,https://www.linkedin.com/in/gustav-hettner-340,,5,2026-W50,,InnoWorks AG,BDR 2,2,99
+cmp_02066_p01,acc_2ed4e47b83,active,,1,Hans-Rainer,Ehlert,Geschäftsführerin,exec,,verified,https://www.linkedin.com/in/hans-rainer-ehlert-113,,161,2026-W50,,Tektoflow Handel SE,BDR 2,2,102
+cmp_00031_p01,acc_07beb2ee93,active,,1,Anett,Schacht,Co-Founder & CEO,exec,anett@stahlforge-group.ch,catch_all,https://www.linkedin.com/in/anett-schacht-666,,59,2026-W50,,Stahlforge AG,BDR 2,2,106
+cmp_00031_p02,acc_07beb2ee93,active,,2,Erdogan,Stadelmann,IT Manager,it,erdogan.stadelmann@stahlforge-group.ch,verified,https://www.linkedin.com/in/erdogan-stadelmann-106,,275,2026-W50,,Stahlforge AG,BDR 2,2,106
+cmp_01811_p02,acc_0c2f5a8c10,active,,1,Günther,Barth,Co-Founder & CTO,exec,gbarth@logilinelogistik.de,verified,https://www.linkedin.com/in/günther-barth-422,,121,2026-W50,,LogiLine Logistik GmbH,BDR 2,2,109
+cmp_01811_p03,acc_0c2f5a8c10,active,,2,Sandra,Heinrich,Leiter IT,it,sandra@logilinelogistik.de,catch_all,https://www.linkedin.com/in/sandra-heinrich-362,,273,2026-W50,,LogiLine Logistik GmbH,BDR 2,2,109
+cmp_01931_p02,acc_11b10e0d72,active,,1,Anastasia,Junck,VP Engineering,tech,anastasia.junck@varihub.at,verified,https://www.linkedin.com/in/anastasia-junck-113,,191,2026-W50,,Varihub GmbH,BDR 2,2,112
+cmp_00319_p03,acc_1ed95efe02,active,,1,Mattias,Plath,IT Manager,it,mattias.plath@klarflow.de,verified,https://www.linkedin.com/in/mattias-plath-844,,10,2026-W50,,KlarFlow AG,BDR 2,2,115
+cmp_00319_p02,acc_1ed95efe02,active,,2,Dirk,Mies,Chief Technology Officer,tech,dirk@klarflow.de,verified,https://www.linkedin.com/in/dirk-mies-320,,303,2026-W50,,KlarFlow AG,BDR 2,2,115
+cmp_00319_p04,acc_1ed95efe02,active,,3,Gabriele,Mohaupt,Qualitätsmanager,quality,gabriele.mohaupt@klarflow.de,verified,https://www.linkedin.com/in/gabriele-mohaupt-242,,262,2026-W50,,KlarFlow AG,BDR 2,2,115
+cmp_00538_p03,acc_3180664212,active,,1,Karl-Friedrich,Benthin,Information Security Officer,security,karl-friedrich.benthin@lumomindconsulting.de,catch_all,https://www.linkedin.com/in/karl-friedrich-benthin-694,,83,2026-W50,,LumoMind Consulting AG,BDR 2,2,118
+cmp_02128_p02,acc_3a74559339,active,,1,Burkard,Schaaf,Co-Founder & CTO,exec,burkard@prismacloudengineering.ch,verified,https://www.linkedin.com/in/burkard-schaaf-583,,79,2026-W50,,Prismacloud Engineering GmbH,BDR 2,2,122
+cmp_01755_p01,acc_4d4a26f10d,active,,1,Massimo,Beckmann,Founder,exec,massimo.beckmann@brandtflow.io,verified,https://www.linkedin.com/in/massimo-beckmann-297,,269,2026-W50,,Brandtflow UG (haftungsbeschränkt),BDR 2,2,125
+cmp_01755_p02,acc_4d4a26f10d,active,,2,Rosemarie,Jähn,Head of Engineering,tech,rjaehn@brandtflow.io,verified,https://www.linkedin.com/in/rosemarie-jähn-616,,201,2026-W50,,Brandtflow UG (haftungsbeschränkt),BDR 2,2,125
+cmp_01755_p03,acc_4d4a26f10d,active,,3,Concetta,Geißler,Teamlead IT,it,concetta@brandtflow.io,catch_all,,,341,2026-W50,,Brandtflow UG (haftungsbeschränkt),BDR 2,2,125
+cmp_02442_p01,acc_5ba36bfd96,active,,1,Brunhilde,Hermann,Co-Founder & CEO,exec,bhermann@fluxonova.de,verified,https://www.linkedin.com/in/brunhilde-hermann-559,,116,2026-W50,,FluxoNova Technologies GmbH,BDR 2,2,128
+cmp_02442_p02,acc_5ba36bfd96,active,,2,Joseph,Jüttner,Chief Technology Officer,tech,joseph.juettner@fluxonova.de,catch_all,https://www.linkedin.com/in/joseph-jüttner-659,,303,2026-W50,,FluxoNova Technologies GmbH,BDR 2,2,128
+cmp_00754_p01,acc_6a44883084,active,,1,Ernestine,Baum,Geschäftsführerin,exec,ernestine.baum@netlabs.de,unknown,https://www.linkedin.com/in/ernestine-baum-352,,267,2026-W50,,NetLabs AG,BDR 2,2,132
+cmp_00754_p02,acc_6a44883084,active,,2,Slobodan,Rörricht,Head of Engineering,tech,sroerricht@netlabs.de,verified,https://www.linkedin.com/in/slobodan-rörricht-497,,371,2026-W50,,NetLabs AG,BDR 2,2,132
+cmp_00754_p03,acc_6a44883084,active,,3,Ehrhard,Heß,IT Manager,it,ehess@netlabs.de,verified,https://www.linkedin.com/in/ehrhard-heß-795,,224,2026-W50,,NetLabs AG,BDR 2,2,132
+cmp_00796_p01,acc_7703b81b8b,active,,1,Elmar,Finke,Founder,exec,elmar@eichnet.io,verified,https://www.linkedin.com/in/elmar-finke-244,,47,2026-W50,,EichNet GmbH,BDR 2,2,136
+cmp_01946_p01,acc_7fcf01ecb2,active,,1,Abdullah,Dussen van,Co-Founder & CEO,exec,abdullah.dussenvan@nordbase.de,verified,,,129,2026-W50,,NordBase Logistik GmbH,BDR 2,2,139
+cmp_01946_p02,acc_7fcf01ecb2,active,,2,Dan,Holzapfel,Co-Founder & CTO,exec,dan.holzapfel@nordbase.de,catch_all,https://www.linkedin.com/in/dan-holzapfel-726,,97,2026-W50,,NordBase Logistik GmbH,BDR 2,2,139
+cmp_01946_p03,acc_7fcf01ecb2,active,,3,Jens,Hermann,Head of IT & Infrastructure,it,jhermann@nordbase.de,verified,https://www.linkedin.com/in/jens-hermann-938,,34,2026-W50,,NordBase Logistik GmbH,BDR 2,2,139
+cmp_01982_p01,acc_893119e1fa,active,,1,Aziz,Schuster,CEO,exec,aschuster@rheinnova.de,verified,https://www.linkedin.com/in/aziz-schuster-224,,106,2026-W50,,RheinNova GmbH & Co. KG,BDR 2,2,142
+cmp_01982_p02,acc_893119e1fa,active,,2,Heiner,Barth,Head of Engineering,tech,heiner@rheinnova.de,verified,,,44,2026-W50,,RheinNova GmbH & Co. KG,BDR 2,2,142
+cmp_00961_p01,acc_9e4bd4ae51,active,,1,Edeltraud,Hermighausen,Managing Director,exec,edeltraud@gruenware.at,verified,https://www.linkedin.com/in/edeltraud-hermighausen-891,,32,2026-W50,,Grünware GmbH,BDR 2,2,146
+cmp_01782_p04,acc_a731682ddc,active,,1,Rudolf,Mans,CISO,security,rudolf.mans@lumostacksoftware.tech,verified,https://www.linkedin.com/in/rudolf-mans-434,,105,2026-W50,,Lumostack Software AG,BDR 2,2,149
+cmp_01782_p02,acc_a731682ddc,active,,2,Adelinde,Jacobi Jäckel,Head of Engineering,tech,adelinde.jacobijaeckel@lumostacksoftware.tech,verified,https://www.linkedin.com/in/adelinde-jacobi jäckel-737,,81,2026-W50,,Lumostack Software AG,BDR 2,2,149
+cmp_00811_p01,acc_b4cac7599a,active,,1,Mira,Aumann,Managing Director,exec,mira.aumann@donaubit.de,verified,https://www.linkedin.com/in/mira-aumann-433,,234,2026-W50,,Donaubit GmbH & Co. KG,BDR 2,2,152
+cmp_00811_p02,acc_b4cac7599a,active,,2,Johannes,Blümel,VP Engineering,tech,johannes.bluemel@donaubit.de,verified,https://www.linkedin.com/in/johannes-blümel-814,,356,2026-W50,,Donaubit GmbH & Co. KG,BDR 2,2,152
+cmp_00811_p03,acc_b4cac7599a,active,,3,Stefan,Wagenknecht,IT Manager,it,stefan.wagenknecht@donaubit.de,verified,https://www.linkedin.com/in/stefan-wagenknecht-624,,162,2026-W50,,Donaubit GmbH & Co. KG,BDR 2,2,152
+cmp_02559_p01,acc_c915bb915a,active,,1,Valerie,Döhn,Geschäftsführer,exec,valerie@sanubase.de,verified,https://www.linkedin.com/in/valerie-döhn-533,,152,2026-W50,,Sanubase GmbH,BDR 2,2,155
+cmp_02559_p02,acc_c915bb915a,active,,2,Wiltrud,Winkler,Head of IT,it,wiltrud.winkler@sanubase.de,catch_all,https://www.linkedin.com/in/wiltrud-winkler-382,,332,2026-W50,,Sanubase GmbH,BDR 2,2,155
+cmp_01477_p01,acc_e06e628c00,active,,1,Bertha,Butte,Co-Founder & CEO,exec,bbutte@lindemind.at,verified,,,298,2026-W50,,Lindemind GmbH,BDR 2,2,158
+cmp_01477_p02,acc_e06e628c00,active,,2,Liliane,Stoll,Head of Engineering,tech,lstoll@lindemind.at,catch_all,https://www.linkedin.com/in/liliane-stoll-750,,371,2026-W50,,Lindemind GmbH,BDR 2,2,158
+cmp_00339_p01,acc_f3e7ca5976,active,,1,Till,Döhn,Geschäftsführerin,exec,till.doehn@varilabs.de,verified,,,310,2026-W50,,Varilabs GmbH,BDR 2,2,162
+cmp_00339_p02,acc_f3e7ca5976,active,,2,Romy,Oestrovsky,Head of Engineering,tech,romy.oestrovsky@varilabs.de,verified,https://www.linkedin.com/in/romy-oestrovsky-465,,256,2026-W50,,Varilabs GmbH,BDR 2,2,162
+cmp_00942_p01,acc_d8e8d42b09,active,,1,Marga,Wernecke,Founder,exec,mwernecke@kessellink.de,verified,https://www.linkedin.com/in/marga-wernecke-965,,146,2026-W50,,Kessellink GmbH & Co. KG,BDR 3,2,83
+cmp_00942_p02,acc_d8e8d42b09,active,,2,Enno,Riehl,VP Engineering,tech,enno.riehl@kessellink.de,verified,https://www.linkedin.com/in/enno-riehl-596,,3,2026-W50,,Kessellink GmbH & Co. KG,BDR 3,2,83
+cmp_01400_p01,acc_22fac7bfc0,active,,1,Bayram,Krause,Geschäftsführer,exec,,verified,https://www.linkedin.com/in/bayram-krause-249,,392,2026-W50,,Autodata Handel GmbH & Co. KG,BDR 3,2,86
+cmp_01400_p02,acc_22fac7bfc0,active,,2,Bernadette,Huhn,CTO,tech,bhuhn@autodatahandel.de,verified,https://www.linkedin.com/in/bernadette-huhn-483,,253,2026-W50,,Autodata Handel GmbH & Co. KG,BDR 3,2,86
+cmp_02113_p01,acc_d758f707ff,active,,1,Anita,Mangold,Geschäftsführerin,exec,,verified,https://www.linkedin.com/in/anita-mangold-158,,125,2026-W50,,BrandtSys Security GmbH & Co. KG,BDR 3,2,90
+cmp_02113_p02,acc_d758f707ff,active,,2,Marian,Gnatz,Head of Engineering,tech,marian@brandtsys.cloud,verified,https://www.linkedin.com/in/marian-gnatz-957,,149,2026-W50,,BrandtSys Security GmbH & Co. KG,BDR 3,2,90
+cmp_02027_p02,acc_6304b04362,active,,1,Fatma,Kühnert,Co-Founder & CTO,exec,fatma@innowave.de,verified,https://www.linkedin.com/in/fatma-kühnert-453,,154,2026-W50,,InnoWave Logistik GmbH & Co. KG,BDR 3,2,93
+cmp_02027_p01,acc_6304b04362,active,,2,Mikhail,Fischer,CEO,exec,mikhail@innowave.de,catch_all,https://www.linkedin.com/in/mikhail-fischer-486,,211,2026-W50,,InnoWave Logistik GmbH & Co. KG,BDR 3,2,93
+cmp_00436_p01,acc_17c1b7da40,active,,1,Klaus-Dieter,Klingelhöfer,CEO,exec,kklingelhoefer@kraftsystems.de,verified,https://www.linkedin.com/in/klaus-dieter-klingelhöfer-734,,190,2026-W50,,Kraftsystems GmbH,BDR 3,2,97
+cmp_01156_p01,acc_c4e323fc6a,active,,1,Alfons,Pieper,CEO,exec,alfons.pieper@suedlabs.de,catch_all,https://www.linkedin.com/in/alfons-pieper-343,,139,2026-W50,,SüdLabs GmbH & Co. KG,BDR 3,2,100
+cmp_01156_p02,acc_c4e323fc6a,active,,2,Fatih,Staude,CTO,tech,fatih.staude@suedlabs.de,verified,https://www.linkedin.com/in/fatih-staude-181,,293,2026-W50,,SüdLabs GmbH & Co. KG,BDR 3,2,100
+cmp_02320_p01,acc_d29154e893,active,,1,Ingried,Heinrich,Co-Founder & CEO,exec,iheinrich@nordbase.at,verified,https://www.linkedin.com/in/ingried-heinrich-221,,337,2026-W50,,Nordbase GmbH,BDR 3,2,103
+cmp_02320_p02,acc_d29154e893,active,,2,Marko,Ruppert,Co-Founder & CTO,exec,marko@nordbase.at,catch_all,,,353,2026-W50,,Nordbase GmbH,BDR 3,2,103
+cmp_00680_p02,acc_025228d09b,active,,1,Florentine,Losekann,VP Engineering,tech,florentine.losekann@gruenflowmedizintechnik.de,verified,https://www.linkedin.com/in/florentine-losekann-745,,179,2026-W50,,GrünFlow Medizintechnik AG,BDR 3,2,107
+cmp_02144_p03,acc_0e72b2a459,active,,1,Baptist,Wohlgemut,IT-Leiter,it,baptist.wohlgemut@kernstack.de,verified,https://www.linkedin.com/in/baptist-wohlgemut-951,,112,2026-W50,,Kernstack GmbH & Co. KG,BDR 3,2,110
+cmp_02144_p02,acc_0e72b2a459,active,,2,Corinne,Mälzer,Head of Engineering,tech,corinne@kernstack.de,verified,https://www.linkedin.com/in/corinne-mälzer-814,,194,2026-W50,,Kernstack GmbH & Co. KG,BDR 3,2,110
+cmp_00977_p02,acc_160309e62d,active,,1,Immo,Drub,Co-Founder & CTO,exec,immo@datasystems.de,verified,https://www.linkedin.com/in/immo-drub-107,,390,2026-W50,,Datasystems AG,BDR 3,2,113
+cmp_02549_p01,acc_2c3b1fafc7,active,,1,Nurettin,Bachmann,Managing Director,exec,nurettin.bachmann@autosystems.de,verified,https://www.linkedin.com/in/nurettin-bachmann-588,,3,2026-W50,,AutoSystems SE,BDR 3,2,116
+cmp_02549_p02,acc_2c3b1fafc7,active,,2,Ildiko,Briemer,VP Engineering,tech,ildiko.briemer@autosystems.de,verified,https://www.linkedin.com/in/ildiko-briemer-877,,69,2026-W50,,AutoSystems SE,BDR 3,2,116
+cmp_02549_p03,acc_2c3b1fafc7,active,,3,Vincenzo,Lübs,Teamlead IT,it,vincenzo@autosystems.de,verified,https://www.linkedin.com/in/vincenzo-lübs-408,,100,2026-W50,,AutoSystems SE,BDR 3,2,116
+cmp_00489_p01,acc_3443218da3,active,,1,Margarita,Juncken,Geschäftsführer,exec,margarita@bergflow.de,verified,https://www.linkedin.com/in/margarita-juncken-845,,222,2026-W50,,BergFlow Solutions GmbH,BDR 3,2,119
+cmp_00489_p02,acc_3443218da3,active,,2,Sabri,Ackermann,CTO,tech,sabri@bergflow.de,catch_all,https://www.linkedin.com/in/sabri-ackermann-218,,331,2026-W50,,BergFlow Solutions GmbH,BDR 3,2,119
+cmp_00489_p03,acc_3443218da3,active,,3,Leonid,Nerger,Head of IT & Infrastructure,it,leonid.nerger@bergflow.de,verified,https://www.linkedin.com/in/leonid-nerger-320,,317,2026-W50,,BergFlow Solutions GmbH,BDR 3,2,119
+cmp_00651_p01,acc_3f56946894,active,,1,Metin,Rudolph,Geschäftsführer,exec,mrudolph@tektocloud.de,verified,https://www.linkedin.com/in/metin-rudolph-535,,387,2026-W50,,TektoCloud GmbH,BDR 3,2,123
+cmp_00651_p02,acc_3f56946894,active,,2,Theresa,Baum,Head of IT & Infrastructure,it,theresa.baum@tektocloud.de,verified,,,356,2026-W50,,TektoCloud GmbH,BDR 3,2,123
+cmp_02634_p02,acc_533a443e2f,active,,1,Sylvio,Röhrdanz,Co-Founder & CTO,exec,sylvio.roehrdanz@feldlogicconsulting.at,verified,https://www.linkedin.com/in/sylvio-röhrdanz-790,,353,2026-W50,,FeldLogic Consulting GmbH,BDR 3,2,126
+cmp_01771_p04,acc_60fd5584d6,active,,1,Hans-Bernd,Sontag,Informationssicherheitsbeauftragter,security,hans-bernd.sontag@cloudtec.de,verified,https://www.linkedin.com/in/hans-bernd-sontag-569,,240,2026-W50,,Cloudtec GmbH,BDR 3,2,129
+cmp_01771_p03,acc_60fd5584d6,active,,2,Udo,Kohl,IT Manager,it,udo@cloudtec.de,catch_all,https://www.linkedin.com/in/udo-kohl-225,,296,2026-W50,,Cloudtec GmbH,BDR 3,2,129
+cmp_01771_p02,acc_60fd5584d6,active,,3,Julius,Schottin,Chief Technology Officer,tech,jschottin@cloudtec.de,catch_all,https://www.linkedin.com/in/julius-schottin-445,,298,2026-W50,,Cloudtec GmbH,BDR 3,2,129
+cmp_02377_p01,acc_74ea237750,active,,1,Hanny,Keudel,Managing Director,exec,hanny@fluxowave.de,verified,https://www.linkedin.com/in/hanny-keudel-321,,99,2026-W50,,FluxoWave GmbH,BDR 3,2,134
+cmp_01100_p02,acc_7a5f6a5aad,active,,1,Susi,Kruschwitz,Head of IT,it,susi.kruschwitz@suedwave.com,catch_all,https://www.linkedin.com/in/susi-kruschwitz-799,,287,2026-W50,,Südwave Maschinenbau GmbH,BDR 3,2,137
+cmp_00715_p03,acc_8165f4deaa,active,,1,Aloys,Becker,IT Security Manager,security,aloys.becker@mediflow.cloud,verified,https://www.linkedin.com/in/aloys-becker-838,,77,2026-W50,,MediFlow SE,BDR 3,2,140
+cmp_00715_p02,acc_8165f4deaa,active,,2,Mehmet,Schüler,IT Manager,it,mehmet.schueler@mediflow.cloud,verified,https://www.linkedin.com/in/mehmet-schüler-643,,54,2026-W50,,MediFlow SE,BDR 3,2,140
+cmp_00715_p04,acc_8165f4deaa,active,,3,Josef,Fiebig,Head of Quality,quality,jfiebig@mediflow.cloud,verified,https://www.linkedin.com/in/josef-fiebig-263,,346,2026-W50,,MediFlow SE,BDR 3,2,140
+cmp_01363_p01,acc_8daf2edef5,active,,1,Veronika,Loos,Founder,exec,veronika.loos@feinforgesecurity.com,verified,https://www.linkedin.com/in/veronika-loos-554,,207,2026-W50,,Feinforge Security AG,BDR 3,2,143
+cmp_02121_p02,acc_9f3bc74fd2,active,,1,Hasso,Bonbach,Head of Engineering,tech,hbonbach@neckarmind.tech,catch_all,https://www.linkedin.com/in/hasso-bonbach-451,,336,2026-W50,,NeckarMind AG,BDR 3,2,147
+cmp_02121_p03,acc_9f3bc74fd2,active,,2,Jost,Röhrdanz,Leiter IT,it,jroehrdanz@neckarmind.tech,verified,https://www.linkedin.com/in/jost-röhrdanz-777,,384,2026-W50,,NeckarMind AG,BDR 3,2,147
+cmp_01448_p02,acc_a7eb423a89,active,,1,Michael,Zänker,Co-Founder & CTO,exec,michael@feinmindmedizintechnik.ch,verified,https://www.linkedin.com/in/michael-zänker-508,,339,2026-W50,,Feinmind Medizintechnik AG,BDR 3,2,150
+cmp_01448_p01,acc_a7eb423a89,active,,2,Katerina,Neuschäfer,Co-Founder & CEO,exec,katerina.neuschaefer@feinmindmedizintechnik.ch,catch_all,https://www.linkedin.com/in/katerina-neuschäfer-624,,219,2026-W50,,Feinmind Medizintechnik AG,BDR 3,2,150
+cmp_01702_p03,acc_c7ff07133d,active,,1,Detlev,Mitschke,Information Security Officer,security,detlev.mitschke@donaulink.cloud,verified,,,159,2026-W50,,Donaulink UG (haftungsbeschränkt),BDR 3,2,153
+cmp_01702_p02,acc_c7ff07133d,active,,2,Patrizia,Fliegner,Head of IT,it,pfliegner@donaulink.cloud,catch_all,https://www.linkedin.com/in/patrizia-fliegner-501,,99,2026-W50,,Donaulink UG (haftungsbeschränkt),BDR 3,2,153
+cmp_01718_p01,acc_da64d98a12,active,,1,Gerfried,Börner,Co-Founder & CEO,exec,,verified,https://www.linkedin.com/in/gerfried-börner-236,,222,2026-W50,,AutoLink GmbH & Co. KG,BDR 3,2,156
+cmp_00892_p01,acc_ecd9c3b83b,active,,1,Meinhard,Hecker,Founder,exec,meinhard@birksysitservice.de,verified,https://www.linkedin.com/in/meinhard-hecker-643,,313,2026-W50,,Birksys IT-Service SE,BDR 3,2,159
+cmp_02448_p01,acc_f423fc1370,active,,1,Helge,Henk,Geschäftsführerin,exec,hhenk@innolink.de,verified,https://www.linkedin.com/in/helge-henk-462,,61,2026-W50,,Innolink IT-Service UG (haftungsbeschränkt),BDR 3,2,163
+cmp_02448_p02,acc_f423fc1370,active,,2,Hans-Heinrich,Knappe,Head of Engineering,tech,hans-heinrich@innolink.de,verified,https://www.linkedin.com/in/hans-heinrich-knappe-449,,128,2026-W50,,Innolink IT-Service UG (haftungsbeschränkt),BDR 3,2,163
+cmp_02448_p03,acc_f423fc1370,active,,3,Maik,Fröhlich,IT Manager,it,mfroehlich@innolink.de,verified,https://www.linkedin.com/in/maik-fröhlich-564,,22,2026-W50,,Innolink IT-Service UG (haftungsbeschränkt),BDR 3,2,163
+cmp_01304_p01,acc_f460bcf619,active,,1,Gabriella,Schaaf,Managing Director,exec,gschaaf@birkhubsolutions.at,verified,https://www.linkedin.com/in/gabriella-schaaf-966,,1,2026-W50,,BirkHub Solutions GmbH,BDR 1,3,164
+cmp_01304_p02,acc_f460bcf619,active,,2,Tillmann,Peukert,Co-Founder & CTO,exec,tpeukert@birkhubsolutions.at,verified,,,155,2026-W50,,BirkHub Solutions GmbH,BDR 1,3,164
+cmp_01130_p01,acc_b9c809b696,active,,1,Kreszentia,Harloff,Geschäftsführer,exec,kreszentia.harloff@kernwerk.de,catch_all,,,234,2026-W50,,Kernwerk Logistik GmbH,BDR 1,3,168
+cmp_00580_p02,acc_1adc6e5524,active,,1,Gilda,Förster,CTO,tech,gilda@stahlsystems.at,verified,https://www.linkedin.com/in/gilda-förster-544,,12,2026-W50,,Stahlsystems AG,BDR 1,3,171
+cmp_01696_p01,acc_3e38f733d2,active,,1,Sükrü,Kostolzin,Managing Director,exec,suekrue.kostolzin@feldcloud.de,unknown,https://www.linkedin.com/in/sükrü-kostolzin-944,,351,2026-W50,,FeldCloud GmbH & Co. KG,BDR 1,3,175
+cmp_02018_p01,acc_4a737fe32a,active,,1,Johannes,Zirme,Geschäftsführer,exec,,verified,https://www.linkedin.com/in/johannes-zirme-577,,344,2026-W50,,WerkHub GmbH,BDR 1,3,178
+cmp_00253_p02,acc_7f6691a4a7,active,,1,Leni,Bohlander,Chief Technology Officer,tech,leni.bohlander@nexoworks.de,verified,https://www.linkedin.com/in/leni-bohlander-542,,299,2026-W50,,NexoWorks GmbH,BDR 1,3,181
+cmp_02134_p01,acc_d4f820a1f9,active,,1,Hilde,Klingelhöfer,CEO,exec,hklingelhoefer@codesoft.de,verified,https://www.linkedin.com/in/hilde-klingelhöfer-724,,64,2026-W50,,CodeSoft GmbH,BDR 1,3,184
+cmp_00853_p01,acc_18229d5a00,active,,1,Mariola,Müller,Co-Founder & CEO,exec,mariola.mueller@kerntec.de,verified,https://www.linkedin.com/in/mariola-müller-324,,335,2026-W50,,Kerntec UG (haftungsbeschränkt),BDR 1,3,187
+cmp_00367_p01,acc_55c34b154a,active,,1,Marie-Louise,Klemt,Geschäftsführerin,exec,marie-louise.klemt@feinhub.de,verified,https://www.linkedin.com/in/marie-louise-klemt-272,,393,2026-W50,,Feinhub GmbH,BDR 1,3,190
+cmp_00208_p01,acc_7539fd78ca,active,,1,Nadja,Sauer,Co-Founder & CEO,exec,nadja.sauer@smartsys.de,verified,,,371,2026-W50,,SmartSys Solutions GmbH,BDR 1,3,193
+cmp_00847_p01,acc_c38884c18b,active,,1,Lars,Lorch,Geschäftsführerin,exec,lars.lorch@netforge.de,verified,https://www.linkedin.com/in/lars-lorch-117,,278,2026-W50,,Netforge Handel GmbH & Co. KG,BDR 1,3,196
+cmp_00235_p01,acc_049ef90264,active,,1,Stefanie,Köhler,Founder,exec,stefanie@falklineconsulting.de,verified,https://www.linkedin.com/in/stefanie-köhler-648,,390,2026-W50,,FalkLine Consulting SE,BDR 1,3,201
+cmp_00235_p02,acc_049ef90264,active,,2,Burkhardt,Jungfer,VP Engineering,tech,burkhardt.jungfer@falklineconsulting.de,verified,https://www.linkedin.com/in/burkhardt-jungfer-278,,358,2026-W50,,FalkLine Consulting SE,BDR 1,3,201
+cmp_01729_p01,acc_f4849611c5,active,,1,Monica,Trommler,Geschäftsführer,exec,mtrommler@bytewerk.com,verified,https://www.linkedin.com/in/monica-trommler-360,,141,2026-W50,,Bytewerk UG (haftungsbeschränkt),BDR 1,3,204
+cmp_02473_p01,acc_f44eb02c2d,active,,1,Albrecht,Heinz,Managing Director,exec,albrecht.heinz@tektosoft.at,verified,https://www.linkedin.com/in/albrecht-heinz-579,,157,2026-W50,,TektoSoft SE,BDR 1,3,207
+cmp_02473_p02,acc_f44eb02c2d,active,,2,Arndt,Ehlert,Chief Technology Officer,tech,arndt@tektosoft.at,verified,https://www.linkedin.com/in/arndt-ehlert-409,,220,2026-W50,,TektoSoft SE,BDR 1,3,207
+cmp_02062_p01,acc_dc9218878a,active,,1,Traute,Schottin,Founder,exec,tschottin@varilabs.ch,verified,https://www.linkedin.com/in/traute-schottin-186,,126,2026-W50,,Varilabs AG,BDR 1,3,210
+cmp_01486_p01,acc_ed4045fdca,active,,1,Ella,Vogt,Geschäftsführerin,exec,ella.vogt@kesselsense.com,catch_all,https://www.linkedin.com/in/ella-vogt-383,,106,2026-W50,,Kesselsense IT-Service SE,BDR 1,3,213
+cmp_01064_p01,acc_0a01835420,active,,1,Siegried,Eberhardt,Founder,exec,seberhardt@hellsoftmaschinenbau-group.de,verified,https://www.linkedin.com/in/siegried-eberhardt-650,,144,2026-W50,,Hellsoft Maschinenbau AG,BDR 1,3,218
+cmp_01064_p02,acc_0a01835420,active,,2,Ricarda,Hornich,IT Manager,it,ricarda.hornich@hellsoftmaschinenbau-group.de,verified,https://www.linkedin.com/in/ricarda-hornich-753,,55,2026-W50,,Hellsoft Maschinenbau AG,BDR 1,3,218
+cmp_02296_p01,acc_19f75a2f50,active,,1,Lieselotte,Lachmann,Managing Director,exec,lieselotte@glascloud.at,catch_all,https://www.linkedin.com/in/lieselotte-lachmann-342,,297,2026-W50,,Glascloud GmbH,BDR 1,3,224
+cmp_02296_p02,acc_19f75a2f50,active,,2,William,Gude,Chief Technology Officer,tech,william@glascloud.at,verified,https://www.linkedin.com/in/william-gude-346,,19,2026-W50,,Glascloud GmbH,BDR 1,3,224
+cmp_01462_p01,acc_22cb7000bd,active,,1,Ivo,Döhn,Managing Director,exec,ivo@cloudworks.com,catch_all,https://www.linkedin.com/in/ivo-döhn-844,,183,2026-W50,,CloudWorks Robotics AG,BDR 1,3,227
+cmp_01462_p02,acc_22cb7000bd,active,,2,Marvin,Vogt,Chief Technology Officer,tech,marvin@cloudworks.com,verified,https://www.linkedin.com/in/marvin-vogt-964,,384,2026-W50,,CloudWorks Robotics AG,BDR 1,3,227
+cmp_01900_p04,acc_2c7200a080,active,,1,Ante,Austermühle,IT Security Manager,security,ante.austermuehle@sanuworks.de,verified,https://www.linkedin.com/in/ante-austermühle-687,,25,2026-W50,,SanuWorks Health AG,BDR 1,3,230
+cmp_01900_p03,acc_2c7200a080,active,,2,Harriet,Dussen van,Teamlead IT,it,hdussenvan@sanuworks.de,verified,https://www.linkedin.com/in/harriet-dussen van-112,,210,2026-W50,,SanuWorks Health AG,BDR 1,3,230
+cmp_00826_p01,acc_44a7721103,active,,1,Emanuel,Hövel,Geschäftsführer,exec,ehoevel@hellwerk.de,verified,https://www.linkedin.com/in/emanuel-hövel-104,,230,2026-W50,,Hellwerk Automotive GmbH & Co. KG,BDR 1,3,233
+cmp_00142_p01,acc_5fc727aaa9,active,,1,Henrike,Radisch,Managing Director,exec,henrike@elbbit.cloud,verified,,,376,2026-W50,,Elbbit GmbH,BDR 1,3,236
+cmp_00142_p02,acc_5fc727aaa9,active,,2,Hans-Jochen,Koch,CTO,tech,hkoch@elbbit.cloud,verified,,,272,2026-W50,,Elbbit GmbH,BDR 1,3,236
+cmp_01207_p01,acc_6f0a627741,active,,1,Ljiljana,Heinz,Managing Director,exec,ljiljana@blaulinemedia.de,verified,https://www.linkedin.com/in/ljiljana-heinz-658,,191,2026-W50,,Blauline Media GmbH,BDR 1,3,240
+cmp_01207_p02,acc_6f0a627741,active,,2,Jaqueline,Pohl,Head of IT,it,jpohl@blaulinemedia.de,verified,,,197,2026-W50,,Blauline Media GmbH,BDR 1,3,240
+cmp_00845_p02,acc_7f2d42d1ee,active,,1,Roland,Henk,Chief Technology Officer,tech,roland.henk@kesselworks.ch,verified,https://www.linkedin.com/in/roland-henk-956,,353,2026-W50,,KesselWorks Handel GmbH,BDR 1,3,243
+cmp_00535_p04,acc_88689120a8,active,,1,Reimund,Briemer,Information Security Officer,security,reimund.briemer@veronova.at,verified,https://www.linkedin.com/in/reimund-briemer-231,,87,2026-W50,,Veronova GmbH,BDR 1,3,246
+cmp_00535_p03,acc_88689120a8,active,,2,Maurice,Dippel,Teamlead IT,it,maurice.dippel@veronova.at,verified,https://www.linkedin.com/in/maurice-dippel-792,,311,2026-W50,,Veronova GmbH,BDR 1,3,246
+cmp_00535_p02,acc_88689120a8,active,,3,Ekaterina,Krebs,CTO,tech,ekaterina.krebs@veronova.at,verified,https://www.linkedin.com/in/ekaterina-krebs-667,,164,2026-W50,,Veronova GmbH,BDR 1,3,246
+cmp_00573_p01,acc_f59296c2af,active,,1,Monique,Bohnbach,Geschäftsführer,exec,monique.bohnbach@rheinline.cloud,verified,https://www.linkedin.com/in/monique-bohnbach-899,,80,2026-W50,,RheinLine AG,BDR 2,3,165
+cmp_00573_p02,acc_f59296c2af,active,,2,Dominik,Sauer,VP Engineering,tech,dsauer@rheinline.cloud,catch_all,,,95,2026-W50,,RheinLine AG,BDR 2,3,165
+cmp_02624_p01,acc_fa017b996a,active,,1,Danica,Kaul,Founder,exec,danica.kaul@falklabs.de,verified,https://www.linkedin.com/in/danica-kaul-959,,260,2026-W50,,FalkLabs UG (haftungsbeschränkt),BDR 2,3,169
+cmp_02624_p02,acc_fa017b996a,active,,2,Herma,Eberhardt,Co-Founder & CTO,exec,,verified,https://www.linkedin.com/in/herma-eberhardt-492,,374,2026-W50,,FalkLabs UG (haftungsbeschränkt),BDR 2,3,169
+cmp_02624_p03,acc_fa017b996a,active,,3,Brigitte,Jopich,Leiter IT,it,brigitte.jopich@falklabs.de,verified,https://www.linkedin.com/in/brigitte-jopich-768,,112,2026-W50,,FalkLabs UG (haftungsbeschränkt),BDR 2,3,169
+cmp_00668_p02,acc_29c8c877b5,active,,1,Leonie,Hölzenbecher,Co-Founder & CTO,exec,leonie.hoelzenbecher@autocloud.de,verified,,,354,2026-W50,,Autocloud GmbH,BDR 2,3,173
+cmp_00502_p02,acc_3fd6b9c960,active,,1,Anna-Lena,Heß,Head of Engineering,tech,ahess@logicloud.de,catch_all,https://www.linkedin.com/in/anna-lena-heß-159,,85,2026-W50,,Logicloud AG,BDR 2,3,176
+cmp_01082_p01,acc_59b5cda97c,active,,1,Suse,Mangold,CEO,exec,smangold@kernpoint.de,verified,https://www.linkedin.com/in/suse-mangold-506,,59,2026-W50,,Kernpoint GmbH,BDR 2,3,179
+cmp_01082_p02,acc_59b5cda97c,active,,2,Willfried,Ackermann,Head of Engineering,tech,wackermann@kernpoint.de,verified,https://www.linkedin.com/in/willfried-ackermann-320,,242,2026-W50,,Kernpoint GmbH,BDR 2,3,179
+cmp_01082_p03,acc_59b5cda97c,active,,3,Albina,Thies,Head of IT & Infrastructure,it,albina.thies@kernpoint.de,verified,https://www.linkedin.com/in/albina-thies-911,,133,2026-W50,,Kernpoint GmbH,BDR 2,3,179
+cmp_01485_p01,acc_aea108797d,active,,1,Vera,Holzapfel,Co-Founder & CEO,exec,vholzapfel@autohub.de,catch_all,https://www.linkedin.com/in/vera-holzapfel-839,,149,2026-W50,,AutoHub GmbH,BDR 2,3,182
+cmp_01719_p01,acc_e860e67593,active,,1,Eugen,Hendriks,Co-Founder & CEO,exec,ehendriks@gruencloud.ch,verified,,,37,2026-W50,,Grüncloud Media AG,BDR 2,3,185
+cmp_01719_p02,acc_e860e67593,active,,2,Harold,Klemt,Head of IT & Infrastructure,it,harold.klemt@gruencloud.ch,verified,https://www.linkedin.com/in/harold-klemt-219,,368,2026-W50,,Grüncloud Media AG,BDR 2,3,185
+cmp_02658_p01,acc_3afe8b8524,active,,1,Florence,Schönland,Co-Founder & CEO,exec,fschoenland@bytetecmedia.de,verified,,,102,2026-W50,,ByteTec Media AG,BDR 2,3,188
+cmp_02658_p02,acc_3afe8b8524,active,,2,Olaf,Henck,Chief Technology Officer,tech,ohenck@bytetecmedia.de,unknown,,,268,2026-W50,,ByteTec Media AG,BDR 2,3,188
+cmp_00829_p01,acc_5850feb831,active,,1,Armin,Meyer,Founder,exec,armin.meyer@sanuwerk.de,verified,https://www.linkedin.com/in/armin-meyer-147,,306,2026-W50,,Sanuwerk GmbH,BDR 2,3,191
+cmp_00829_p02,acc_5850feb831,active,,2,Emmerich,Stoll,Head of Engineering,tech,estoll@sanuwerk.de,verified,https://www.linkedin.com/in/emmerich-stoll-690,,388,2026-W50,,Sanuwerk GmbH,BDR 2,3,191
+cmp_00829_p03,acc_5850feb831,active,,3,Gustav,Pärtzelt,Head of IT,it,gustav.paertzelt@sanuwerk.de,verified,https://www.linkedin.com/in/gustav-pärtzelt-925,,79,2026-W50,,Sanuwerk GmbH,BDR 2,3,191
+cmp_00920_p01,acc_9ad79d6b86,active,,1,Pamela,Carsten,Geschäftsführerin,exec,pamela.carsten@codewerk.at,verified,https://www.linkedin.com/in/pamela-carsten-997,,162,2026-W50,,CodeWerk GmbH,BDR 2,3,194
+cmp_00920_p02,acc_9ad79d6b86,active,,2,Alberto,Dippel,Co-Founder & CTO,exec,alberto@codewerk.at,catch_all,https://www.linkedin.com/in/alberto-dippel-404,,125,2026-W50,,CodeWerk GmbH,BDR 2,3,194
+cmp_00735_p01,acc_e9b8b0bba6,active,,1,Hartmut,Gerlach,Co-Founder & CEO,exec,hgerlach@kesselpoint.io,unknown,https://www.linkedin.com/in/hartmut-gerlach-850,,218,2026-W50,,KesselPoint Solutions GmbH,BDR 2,3,198
+cmp_00735_p02,acc_e9b8b0bba6,active,,2,Elizabeth,Eimer,Chief Technology Officer,tech,elizabeth.eimer@kesselpoint.io,verified,https://www.linkedin.com/in/elizabeth-eimer-209,,251,2026-W50,,KesselPoint Solutions GmbH,BDR 2,3,198
+cmp_00735_p03,acc_e9b8b0bba6,active,,3,Siegbert,Schomber,IT-Leiter,it,siegbert@kesselpoint.io,catch_all,https://www.linkedin.com/in/siegbert-schomber-630,,199,2026-W50,,KesselPoint Solutions GmbH,BDR 2,3,198
+cmp_01863_p02,acc_4a61986ff6,active,,1,Bernd-Dieter,Dörr,Co-Founder & CTO,exec,bernd-dieter.doerr@nordnet.cloud,verified,,,31,2026-W50,,Nordnet AG,BDR 2,3,202
+cmp_01863_p01,acc_4a61986ff6,active,,2,Jana,Kabus,Founder,exec,jana@nordnet.cloud,verified,https://www.linkedin.com/in/jana-kabus-466,,369,2026-W50,,Nordnet AG,BDR 2,3,202
+cmp_02478_p03,acc_5f57ead5a3,active,,1,Alois,Noack,CISO,security,alois@blaupoint.com,verified,https://www.linkedin.com/in/alois-noack-140,,188,2026-W50,,Blaupoint GmbH & Co. KG,BDR 2,3,205
+cmp_02478_p02,acc_5f57ead5a3,active,,2,Florian,Wiek,CTO,tech,florian.wiek@blaupoint.com,verified,https://www.linkedin.com/in/florian-wiek-857,,144,2026-W50,,Blaupoint GmbH & Co. KG,BDR 2,3,205
+cmp_02478_p04,acc_5f57ead5a3,active,,3,Katalin,Bolander,Head of Quality,quality,kbolander@blaupoint.com,catch_all,,,99,2026-W50,,Blaupoint GmbH & Co. KG,BDR 2,3,205
+cmp_02669_p02,acc_65adb23e4d,active,,1,Cynthia,Wiek,CTO,tech,cynthia@feinflowsystemhaus.de,verified,https://www.linkedin.com/in/cynthia-wiek-471,,24,2026-W50,,FeinFlow Systemhaus GmbH,BDR 2,3,208
+cmp_02669_p03,acc_65adb23e4d,active,,2,Jan,Scheibe,Head of IT,it,jan.scheibe@feinflowsystemhaus.de,verified,https://www.linkedin.com/in/jan-scheibe-619,,335,2026-W50,,FeinFlow Systemhaus GmbH,BDR 2,3,208
+cmp_01349_p01,acc_7baa1f7ed6,active,,1,Gerolf,Berger,Geschäftsführer,exec,gerolf.berger@mainnova.de,verified,https://www.linkedin.com/in/gerolf-berger-733,,218,2026-W50,,MainNova SE,BDR 2,3,211
+cmp_01266_p01,acc_77a9954bf3,active,,1,Klara,Wagner,Geschäftsführerin,exec,klara.wagner@falkcore.at,verified,https://www.linkedin.com/in/klara-wagner-409,,116,2026-W50,,FalkCore GmbH,BDR 2,3,214
+cmp_01196_p01,acc_0ccd719aa6,active,,1,Ilka,Margraf,Geschäftsführer,exec,ilka.margraf@maincloud.ch,verified,https://www.linkedin.com/in/ilka-margraf-496,,320,2026-W50,,Maincloud AG,BDR 2,3,221
+cmp_01196_p02,acc_0ccd719aa6,active,,2,Albina,Flantz,CTO,tech,,verified,https://www.linkedin.com/in/albina-flantz-650,,5,2026-W50,,Maincloud AG,BDR 2,3,221
+cmp_02623_p01,acc_1b8bbadebc,active,,1,Tilman,Langern,Managing Director,exec,tlangern@eichnovaanalytics.de,catch_all,https://www.linkedin.com/in/tilman-langern-758,,149,2026-W50,,Eichnova Analytics AG,BDR 2,3,225
+cmp_02623_p02,acc_1b8bbadebc,active,,2,Marion,Berger,CTO,tech,marion.berger@eichnovaanalytics.de,verified,https://www.linkedin.com/in/marion-berger-270,,292,2026-W50,,Eichnova Analytics AG,BDR 2,3,225
+cmp_02623_p03,acc_1b8bbadebc,active,,3,Lothar,Stahr,Teamlead IT,it,lothar.stahr@eichnovaanalytics.de,verified,https://www.linkedin.com/in/lothar-stahr-113,,68,2026-W50,,Eichnova Analytics AG,BDR 2,3,225
+cmp_00723_p01,acc_24c5047cd8,active,,1,Klaus-D.,Eigenwillig,CEO,exec,,verified,https://www.linkedin.com/in/klaus-d.-eigenwillig-239,,231,2026-W50,,Kraftlabs Maschinenbau AG,BDR 2,3,228
+cmp_02454_p01,acc_30dabf2b46,active,,1,Lore,Gnatz,Geschäftsführerin,exec,lore.gnatz@lindelabs.de,verified,https://www.linkedin.com/in/lore-gnatz-894,,79,2026-W50,,Lindelabs UG (haftungsbeschränkt),BDR 2,3,231
+cmp_02454_p02,acc_30dabf2b46,active,,2,Darko,Klemm,VP Engineering,tech,darko.klemm@lindelabs.de,verified,https://www.linkedin.com/in/darko-klemm-536,,319,2026-W50,,Lindelabs UG (haftungsbeschränkt),BDR 2,3,231
+cmp_00462_p01,acc_44bb092364,active,,1,Sibille,auch Schlauchin,CEO,exec,sibille.auchschlauchin@nexomind.de,verified,https://www.linkedin.com/in/sibille-auch schlauchin-498,,218,2026-W50,,NexoMind Medizintechnik GmbH & Co. KG,BDR 2,3,234
+cmp_00005_p01,acc_67eae51fda,active,,1,Liesel,Langern,Managing Director,exec,liesel@axiosoft.at,verified,https://www.linkedin.com/in/liesel-langern-981,,40,2026-W50,,Axiosoft Engineering GmbH & Co. KG,BDR 2,3,238
+cmp_02503_p01,acc_7ad3a03b36,active,,1,Rosa-Maria,Benthin,Co-Founder & CEO,exec,rosa-maria.benthin@blauhub.com,verified,https://www.linkedin.com/in/rosa-maria-benthin-118,,75,2026-W50,,Blauhub Handel GmbH,BDR 2,3,241
+cmp_02503_p02,acc_7ad3a03b36,active,,2,Thoralf,Bachmann,Chief Technology Officer,tech,thoralf.bachmann@blauhub.com,catch_all,https://www.linkedin.com/in/thoralf-bachmann-343,,250,2026-W50,,Blauhub Handel GmbH,BDR 2,3,241
+cmp_02503_p03,acc_7ad3a03b36,active,,3,Friedrich,Wesack,Head of IT,it,friedrich@blauhub.com,verified,https://www.linkedin.com/in/friedrich-wesack-201,,346,2026-W50,,Blauhub Handel GmbH,BDR 2,3,241
+cmp_00098_p02,acc_8048a260df,active,,1,Sibylle,Löchel,VP Engineering,tech,sibylle.loechel@medisense.cloud,verified,https://www.linkedin.com/in/sibylle-löchel-556,,150,2026-W50,,MediSense AG,BDR 2,3,244
+cmp_00098_p03,acc_8048a260df,active,,2,Christos,Dörschner,IT-Leiter,it,christos.doerschner@medisense.cloud,verified,https://www.linkedin.com/in/christos-dörschner-764,,319,2026-W50,,MediSense AG,BDR 2,3,244
+cmp_00207_p01,acc_8895a755e9,active,,1,Kathy,Textor,Managing Director,exec,ktextor@talhub.de,verified,https://www.linkedin.com/in/kathy-textor-196,,158,2026-W50,,Talhub SE,BDR 2,3,247
+cmp_00207_p02,acc_8895a755e9,active,,2,Wolf-Dieter,Fechner,Chief Technology Officer,tech,wolf-dieter.fechner@talhub.de,verified,https://www.linkedin.com/in/wolf-dieter-fechner-762,,166,2026-W50,,Talhub SE,BDR 2,3,247
+cmp_00153_p01,acc_11af5d7a95,active,,1,Imre,Schönland,CEO,exec,imre.schoenland@neckargrid.de,verified,https://www.linkedin.com/in/imre-schönland-645,,142,2026-W50,,Neckargrid Software SE,BDR 3,3,167
+cmp_00153_p02,acc_11af5d7a95,active,,2,Yasemin,Nette,Chief Technology Officer,tech,yasemin.nette@neckargrid.de,verified,,,251,2026-W50,,Neckargrid Software SE,BDR 3,3,167
+cmp_00153_p03,acc_11af5d7a95,active,,3,Nina,Barth,Head of IT,it,nina.barth@neckargrid.de,verified,https://www.linkedin.com/in/nina-barth-336,,46,2026-W50,,Neckargrid Software SE,BDR 3,3,167
+cmp_00884_p01,acc_0ba43df3dc,active,,1,Selim,Margraf,CEO,exec,selim.margraf@feinpathanalytics.com,verified,https://www.linkedin.com/in/selim-margraf-728,,269,2026-W50,,FeinPath Analytics AG,BDR 3,3,170
+cmp_00884_p02,acc_0ba43df3dc,active,,2,Elly,Schinke,Head of Engineering,tech,eschinke@feinpathanalytics.com,verified,https://www.linkedin.com/in/elly-schinke-312,,281,2026-W50,,FeinPath Analytics AG,BDR 3,3,170
+cmp_00604_p01,acc_3cc1c06d3c,active,,1,Francoise,Stadelmann,Co-Founder & CEO,exec,francoise.stadelmann@kerncloud.at,catch_all,https://www.linkedin.com/in/francoise-stadelmann-195,,132,2026-W50,,Kerncloud UG (haftungsbeschränkt),BDR 3,3,174
+cmp_00604_p02,acc_3cc1c06d3c,active,,2,Ibrahim,Lindner,Head of Engineering,tech,ibrahim.lindner@kerncloud.at,verified,https://www.linkedin.com/in/ibrahim-lindner-496,,135,2026-W50,,Kerncloud UG (haftungsbeschränkt),BDR 3,3,174
+cmp_02625_p02,acc_48fb6da9ed,active,,1,Roger,Lindner,Chief Technology Officer,tech,rlindner@baumind.de,catch_all,https://www.linkedin.com/in/roger-lindner-284,,157,2026-W50,,BauMind Security GmbH,BDR 3,3,177
+cmp_02625_p03,acc_48fb6da9ed,active,,2,Fridolin,Tschentscher,Head of IT & Infrastructure,it,fridolin.tschentscher@baumind.de,verified,https://www.linkedin.com/in/fridolin-tschentscher-805,,252,2026-W50,,BauMind Security GmbH,BDR 3,3,177
+cmp_02130_p01,acc_6ffba0f002,active,,1,Heimo,Weitzel,Founder,exec,heimo@stahllogicautomotive.ch,verified,https://www.linkedin.com/in/heimo-weitzel-807,,11,2026-W50,,Stahllogic Automotive AG,BDR 3,3,180
+cmp_01612_p01,acc_ca6cb9ea51,active,,1,Pietro,Liebelt,Geschäftsführer,exec,pliebelt@isarbit.de,catch_all,https://www.linkedin.com/in/pietro-liebelt-913,,39,2026-W50,,Isarbit GmbH,BDR 3,3,183
+cmp_01024_p01,acc_e18cfa00c2,active,,1,Myriam,Haase,Geschäftsführerin,exec,myriam@donauwave.de,unknown,https://www.linkedin.com/in/myriam-haase-420,,341,2026-W50,,Donauwave GmbH,BDR 3,3,186
+cmp_01024_p02,acc_e18cfa00c2,active,,2,Edwin,Heser,Head of Engineering,tech,edwin.heser@donauwave.de,verified,,,170,2026-W50,,Donauwave GmbH,BDR 3,3,186
+cmp_01573_p04,acc_48cd1b752e,active,,1,Karl-Josef,Mans,Informationssicherheitsbeauftragter,security,karl-josef@logiforge.cloud,verified,https://www.linkedin.com/in/karl-josef-mans-936,,358,2026-W50,,LogiForge GmbH,BDR 3,3,189
+cmp_01573_p03,acc_48cd1b752e,active,,2,Änne,Klemt,Head of IT & Infrastructure,it,aeklemt@logiforge.cloud,verified,https://www.linkedin.com/in/änne-klemt-382,,20,2026-W50,,LogiForge GmbH,BDR 3,3,189
+cmp_01573_p02,acc_48cd1b752e,active,,3,Olena,Drewes,Chief Technology Officer,tech,olena.drewes@logiforge.cloud,verified,https://www.linkedin.com/in/olena-drewes-666,,336,2026-W50,,LogiForge GmbH,BDR 3,3,189
+cmp_02197_p01,acc_6e7b907dcd,active,,1,Nadine,Riehl,Co-Founder & CEO,exec,nadine.riehl@nexotecautomotive.io,verified,https://www.linkedin.com/in/nadine-riehl-188,,296,2026-W50,,Nexotec Automotive GmbH,BDR 3,3,192
+cmp_00820_p01,acc_bd332763c1,active,,1,Aurelia,Köhler,Managing Director,exec,,verified,https://www.linkedin.com/in/aurelia-köhler-829,,18,2026-W50,,Kernpath UG (haftungsbeschränkt),BDR 3,3,195
+cmp_00820_p02,acc_bd332763c1,active,,2,Roberto,Säuberlich,Chief Technology Officer,tech,roberto.saeuberlich@kernpath.com,catch_all,https://www.linkedin.com/in/roberto-säuberlich-517,,161,2026-W50,,Kernpath UG (haftungsbeschränkt),BDR 3,3,195
+cmp_00820_p03,acc_bd332763c1,active,,3,Eckehard,Christoph,Teamlead IT,it,echristoph@kernpath.com,verified,https://www.linkedin.com/in/eckehard-christoph-579,,62,2026-W50,,Kernpath UG (haftungsbeschränkt),BDR 3,3,195
+cmp_01094_p04,acc_f6642cc324,active,,1,Antonios,Pruschke,CISO,security,antonios@suedsyssecurity.cloud,catch_all,https://www.linkedin.com/in/antonios-pruschke-450,,17,2026-W50,,SüdSys Security AG,BDR 3,3,199
+cmp_01094_p03,acc_f6642cc324,active,,2,Meinrad,Hecker,Teamlead IT,it,meinrad.hecker@suedsyssecurity.cloud,catch_all,https://www.linkedin.com/in/meinrad-hecker-454,,384,2026-W50,,SüdSys Security AG,BDR 3,3,199
+cmp_01094_p02,acc_f6642cc324,active,,3,Adolfine,Stiffel,Chief Technology Officer,tech,adolfine.stiffel@suedsyssecurity.cloud,verified,https://www.linkedin.com/in/adolfine-stiffel-788,,29,2026-W50,,SüdSys Security AG,BDR 3,3,199
+cmp_00514_p02,acc_6d8d72e59a,active,,1,Canan,Weihmann,Co-Founder & CTO,exec,canan.weihmann@hofline.de,verified,https://www.linkedin.com/in/canan-weihmann-499,,23,2026-W50,,Hofline Bau AG,BDR 3,3,203
+cmp_00514_p01,acc_6d8d72e59a,active,,2,Birgitta,Pärtzelt,Founder,exec,birgitta@hofline.de,verified,https://www.linkedin.com/in/birgitta-pärtzelt-284,,337,2026-W50,,Hofline Bau AG,BDR 3,3,203
+cmp_01397_p01,acc_733b192d88,active,,1,Utz,Roht,Co-Founder & CEO,exec,utz.roht@cloudstack.at,verified,https://www.linkedin.com/in/utz-roht-386,,11,2026-W50,,CloudStack AG,BDR 3,3,206
+cmp_01397_p02,acc_733b192d88,active,,2,Marvin,Kensy,Chief Technology Officer,tech,mkensy@cloudstack.at,verified,,,341,2026-W50,,CloudStack AG,BDR 3,3,206
+cmp_02145_p01,acc_71b5fa1d8f,active,,1,Marianne,Kreusel,Managing Director,exec,marianne@suedmind.at,catch_all,https://www.linkedin.com/in/marianne-kreusel-899,,348,2026-W50,,Südmind AG,BDR 3,3,209
+cmp_02672_p01,acc_18325e383d,active,,1,Agnes,Sauer,Geschäftsführer,exec,agnes.sauer@probase.cloud,verified,https://www.linkedin.com/in/agnes-sauer-772,,33,2026-W50,,Probase SE,BDR 3,3,212
+cmp_02043_p01,acc_0072634aaa,active,,1,Irmingard,Gerlach,Geschäftsführer,exec,irmingard.gerlach@logitec.de,verified,https://www.linkedin.com/in/irmingard-gerlach-556,,92,2026-W50,,LogiTec Maschinenbau SE,BDR 3,3,217
+cmp_02043_p02,acc_0072634aaa,active,,2,Friedrich-Wilhelm,Mude,Chief Technology Officer,tech,friedrich-wilhelm.mude@logitec.de,verified,https://www.linkedin.com/in/friedrich-wilhelm-mude-927,,368,2026-W50,,LogiTec Maschinenbau SE,BDR 3,3,217
+cmp_01364_p01,acc_0cfddd10e0,active,,1,Peter-Michael,Heintze,Co-Founder & CEO,exec,peter-michael@talcloud.tech,catch_all,https://www.linkedin.com/in/peter-michael-heintze-840,,319,2026-W50,,TalCloud GmbH,BDR 3,3,222
+cmp_01364_p02,acc_0cfddd10e0,active,,2,Helen,Röhrdanz,CTO,tech,helen.roehrdanz@talcloud.tech,verified,,,144,2026-W50,,TalCloud GmbH,BDR 3,3,222
+cmp_01364_p03,acc_0cfddd10e0,active,,3,Telse,Schwital,IT Manager,it,tschwital@talcloud.tech,catch_all,https://www.linkedin.com/in/telse-schwital-293,,13,2026-W50,,TalCloud GmbH,BDR 3,3,222
+cmp_01096_p02,acc_21de929c2f,active,,1,Deborah,Rosemann,Co-Founder & CTO,exec,deborah@glasforge.at,verified,https://www.linkedin.com/in/deborah-rosemann-519,,320,2026-W50,,Glasforge Bau GmbH,BDR 3,3,226
+cmp_00131_p01,acc_26c1301097,active,,1,Bianca,Scheel,Managing Director,exec,bianca@smartworks.io,verified,https://www.linkedin.com/in/bianca-scheel-289,,67,2026-W50,,SmartWorks UG (haftungsbeschränkt),BDR 3,3,229
+cmp_00131_p02,acc_26c1301097,active,,2,Kornelia,Rörricht,Co-Founder & CTO,exec,kornelia@smartworks.io,verified,,,194,2026-W50,,SmartWorks UG (haftungsbeschränkt),BDR 3,3,229
+cmp_00313_p02,acc_3cd54c5a75,active,,1,Peer,Schaaf,Teamlead IT,it,peer.schaaf@kraftlink.de,verified,https://www.linkedin.com/in/peer-schaaf-456,,228,2026-W50,,Kraftlink Analytics GmbH,BDR 3,3,232
+cmp_02366_p02,acc_5688043076,active,,1,Vinko,Salz,Co-Founder & CTO,exec,vsalz@isarlogic.tech,verified,https://www.linkedin.com/in/vinko-salz-499,,16,2026-W50,,Isarlogic UG (haftungsbeschränkt),BDR 3,3,235
+cmp_02366_p01,acc_5688043076,active,,2,Malgorzata,Hentschel,Geschäftsführer,exec,mhentschel@isarlogic.tech,verified,https://www.linkedin.com/in/malgorzata-hentschel-285,,164,2026-W50,,Isarlogic UG (haftungsbeschränkt),BDR 3,3,235
+cmp_02533_p01,acc_6ce165b1ef,active,,1,Marleen,Kambs,CEO,exec,marleen@axioworks.cloud,verified,https://www.linkedin.com/in/marleen-kambs-602,,108,2026-W50,,AxioWorks AG,BDR 3,3,239
+cmp_02533_p02,acc_6ce165b1ef,active,,2,Bernward,Benthin,CTO,tech,bernward@axioworks.cloud,verified,https://www.linkedin.com/in/bernward-benthin-817,,371,2026-W50,,AxioWorks AG,BDR 3,3,239
+cmp_02417_p01,acc_7be5350300,active,,1,Hubert,Paffrath,Geschäftsführerin,exec,hubert.paffrath@axiosystems.io,catch_all,https://www.linkedin.com/in/hubert-paffrath-244,,335,2026-W50,,AxioSystems GmbH,BDR 3,3,242
+cmp_02417_p03,acc_7be5350300,active,,2,Genoveva,Döring,Teamlead IT,it,genoveva@axiosystems.io,verified,https://www.linkedin.com/in/genoveva-döring-965,,3,2026-W50,,AxioSystems GmbH,BDR 3,3,242
+cmp_00508_p01,acc_83abf79b8d,active,,1,Marijan,Krein,CEO,exec,marijan@fluxolinkbau.de,catch_all,https://www.linkedin.com/in/marijan-krein-508,,144,2026-W50,,FluxoLink Bau GmbH,BDR 3,3,245
+cmp_02300_p01,acc_89fb0808cc,active,,1,Theda,Hecker,Geschäftsführerin,exec,thecker@protec.de,catch_all,https://www.linkedin.com/in/theda-hecker-877,,44,2026-W50,,Protec SE,BDR 3,3,248
+cmp_02300_p02,acc_89fb0808cc,active,,2,Klaus-Ulrich,Loos,CTO,tech,klaus-ulrich@protec.de,verified,https://www.linkedin.com/in/klaus-ulrich-loos-606,,213,2026-W50,,Protec SE,BDR 3,3,248
+cmp_02256_p01,acc_8c382cdcd5,active,,1,Tilmann,Staude,Geschäftsführer,exec,tilmann.staude@variwave.de,verified,https://www.linkedin.com/in/tilmann-staude-295,,288,2026-W50,,Variwave UG (haftungsbeschränkt),BDR 1,4,249
+cmp_02256_p02,acc_8c382cdcd5,active,,2,Senol,Ring,Chief Technology Officer,tech,senol@variwave.de,verified,https://www.linkedin.com/in/senol-ring-948,,80,2026-W50,,Variwave UG (haftungsbeschränkt),BDR 1,4,249
+cmp_02256_p03,acc_8c382cdcd5,active,,3,Friedl,Schönland,IT-Leiter,it,,verified,https://www.linkedin.com/in/friedl-schönland-163,,305,2026-W50,,Variwave UG (haftungsbeschränkt),BDR 1,4,249
+cmp_01700_p01,acc_8f8157cc4e,active,,1,Silvio,Gertz,Geschäftsführerin,exec,silvio.gertz@medistack.io,verified,https://www.linkedin.com/in/silvio-gertz-205,,338,2026-W50,,MediStack Digital GmbH,BDR 1,4,252
+cmp_01700_p02,acc_8f8157cc4e,active,,2,Armin,Juncken,Head of Engineering,tech,armin.juncken@medistack.io,verified,https://www.linkedin.com/in/armin-juncken-820,,279,2026-W50,,MediStack Digital GmbH,BDR 1,4,252
+cmp_01647_p03,acc_b466debaf4,active,,1,Lidwina,Hendriks,Informationssicherheitsbeauftragter,security,lidwina@spreesense.tech,verified,https://www.linkedin.com/in/lidwina-hendriks-106,,66,2026-W50,,SpreeSense Systemhaus GmbH,BDR 1,4,255
+cmp_02335_p02,acc_c030f03dcc,active,,1,Frauke,Schinke,Co-Founder & CTO,exec,frauke.schinke@klarstack.io,verified,,,193,2026-W50,,KlarStack AG,BDR 1,4,258
+cmp_02335_p01,acc_c030f03dcc,active,,2,Claus,Schomber,Geschäftsführerin,exec,claus.schomber@klarstack.io,verified,https://www.linkedin.com/in/claus-schomber-926,,333,2026-W50,,KlarStack AG,BDR 1,4,258
+cmp_00931_p01,acc_e2b65d6c60,active,,1,Xaver,Trapp,Geschäftsführerin,exec,xaver@kraftpath.tech,verified,https://www.linkedin.com/in/xaver-trapp-900,,165,2026-W50,,Kraftpath AG,BDR 1,4,261
+cmp_02466_p02,acc_f6a5545954,active,,1,Anto,Ditschlerin,Head of Engineering,tech,,unknown,https://www.linkedin.com/in/anto-ditschlerin-832,,137,2026-W50,,Prismaforge Analytics SE,BDR 1,4,264
+cmp_02466_p03,acc_f6a5545954,active,,2,Murat,Stadelmann,Leiter IT,it,mstadelmann@prismaforge.de,verified,https://www.linkedin.com/in/murat-stadelmann-626,,305,2026-W50,,Prismaforge Analytics SE,BDR 1,4,264
+cmp_00850_p01,acc_c5ef60166f,active,,1,Vincenzo,Berger,Geschäftsführer,exec,vincenzo.berger@hellsense.com,catch_all,,,351,2026-W50,,Hellsense GmbH,BDR 1,4,268
+cmp_00850_p02,acc_c5ef60166f,active,,2,Maurice,Ring,Head of Engineering,tech,mring@hellsense.com,verified,https://www.linkedin.com/in/maurice-ring-940,,282,2026-W50,,Hellsense GmbH,BDR 1,4,268
+cmp_00850_p03,acc_c5ef60166f,active,,3,Ralph,Schuster,IT Manager,it,ralph.schuster@hellsense.com,catch_all,https://www.linkedin.com/in/ralph-schuster-479,,185,2026-W50,,Hellsense GmbH,BDR 1,4,268
+cmp_00288_p02,acc_d700543601,active,,1,Cilly,Flantz,Head of IT & Infrastructure,it,cilly@tektomindlogistik.tech,verified,https://www.linkedin.com/in/cilly-flantz-345,,3,2026-W50,,TektoMind Logistik AG,BDR 1,4,271
+cmp_02277_p01,acc_4bc75686df,active,,1,Clarissa,Wesack,CEO,exec,clarissa.wesack@stahlworkshealth.de,verified,https://www.linkedin.com/in/clarissa-wesack-298,,93,2026-W50,,Stahlworks Health AG,BDR 1,4,275
+cmp_02277_p02,acc_4bc75686df,active,,2,Christl,Eigenwillig,Head of IT & Infrastructure,it,ceigenwillig@stahlworkshealth.de,verified,https://www.linkedin.com/in/christl-eigenwillig-434,,379,2026-W50,,Stahlworks Health AG,BDR 1,4,275
+cmp_02259_p01,acc_afde6693e6,active,,1,Marie-Theres,Schinke,Managing Director,exec,marie-theres.schinke@codeflow.tech,catch_all,https://www.linkedin.com/in/marie-theres-schinke-808,,361,2026-W50,,Codeflow GmbH,BDR 1,4,278
+cmp_01987_p01,acc_f266e555b1,active,,1,Pero,Jüttner,CEO,exec,pjuettner@axioflow.de,verified,https://www.linkedin.com/in/pero-jüttner-587,,128,2026-W50,,Axioflow GmbH & Co. KG,BDR 1,4,281
+cmp_01987_p02,acc_f266e555b1,active,,2,Eugenie,Hiller,CTO,tech,eugenie.hiller@axioflow.de,catch_all,https://www.linkedin.com/in/eugenie-hiller-772,,131,2026-W50,,Axioflow GmbH & Co. KG,BDR 1,4,281
+cmp_01987_p03,acc_f266e555b1,active,,3,Friedrich-Karl,Wulf,Head of IT & Infrastructure,it,friedrich-karl.wulf@axioflow.de,verified,https://www.linkedin.com/in/friedrich-karl-wulf-688,,284,2026-W50,,Axioflow GmbH & Co. KG,BDR 1,4,281
+cmp_01393_p03,acc_ec6a63b7d0,active,,1,Ismail,Thanel,Head of IT & Infrastructure,it,ismail@gruenbitsoftware.de,verified,,,361,2026-W50,,Grünbit Software AG,BDR 1,4,284
+cmp_01393_p02,acc_ec6a63b7d0,active,,2,Anne-Marie,Beyer,CTO,tech,anne-marie@gruenbitsoftware.de,catch_all,https://www.linkedin.com/in/anne-marie-beyer-456,,229,2026-W50,,Grünbit Software AG,BDR 1,4,284
+cmp_01401_p01,acc_ddaa75dc24,active,,1,Hans-Erich,Hornig,Geschäftsführerin,exec,hans-erich@helldatahandel.de,verified,https://www.linkedin.com/in/hans-erich-hornig-173,,169,2026-W50,,Helldata Handel SE,BDR 1,4,287
+cmp_01401_p02,acc_ddaa75dc24,active,,2,Bartholomäus,Dörschner,CTO,tech,bartholomaeus.doerschner@helldatahandel.de,catch_all,https://www.linkedin.com/in/bartholomäus-dörschner-375,,193,2026-W50,,Helldata Handel SE,BDR 1,4,287
+cmp_02422_p01,acc_03e95e0ae7,active,,1,Bernt,Etzold,CEO,exec,bernt.etzold@codenetsolutions.de,verified,https://www.linkedin.com/in/bernt-etzold-434,,272,2026-W50,,CodeNet Solutions GmbH,BDR 1,4,290
+cmp_02422_p02,acc_03e95e0ae7,active,,2,Guenther,Stiffel,Head of Engineering,tech,guenther.stiffel@codenetsolutions.de,unknown,,,263,2026-W50,,CodeNet Solutions GmbH,BDR 1,4,290
+cmp_01387_p01,acc_24ec107c12,active,,1,Meinrad,Margraf,CEO,exec,mmargraf@kernnovamedia.ch,verified,https://www.linkedin.com/in/meinrad-margraf-935,,281,2026-W50,,Kernnova Media AG,BDR 1,4,293
+cmp_01680_p01,acc_3ec62fa3b4,active,,1,Hans-Heinrich,Caspar,Founder,exec,,verified,https://www.linkedin.com/in/hans-heinrich-caspar-436,,389,2026-W50,,Feinflow Handel GmbH,BDR 1,4,296
+cmp_01063_p02,acc_53d541ee57,active,,1,Bertha,Thies,VP Engineering,tech,bthies@datacloud.io,verified,https://www.linkedin.com/in/bertha-thies-154,,183,2026-W50,,Datacloud Systemhaus GmbH & Co. KG,BDR 1,4,299
+cmp_01063_p03,acc_53d541ee57,active,,2,Ilhan,Hornich,Head of IT & Infrastructure,it,ihornich@datacloud.io,verified,https://www.linkedin.com/in/ilhan-hornich-737,,318,2026-W50,,Datacloud Systemhaus GmbH & Co. KG,BDR 1,4,299
+cmp_00211_p01,acc_9a9ad8c580,active,,1,Michail,Gude,CEO,exec,michail.gude@falkmindbau.de,catch_all,https://www.linkedin.com/in/michail-gude-465,,295,2026-W50,,Falkmind Bau GmbH & Co. KG,BDR 1,4,302
+cmp_00211_p02,acc_9a9ad8c580,active,,2,Heinz-Otto,Berger,Chief Technology Officer,tech,heinz-otto@falkmindbau.de,verified,https://www.linkedin.com/in/heinz-otto-berger-878,,274,2026-W50,,Falkmind Bau GmbH & Co. KG,BDR 1,4,302
+cmp_00211_p03,acc_9a9ad8c580,active,,3,Christina,Klemt,IT Manager,it,christina.klemt@falkmindbau.de,verified,,,114,2026-W50,,Falkmind Bau GmbH & Co. KG,BDR 1,4,302
+cmp_01815_p01,acc_c38ff849d0,active,,1,Nikolaj,Neureuther,Founder,exec,nikolaj.neureuther@kesselstack.de,verified,,,209,2026-W50,,KesselStack UG (haftungsbeschränkt),BDR 1,4,305
+cmp_01815_p02,acc_c38ff849d0,active,,2,Ilias,Blümel,Teamlead IT,it,ilias.bluemel@kesselstack.de,verified,https://www.linkedin.com/in/ilias-blümel-547,,22,2026-W50,,KesselStack UG (haftungsbeschränkt),BDR 1,4,305
+cmp_01498_p01,acc_fab2892eaa,active,,1,Volker,Stiebitz,Co-Founder & CEO,exec,vstiebitz@donaubase.de,verified,https://www.linkedin.com/in/volker-stiebitz-415,,43,2026-W50,,DonauBase GmbH,BDR 1,4,308
+cmp_00996_p01,acc_fda7a27d68,active,,1,Wera,Sölzer,Managing Director,exec,wera.soelzer@bergworks.tech,verified,https://www.linkedin.com/in/wera-sölzer-301,,330,2026-W50,,BergWorks GmbH,BDR 1,4,311
+cmp_00996_p02,acc_fda7a27d68,active,,2,Wendelin,Mielcarek,VP Engineering,tech,wmielcarek@bergworks.tech,verified,https://www.linkedin.com/in/wendelin-mielcarek-989,,356,2026-W50,,BergWorks GmbH,BDR 1,4,311
+cmp_00830_p02,acc_c19276eb54,active,,1,Annerose,Mohaupt,VP Engineering,tech,amohaupt@nexowerk.ch,verified,https://www.linkedin.com/in/annerose-mohaupt-396,,56,2026-W50,,Nexowerk AG,BDR 1,4,314
+cmp_02133_p02,acc_329460406b,active,,1,Zoran,Rosenow,Leiter IT,it,zoran.rosenow@falklineitservice.tech,verified,https://www.linkedin.com/in/zoran-rosenow-249,,98,2026-W50,,FalkLine IT-Service UG (haftungsbeschränkt),BDR 1,4,317
+cmp_01220_p01,acc_4e08e9ebca,active,,1,Henrike,Bruder,Geschäftsführer,exec,henrike.bruder@falkflowtechnologies.de,verified,https://www.linkedin.com/in/henrike-bruder-889,,64,2026-W50,,FalkFlow Technologies UG (haftungsbeschränkt),BDR 1,4,320
+cmp_01220_p02,acc_4e08e9ebca,active,,2,Gereon,Putz,CTO,tech,gereon.putz@falkflowtechnologies.de,verified,https://www.linkedin.com/in/gereon-putz-893,,134,2026-W50,,FalkFlow Technologies UG (haftungsbeschränkt),BDR 1,4,320
+cmp_01008_p01,acc_5aa8250ba5,active,,1,Ralf-Dieter,Niemeier,Geschäftsführer,exec,rniemeier@stahlflow.de,verified,,,289,2026-W50,,Stahlflow GmbH,BDR 1,4,323
+cmp_01008_p02,acc_5aa8250ba5,active,,2,Ingolf,Hornich,Co-Founder & CTO,exec,ihornich@stahlflow.de,catch_all,https://www.linkedin.com/in/ingolf-hornich-102,,291,2026-W50,,Stahlflow GmbH,BDR 1,4,323
+cmp_01008_p03,acc_5aa8250ba5,active,,3,Traudel,Stey,IT Manager,it,traudel.stey@stahlflow.de,verified,https://www.linkedin.com/in/traudel-stey-318,,332,2026-W50,,Stahlflow GmbH,BDR 1,4,323
+cmp_02039_p03,acc_8d26efbdc7,active,,1,Enno,Neureuther,Head of IT,it,eneureuther@helllink.de,unknown,https://www.linkedin.com/in/enno-neureuther-249,,211,2026-W50,,HellLink UG (haftungsbeschränkt),BDR 2,4,250
+cmp_02039_p02,acc_8d26efbdc7,active,,2,Ignaz,Tschentscher,CTO,tech,itschentscher@helllink.de,verified,https://www.linkedin.com/in/ignaz-tschentscher-367,,99,2026-W50,,HellLink UG (haftungsbeschränkt),BDR 2,4,250
+cmp_00069_p02,acc_9a79d0b868,active,,1,Stanislav,Gumprich,Chief Technology Officer,tech,stanislav.gumprich@prodata.de,catch_all,https://www.linkedin.com/in/stanislav-gumprich-532,,256,2026-W50,,ProData GmbH,BDR 2,4,253
+cmp_01541_p01,acc_b6bc62c9e0,active,,1,Wolfram,Ernst,CEO,exec,wolfram@birksysanalytics.ch,verified,https://www.linkedin.com/in/wolfram-ernst-825,,242,2026-W50,,Birksys Analytics SA,BDR 2,4,256
+cmp_01541_p02,acc_b6bc62c9e0,active,,2,Veli,Faust,CTO,tech,veli@birksysanalytics.ch,verified,https://www.linkedin.com/in/veli-faust-347,,370,2026-W50,,Birksys Analytics SA,BDR 2,4,256
+cmp_00189_p01,acc_d7e1a1c2fe,active,,1,Klaus-Dieter,Steuer,CEO,exec,klaus-dieter.steuer@kernpointsolutions.de,verified,https://www.linkedin.com/in/klaus-dieter-steuer-156,,218,2026-W50,,Kernpoint Solutions UG (haftungsbeschränkt),BDR 2,4,259
+cmp_00189_p02,acc_d7e1a1c2fe,active,,2,Antonina,Hänel,CTO,tech,antonina.haenel@kernpointsolutions.de,verified,,,333,2026-W50,,Kernpoint Solutions UG (haftungsbeschränkt),BDR 2,4,259
+cmp_00189_p03,acc_d7e1a1c2fe,active,,3,Kata,Ladeck,Teamlead IT,it,kata.ladeck@kernpointsolutions.de,verified,https://www.linkedin.com/in/kata-ladeck-458,,346,2026-W50,,Kernpoint Solutions UG (haftungsbeschränkt),BDR 2,4,259
+cmp_00718_p01,acc_e49a575493,active,,1,Elif,Birnbaum,Co-Founder & CEO,exec,ebirnbaum@wolftechandel.de,verified,,,209,2026-W50,,WolfTec Handel GmbH,BDR 2,4,262
+cmp_00718_p02,acc_e49a575493,active,,2,Lilli,Dowerg,Head of Engineering,tech,lilli.dowerg@wolftechandel.de,verified,https://www.linkedin.com/in/lilli-dowerg-398,,41,2026-W50,,WolfTec Handel GmbH,BDR 2,4,262
+cmp_01676_p02,acc_fea343013d,active,,1,Bekir,Tintzmann,Compliance Manager,quality,btintzmann@nordtec.de,verified,,,105,2026-W50,,NordTec GmbH,BDR 2,4,266
+cmp_01238_p01,acc_ceba9154de,active,,1,Sandra,Jüttner,Geschäftsführerin,exec,sandra.juettner@birkline.com,verified,https://www.linkedin.com/in/sandra-jüttner-618,,292,2026-W50,,Birkline UG (haftungsbeschränkt),BDR 2,4,269
+cmp_01238_p02,acc_ceba9154de,active,,2,Carl,Hellwig,Head of Engineering,tech,carl@birkline.com,verified,https://www.linkedin.com/in/carl-hellwig-756,,296,2026-W50,,Birkline UG (haftungsbeschränkt),BDR 2,4,269
+cmp_01238_p03,acc_ceba9154de,active,,3,Cengiz,Hänel,IT Manager,it,cengiz@birkline.com,verified,,,51,2026-W50,,Birkline UG (haftungsbeschränkt),BDR 2,4,269
+cmp_00198_p01,acc_0448c0f6b4,active,,1,Rita,Bender,Geschäftsführerin,exec,rita.bender@nordnova.de,verified,,,226,2026-W50,,Nordnova Robotics GmbH,BDR 2,4,272
+cmp_00198_p02,acc_0448c0f6b4,active,,2,Leif,Etzold,CTO,tech,leif@nordnova.de,verified,,,61,2026-W50,,Nordnova Robotics GmbH,BDR 2,4,272
+cmp_00198_p03,acc_0448c0f6b4,active,,3,Hella,Wirth,Head of IT & Infrastructure,it,hella.wirth@nordnova.de,catch_all,https://www.linkedin.com/in/hella-wirth-939,,204,2026-W50,,Nordnova Robotics GmbH,BDR 2,4,272
+cmp_02675_p03,acc_5a2402bffb,active,,1,Vlado,Binner,CISO,security,vbinner@werkmind.at,verified,https://www.linkedin.com/in/vlado-binner-325,,332,2026-W50,,WerkMind AG,BDR 2,4,276
+cmp_02675_p02,acc_5a2402bffb,active,,2,Rafael,Eigenwillig,Head of Engineering,tech,rafael@werkmind.at,verified,https://www.linkedin.com/in/rafael-eigenwillig-175,,385,2026-W50,,WerkMind AG,BDR 2,4,276
+cmp_02675_p04,acc_5a2402bffb,active,,3,Dörthe,Rosenow,Qualitätsmanager,quality,drosenow@werkmind.at,verified,https://www.linkedin.com/in/dörthe-rosenow-769,,119,2026-W50,,WerkMind AG,BDR 2,4,276
+cmp_00674_p02,acc_c735b474bf,active,,1,Marion,Weihmann,VP Engineering,tech,marion.weihmann@fluxodata.de,verified,https://www.linkedin.com/in/marion-weihmann-888,,158,2026-W50,,FluxoData UG (haftungsbeschränkt),BDR 2,4,279
+cmp_02280_p01,acc_950f9a7fa0,active,,1,Arnd,Heuser,Founder,exec,aheuser@lumocore.de,catch_all,https://www.linkedin.com/in/arnd-heuser-572,,172,2026-W50,,LumoCore GmbH,BDR 2,4,282
+cmp_02280_p02,acc_950f9a7fa0,active,,2,Anastasia,Heidrich,Head of Engineering,tech,anastasia.heidrich@lumocore.de,verified,https://www.linkedin.com/in/anastasia-heidrich-786,,81,2026-W50,,LumoCore GmbH,BDR 2,4,282
+cmp_02280_p03,acc_950f9a7fa0,active,,3,Anette,Kohl,Leiter IT,it,,verified,https://www.linkedin.com/in/anette-kohl-462,,338,2026-W50,,LumoCore GmbH,BDR 2,4,282
+cmp_00246_p01,acc_e4dbbfa25f,active,,1,Cosimo,Mude,Co-Founder & CEO,exec,cosimo.mude@hellhubsystemhaus.at,verified,https://www.linkedin.com/in/cosimo-mude-957,,69,2026-W50,,Hellhub Systemhaus GmbH,BDR 2,4,285
+cmp_00246_p02,acc_e4dbbfa25f,active,,2,Phillip,Rörricht,Chief Technology Officer,tech,proerricht@hellhubsystemhaus.at,verified,https://www.linkedin.com/in/phillip-rörricht-455,,218,2026-W50,,Hellhub Systemhaus GmbH,BDR 2,4,285
+cmp_01511_p01,acc_6faf3812d2,active,,1,Margitta,Schäfer,Geschäftsführer,exec,mschaefer@proline.de,verified,,,62,2026-W50,,ProLine GmbH,BDR 2,4,288
+cmp_01429_p02,acc_127d155edf,active,,1,Christin,Süßebier,Co-Founder & CTO,exec,csuessebier@kesselware.de,verified,,,70,2026-W50,,Kesselware GmbH,BDR 2,4,291
+cmp_01429_p01,acc_127d155edf,active,,2,Emine,Röhricht,Geschäftsführer,exec,emine.roehricht@kesselware.de,verified,https://www.linkedin.com/in/emine-röhricht-615,,75,2026-W50,,Kesselware GmbH,BDR 2,4,291
+cmp_00569_p03,acc_273e6420c0,active,,1,Rosina,Bonbach,IT Security Manager,security,rosina.bonbach@talbase.de,unknown,https://www.linkedin.com/in/rosina-bonbach-928,,218,2026-W50,,Talbase GmbH,BDR 2,4,294
+cmp_00569_p02,acc_273e6420c0,active,,2,Anna,Wirth,VP Engineering,tech,anna@talbase.de,unknown,https://www.linkedin.com/in/anna-wirth-154,,373,2026-W50,,Talbase GmbH,BDR 2,4,294
+cmp_00569_p04,acc_273e6420c0,active,,3,Inken,Beier,Quality & Compliance Manager,quality,inken.beier@talbase.de,verified,https://www.linkedin.com/in/inken-beier-691,,269,2026-W50,,Talbase GmbH,BDR 2,4,294
+cmp_01800_p01,acc_3ef87586c5,active,,1,Klaas,Heidrich,Co-Founder & CEO,exec,kheidrich@medisense.at,verified,https://www.linkedin.com/in/klaas-heidrich-229,,69,2026-W50,,Medisense GmbH,BDR 2,4,297
+cmp_01800_p02,acc_3ef87586c5,active,,2,Gülten,Sorgatz,CTO,tech,guelten.sorgatz@medisense.at,verified,https://www.linkedin.com/in/gülten-sorgatz-693,,27,2026-W50,,Medisense GmbH,BDR 2,4,297
+cmp_01168_p03,acc_8b179c62b3,active,,1,Auguste,Carsten,IT Security Manager,security,,verified,https://www.linkedin.com/in/auguste-carsten-610,,396,2026-W50,,KernLink GmbH,BDR 2,4,300
+cmp_01168_p02,acc_8b179c62b3,active,,2,Hiltrud,Conradi,IT Manager,it,hconradi@kernlink.de,verified,https://www.linkedin.com/in/hiltrud-conradi-738,,357,2026-W50,,KernLink GmbH,BDR 2,4,300
+cmp_00182_p01,acc_a5d4af7fc2,active,,1,Ivanka,Martin,CEO,exec,,catch_all,https://www.linkedin.com/in/ivanka-martin-833,,340,2026-W50,,Autoforge SE,BDR 2,4,303
+cmp_00395_p01,acc_c4aa0a2f86,active,,1,Mira,Striebitz,Geschäftsführerin,exec,mira.striebitz@bytegrid.tech,verified,,,389,2026-W50,,ByteGrid GmbH,BDR 2,4,306
+cmp_00395_p02,acc_c4aa0a2f86,active,,2,Karl-Werner,Rosenow,CTO,tech,karl-werner.rosenow@bytegrid.tech,catch_all,https://www.linkedin.com/in/karl-werner-rosenow-245,,215,2026-W50,,ByteGrid GmbH,BDR 2,4,306
+cmp_02054_p03,acc_021e0177f8,active,,1,Anatol,Schleich,Head of IT,it,aschleich@tallabsanalytics.tech,catch_all,https://www.linkedin.com/in/anatol-schleich-555,,392,2026-W50,,TalLabs Analytics GmbH,BDR 2,4,309
+cmp_02054_p04,acc_021e0177f8,active,,2,Dagmar,Etzler,Quality & Compliance Manager,quality,detzler@tallabsanalytics.tech,verified,https://www.linkedin.com/in/dagmar-etzler-477,,235,2026-W50,,TalLabs Analytics GmbH,BDR 2,4,309
+cmp_02135_p01,acc_9f6a475585,active,,1,Karl-Hermann,Losekann,CEO,exec,karl-hermann.losekann@sternmind.io,catch_all,https://www.linkedin.com/in/karl-hermann-losekann-221,,164,2026-W50,,SternMind GmbH,BDR 2,4,312
+cmp_02135_p02,acc_9f6a475585,active,,2,Janos,Mude,IT Manager,it,janos.mude@sternmind.io,verified,https://www.linkedin.com/in/janos-mude-623,,294,2026-W50,,SternMind GmbH,BDR 2,4,312
+cmp_00633_p04,acc_01fb146099,active,,1,Annemarie,Scheuermann,Informationssicherheitsbeauftragter,security,annemarie.scheuermann@neckarware.de,verified,https://www.linkedin.com/in/annemarie-scheuermann-290,,11,2026-W50,,NeckarWare SE,BDR 2,4,315
+cmp_00633_p03,acc_01fb146099,active,,2,Svetlana,Eckbauer,Teamlead IT,it,svetlana@neckarware.de,catch_all,https://www.linkedin.com/in/svetlana-eckbauer-334,,309,2026-W50,,NeckarWare SE,BDR 2,4,315
+cmp_02069_p02,acc_3929549db0,active,,1,Toni,Schenk,Head of Engineering,tech,toni@blausense.de,verified,https://www.linkedin.com/in/toni-schenk-204,,252,2026-W50,,Blausense GmbH,BDR 2,4,318
+cmp_01112_p01,acc_57e508d023,active,,1,Klaus Dieter,Weinhold,Co-Founder & CEO,exec,klausdieter.weinhold@autonet.de,verified,https://www.linkedin.com/in/klaus dieter-weinhold-558,,356,2026-W50,,AutoNet AG,BDR 2,4,321
+cmp_01112_p02,acc_57e508d023,active,,2,Josip,Jäkel,IT-Leiter,it,josip.jaekel@autonet.de,verified,https://www.linkedin.com/in/josip-jäkel-581,,50,2026-W50,,AutoNet AG,BDR 2,4,321
+cmp_00196_p02,acc_5c3e339f00,active,,1,Paul-Heinz,Margraf,IT-Leiter,it,paul-heinz.margraf@cloudcore.ch,verified,https://www.linkedin.com/in/paul-heinz-margraf-164,,379,2026-W50,,Cloudcore SA,BDR 2,4,324
+cmp_00196_p03,acc_5c3e339f00,active,,2,Apollonia,Heidrich,Quality & Compliance Manager,quality,apollonia@cloudcore.ch,unknown,https://www.linkedin.com/in/apollonia-heidrich-789,,218,2026-W50,,Cloudcore SA,BDR 2,4,324
+cmp_00769_p01,acc_8e1dd65cfa,active,,1,Sibilla,Kruschwitz,Founder,exec,sibilla@donaugrid.de,catch_all,https://www.linkedin.com/in/sibilla-kruschwitz-118,,25,2026-W50,,Donaugrid GmbH & Co. KG,BDR 3,4,251
+cmp_00769_p02,acc_8e1dd65cfa,active,,2,Gerd,Vollbrecht,Chief Technology Officer,tech,,catch_all,https://www.linkedin.com/in/gerd-vollbrecht-650,,171,2026-W50,,Donaugrid GmbH & Co. KG,BDR 3,4,251
+cmp_02216_p01,acc_a168948293,active,,1,Erdmute,Eberhardt,Managing Director,exec,erdmute.eberhardt@proworkssoftware.de,verified,https://www.linkedin.com/in/erdmute-eberhardt-460,,51,2026-W50,,Proworks Software GmbH & Co. KG,BDR 3,4,254
+cmp_02216_p02,acc_a168948293,active,,2,Heinz-Günther,Fliegner,Chief Technology Officer,tech,,catch_all,https://www.linkedin.com/in/heinz-günther-fliegner-603,,376,2026-W50,,Proworks Software GmbH & Co. KG,BDR 3,4,254
+cmp_01902_p01,acc_bb715a010f,active,,1,Annaliese,Wulff,Co-Founder & CEO,exec,annaliese.wulff@wolfflow.at,verified,https://www.linkedin.com/in/annaliese-wulff-525,,196,2026-W50,,WolfFlow AG,BDR 3,4,257
+cmp_01902_p02,acc_bb715a010f,active,,2,Erhardt,Sorgatz,Leiter IT,it,erhardt.sorgatz@wolfflow.at,verified,https://www.linkedin.com/in/erhardt-sorgatz-576,,239,2026-W50,,WolfFlow AG,BDR 3,4,257
+cmp_02500_p01,acc_dec6581579,active,,1,Antonietta,Ebert,Founder,exec,antonietta@variflow.ch,unknown,https://www.linkedin.com/in/antonietta-ebert-813,,252,2026-W50,,VariFlow AG,BDR 3,4,260
+cmp_02500_p02,acc_dec6581579,active,,2,Vinko,Gute,CTO,tech,vinko.gute@variflow.ch,unknown,https://www.linkedin.com/in/vinko-gute-264,,123,2026-W50,,VariFlow AG,BDR 3,4,260
+cmp_02500_p03,acc_dec6581579,active,,3,Annegret,Wulf,Head of IT,it,annegret.wulf@variflow.ch,verified,https://www.linkedin.com/in/annegret-wulf-535,,298,2026-W50,,VariFlow AG,BDR 3,4,260
+cmp_00136_p01,acc_eb164ca1b9,active,,1,Mathias,Preiß,CEO,exec,mathias.preiss@codenova.tech,verified,https://www.linkedin.com/in/mathias-preiß-130,,187,2026-W50,,Codenova AG,BDR 3,4,263
+cmp_00136_p02,acc_eb164ca1b9,active,,2,Herma,Patberg,VP Engineering,tech,herma@codenova.tech,catch_all,https://www.linkedin.com/in/herma-patberg-428,,370,2026-W50,,Codenova AG,BDR 3,4,263
+cmp_01431_p01,acc_d29945bf53,active,,1,Klaus Peter,Döhn,Managing Director,exec,kdoehn@talware.ch,verified,https://www.linkedin.com/in/klaus peter-döhn-565,,119,2026-W50,,TalWare SA,BDR 3,4,267
+cmp_01431_p02,acc_d29945bf53,active,,2,Karsten,Binner,VP Engineering,tech,kbinner@talware.ch,verified,https://www.linkedin.com/in/karsten-binner-188,,152,2026-W50,,TalWare SA,BDR 3,4,267
+cmp_00706_p01,acc_5051edca9b,active,,1,Hatice,Jacob,Geschäftsführerin,exec,hatice.jacob@blaubit.de,verified,https://www.linkedin.com/in/hatice-jacob-427,,306,2026-W50,,BlauBit UG (haftungsbeschränkt),BDR 3,4,270
+cmp_01634_p04,acc_384c45dfae,active,,1,Christa,Davids,Information Security Officer,security,christa@byteflow.com,catch_all,https://www.linkedin.com/in/christa-davids-758,,99,2026-W50,,Byteflow GmbH,BDR 3,4,274
+cmp_01634_p03,acc_384c45dfae,active,,2,Arnim,Döring,IT Manager,it,arnim.doering@byteflow.com,verified,,,311,2026-W50,,Byteflow GmbH,BDR 3,4,274
+cmp_01634_p02,acc_384c45dfae,active,,3,Auguste,Sager,Chief Technology Officer,tech,auguste@byteflow.com,verified,https://www.linkedin.com/in/auguste-sager-478,,103,2026-W50,,Byteflow GmbH,BDR 3,4,274
+cmp_00602_p01,acc_605ae3020c,active,,1,Ellen,Geisler,Founder,exec,ellen.geisler@holzlogicdigital.cloud,verified,,,24,2026-W50,,Holzlogic Digital UG (haftungsbeschränkt),BDR 3,4,277
+cmp_00867_p01,acc_f0c5e7e503,active,,1,Sylvester,Pieper,CEO,exec,sylvester@klarsense.de,verified,https://www.linkedin.com/in/sylvester-pieper-977,,279,2026-W50,,KlarSense AG,BDR 3,4,280
+cmp_00867_p02,acc_f0c5e7e503,active,,2,Hans-Christian,Becker,Head of Engineering,tech,hbecker@klarsense.de,catch_all,https://www.linkedin.com/in/hans-christian-becker-820,,307,2026-W50,,KlarSense AG,BDR 3,4,280
+cmp_02035_p02,acc_acc712344d,active,,1,Imre,Conradi,Head of Engineering,tech,imre.conradi@alpensys.cloud,verified,https://www.linkedin.com/in/imre-conradi-887,,221,2026-W50,,Alpensys SA,BDR 3,4,283
+cmp_02581_p02,acc_1da3dcaddd,active,,1,Heidrun,Kuhl,Co-Founder & CTO,exec,heidrun.kuhl@alpenflow.de,verified,https://www.linkedin.com/in/heidrun-kuhl-898,,94,2026-W50,,AlpenFlow GmbH & Co. KG,BDR 3,4,286
+cmp_02581_p01,acc_1da3dcaddd,active,,2,Marta,Gutknecht,Managing Director,exec,marta.gutknecht@alpenflow.de,verified,https://www.linkedin.com/in/marta-gutknecht-288,,198,2026-W50,,AlpenFlow GmbH & Co. KG,BDR 3,4,286
+cmp_02581_p03,acc_1da3dcaddd,active,,3,Gordana,Wilmsen,IT-Leiter,it,gordana@alpenflow.de,verified,https://www.linkedin.com/in/gordana-wilmsen-999,,359,2026-W50,,AlpenFlow GmbH & Co. KG,BDR 3,4,286
+cmp_01023_p01,acc_03b45d7a3f,active,,1,Marie-Theres,Hentschel,Geschäftsführer,exec,mhentschel@kesselbitanalytics.ch,verified,,,209,2026-W50,,Kesselbit Analytics SA,BDR 3,4,289
+cmp_01928_p01,acc_18da56f668,active,,1,Diethelm,Schönland,Geschäftsführer,exec,dschoenland@movimindconsulting.at,catch_all,https://www.linkedin.com/in/diethelm-schönland-294,,190,2026-W50,,Movimind Consulting AG,BDR 3,4,292
+cmp_01928_p02,acc_18da56f668,active,,2,Zeynep,Geisler,Chief Technology Officer,tech,zgeisler@movimindconsulting.at,verified,https://www.linkedin.com/in/zeynep-geisler-690,,93,2026-W50,,Movimind Consulting AG,BDR 3,4,292
+cmp_02157_p02,acc_3939efda78,active,,1,Aloys,Junken,Co-Founder & CTO,exec,aloys@tektoflow.tech,verified,https://www.linkedin.com/in/aloys-junken-485,,246,2026-W50,,Tektoflow GmbH,BDR 3,4,295
+cmp_01966_p01,acc_4a5473c1e1,active,,1,Carmine,Hornich,Managing Director,exec,carmine.hornich@falkcloud.tech,verified,https://www.linkedin.com/in/carmine-hornich-928,,338,2026-W50,,Falkcloud Media GmbH,BDR 3,4,298
+cmp_01219_p01,acc_9125529e4f,active,,1,Karl-Dieter,Klemt,Geschäftsführer,exec,karl-dieter.klemt@gruenforgerobotics.de,verified,https://www.linkedin.com/in/karl-dieter-klemt-180,,219,2026-W50,,Grünforge Robotics AG,BDR 3,4,301
+cmp_01219_p02,acc_9125529e4f,active,,2,Sergei,Rädel,CTO,tech,sergei@gruenforgerobotics.de,catch_all,https://www.linkedin.com/in/sergei-rädel-977,,359,2026-W50,,Grünforge Robotics AG,BDR 3,4,301
+cmp_02202_p01,acc_bf8e121a11,active,,1,Balthasar,Kostolzin,Founder,exec,bkostolzin@cloudsense.de,verified,https://www.linkedin.com/in/balthasar-kostolzin-792,,164,2026-W50,,Cloudsense AG,BDR 3,4,304
+cmp_02271_p01,acc_f082cd8991,active,,1,Hans-Günther,Häring,CEO,exec,hhaering@autoflow.de,catch_all,https://www.linkedin.com/in/hans-günther-häring-235,,327,2026-W50,,Autoflow UG (haftungsbeschränkt),BDR 3,4,307
+cmp_02271_p03,acc_f082cd8991,active,,2,Willi,Ruppersberger,IT-Leiter,it,willi.ruppersberger@autoflow.de,verified,https://www.linkedin.com/in/willi-ruppersberger-938,,206,2026-W50,,Autoflow UG (haftungsbeschränkt),BDR 3,4,307
+cmp_02356_p03,acc_7f34c688b3,active,,1,Baldur,Steckel,IT-Leiter,it,baldur.steckel@birkstack.com,verified,,,31,2026-W50,,Birkstack AG,BDR 3,4,310
+cmp_02356_p02,acc_7f34c688b3,active,,2,Arnulf,Wende,CTO,tech,awende@birkstack.com,verified,https://www.linkedin.com/in/arnulf-wende-468,,133,2026-W50,,Birkstack AG,BDR 3,4,310
+cmp_00419_p03,acc_57edb53272,active,,1,Lara,Wulff,Head of IT,it,lwulff@donaulogicanalytics.ch,verified,https://www.linkedin.com/in/lara-wulff-589,,45,2026-W50,,DonauLogic Analytics SA,BDR 3,4,313
+cmp_00419_p02,acc_57edb53272,active,,2,Meinhard,Kensy,CTO,tech,meinhard.kensy@donaulogicanalytics.ch,verified,https://www.linkedin.com/in/meinhard-kensy-988,,203,2026-W50,,DonauLogic Analytics SA,BDR 3,4,313
+cmp_00419_p04,acc_57edb53272,active,,3,Ladislaus,Henk,Compliance Manager,quality,ladislaus@donaulogicanalytics.ch,verified,,,115,2026-W50,,DonauLogic Analytics SA,BDR 3,4,313
+cmp_01435_p01,acc_2f4ccc0289,active,,1,Alexandra,Renner,CEO,exec,alexandra@tallinktechnologies.tech,verified,https://www.linkedin.com/in/alexandra-renner-367,,386,2026-W50,,Tallink Technologies SA,BDR 3,4,316
+cmp_00045_p02,acc_4afd4e5147,active,,1,Ulla,Briemer,Head of IT & Infrastructure,it,ulla.briemer@verolabs.de,unknown,,,69,2026-W50,,Verolabs AG,BDR 3,4,319
+cmp_00465_p03,acc_584158db8f,active,,1,Liesel,Paffrath,Teamlead IT,it,liesel.paffrath@cloudpathlogistik.de,verified,https://www.linkedin.com/in/liesel-paffrath-641,,346,2026-W50,,Cloudpath Logistik UG (haftungsbeschränkt),BDR 3,4,322
+cmp_00465_p02,acc_584158db8f,active,,2,Petros,Heser,VP Engineering,tech,petros.heser@cloudpathlogistik.de,verified,https://www.linkedin.com/in/petros-heser-552,,2,2026-W50,,Cloudpath Logistik UG (haftungsbeschränkt),BDR 3,4,322
+cmp_01005_p01,acc_6d558f13a6,active,,1,Branko,Gotthard,CEO,exec,branko@feldsense.de,unknown,https://www.linkedin.com/in/branko-gotthard-467,,202,2026-W50,,Feldsense SE,BDR 3,4,325
