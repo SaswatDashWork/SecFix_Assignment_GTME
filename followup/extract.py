@@ -32,6 +32,7 @@ import logging
 from pathlib import Path
 
 import anthropic
+from pydantic import BaseModel
 
 from common import db
 from common.llm import FALLBACK_BETA, NEVER_EXPIRES, cache_key, parse_json_text, request_cost
@@ -49,7 +50,7 @@ MESSAGES = {
     "credentials": "Claude isn't set up on this computer. Ask your GTM engineer to add the Claude key, then try again.",
     "rejected": "Claude couldn't take this request ({detail}). Try again; if it happens again, tell your GTM engineer.",
     "unavailable": "Claude didn't answer (busy or offline). Wait a minute and try again.",
-    "refusal": "Claude declined to read this transcript. Check that it's the right file; if it is, tell your GTM engineer.",
+    "refusal": "Claude declined this request. Check that it's the right transcript; if it is, tell your GTM engineer.",
     "truncated": "Claude's answer was cut off before it was complete, so nothing was used. "
                  "Try again; if it happens again, tell your GTM engineer (raise followup_llm.max_tokens).",
     "invalid": "Claude's answer wasn't in the expected format, so nothing was used. Try again.",
@@ -105,24 +106,27 @@ def request_args(settings: dict, instructions: str, user_text: str) -> dict:
     }
 
 
-def ask_claude(llm: dict, args: dict) -> tuple[Extraction | None, str | None, float, int | None]:
-    """Measure the request, then (if it fits) get the brief from Claude.
+def ask_claude(llm: dict, args: dict, schema: type[BaseModel] = Extraction,
+               step: str = "extract") -> tuple[BaseModel | None, str | None, float, int | None]:
+    """Measure the request, then (if it fits) get the answer from Claude, validated against `schema`.
 
     Args:
         llm: from common.llm.make_llm(cfg, conn, "followup_llm").
         args: from request_args().
+        schema: the pydantic model the answer must match (Extraction; write.py passes Draft).
+        step: the name in the log lines ("extract" / "write").
     Returns:
-        (brief or None, AE message or None, cost in USD, input tokens or None).
+        (answer or None, AE message or None, cost in USD, input tokens or None).
     Example: ask_claude(llm, args) -> (Extraction(...), None, 0.12, 6400)
     Edge cases: over the token limit → no call; credentials, 400, network errors, refusal,
         a cut-off answer or invalid JSON → an AE message, never a partial brief; never raises.
-    Called by: run().
+    Called by: run(), followup/write.py.
     """
     settings = llm["settings"]
     try:
         # 1. Measure first (free): too long → stop before paying for anything.
         tokens = llm["client"].messages.count_tokens(**args).input_tokens
-        log.info("extract: %d input tokens (~$%.3f input cost)", tokens,
+        log.info("%s: %d input tokens (~$%.3f input cost)", step, tokens,
                  tokens * settings["price_input_per_mtok"] / 1e6)
         limit = settings["single_pass_max_tokens"]
         if tokens > limit:
@@ -134,27 +138,27 @@ def ask_claude(llm: dict, args: dict) -> tuple[Extraction | None, str | None, fl
             betas=[FALLBACK_BETA], fallbacks="default")
     # Most specific errors first.
     except (anthropic.AuthenticationError, anthropic.PermissionDeniedError) as error:
-        log.error("extract: credentials rejected (%s)", type(error).__name__)
+        log.error("%s: credentials rejected (%s)", step, type(error).__name__)
         return None, MESSAGES["credentials"], 0.0, None
     except anthropic.BadRequestError as error:
-        log.error("extract: request rejected: %s", error.message)
+        log.error("%s: request rejected: %s", step, error.message)
         return None, MESSAGES["rejected"].format(detail=error.message[:120]), 0.0, None
     except anthropic.APIError as error:
-        log.warning("extract: no answer after retries (%s)", type(error).__name__)
+        log.warning("%s: no answer after retries (%s)", step, type(error).__name__)
         return None, MESSAGES["unavailable"], 0.0, None
 
     cost = request_cost(response.usage, settings)
-    log.info("extract: stop_reason=%s, cost $%.3f", response.stop_reason, cost)
+    log.info("%s: stop_reason=%s, cost $%.3f", step, response.stop_reason, cost)
     if response.stop_reason == "refusal":
         return None, MESSAGES["refusal"], cost, tokens
     if response.stop_reason == "max_tokens":
         return None, MESSAGES["truncated"], cost, tokens
     # Thinking blocks come first; the answer is in the text block(s).
     text = "".join(block.text for block in response.content if block.type == "text")
-    brief = parse_json_text(text, Extraction)        # None (and a log line) if it doesn't match
-    if brief is None:
+    answer = parse_json_text(text, schema)           # None (and a log line) if it doesn't match
+    if answer is None:
         return None, MESSAGES["invalid"], cost, tokens
-    return brief, None, cost, tokens
+    return answer, None, cost, tokens
 
 
 def run(tr: dict, llm: dict, ae_input: dict | None = None) -> dict:

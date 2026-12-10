@@ -1,24 +1,133 @@
 {
  "_comment": "Company dicts as company.py will return them. Values copied from the cached vendor answers (output/gtm.sqlite, 10 Dec), so tests never touch the API or the real database.",
- "brandtwerk-software.de": {"name": "Brandtwerk Software GmbH", "domain": "brandtwerk-software.de", "city": "Ingolstadt", "country_code": "DE",
-   "employee_count": 85, "industry": "Automotive Supplier", "founded_year": 2014, "certifications": [], "logo": null, "source": "task1",
-   "people": [{"name": "Jana Kessler", "title": "CTO", "email": "jana.kessler@brandtwerk-software.de"},
-              {"name": "Tobias Wendt", "title": "Head of IT", "email": "tobias.wendt@brandtwerk-software.de"},
-              {"name": "Michael Brandt", "title": "CEO", "email": "michael.brandt@brandtwerk-software.de"}]},
- "feincore.at": {"name": "FeinCore GmbH", "domain": "feincore.at", "city": "Innsbruck", "country_code": "AT",
-   "employee_count": 134, "industry": "Software / SaaS", "founded_year": 2024, "certifications": [], "logo": null, "source": "task1",
-   "people": [{"name": "Elsa Kroker", "title": "CTO", "email": "elsa.kroker@feincore.at"},
-              {"name": "Leni Rosemann", "title": "Leiter IT", "email": "leni.rosemann@feincore.at"}]},
- "kesselwave.ch": {"name": "KesselWave Media AG", "domain": "kesselwave.ch", "city": "Luzern", "country_code": "CH",
-   "employee_count": 38, "industry": "Software / SaaS", "founded_year": null, "certifications": [], "logo": null, "source": "task1",
-   "people": [{"name": "Augusta Müller", "title": "Co-Founder & CEO", "email": "amueller@kesselwave.ch"},
-              {"name": "Luigi Eigenwillig", "title": "IT-Leiter", "email": "leigenwillig@kesselwave.ch"}]},
- "netforgesolutions.cloud": {"name": "NetForge Solutions SA", "domain": "netforgesolutions.cloud", "city": "Zug", "country_code": "CH",
-   "employee_count": 70, "industry": "Software / SaaS", "founded_year": null, "certifications": [], "logo": null, "source": "task1",
-   "people": [{"name": "Torben Jähn", "title": "Co-Founder & CEO", "email": "torben.jaehn@netforgesolutions.cloud"},
-              {"name": "Irmtrud Bolzmann", "title": "IT-Leiter", "email": "ibolzmann@netforgesolutions.cloud"},
-              {"name": "Nadin Stoll", "title": "Working Student IT", "email": "nadin@netforgesolutions.cloud"}]},
- "klarflow.at": {"name": "Klarflow GmbH", "domain": "klarflow.at", "city": "Graz", "country_code": "AT",
-   "employee_count": 24, "industry": "Software / SaaS", "founded_year": null, "certifications": [], "logo": null, "source": "task1",
-   "people": [{"name": "Mirella Gnatz", "title": "Geschäftsführerin", "email": "mirella.gnatz@klarflow.at"}]}
+ "brandtwerk-software.de": {
+  "name": "Brandtwerk Software GmbH",
+  "short_name": "Brandtwerk Software",
+  "domain": "brandtwerk-software.de",
+  "city": "Ingolstadt",
+  "country_code": "DE",
+  "employee_count": 85,
+  "industry": "Automotive Supplier",
+  "founded_year": 2014,
+  "certifications": [],
+  "logo": null,
+  "source": "task1",
+  "people": [
+   {
+    "name": "Jana Kessler",
+    "title": "CTO",
+    "email": "jana.kessler@brandtwerk-software.de"
+   },
+   {
+    "name": "Tobias Wendt",
+    "title": "Head of IT",
+    "email": "tobias.wendt@brandtwerk-software.de"
+   },
+   {
+    "name": "Michael Brandt",
+    "title": "CEO",
+    "email": "michael.brandt@brandtwerk-software.de"
+   }
+  ]
+ },
+ "feincore.at": {
+  "name": "FeinCore GmbH",
+  "short_name": "FeinCore",
+  "domain": "feincore.at",
+  "city": "Innsbruck",
+  "country_code": "AT",
+  "employee_count": 134,
+  "industry": "Software / SaaS",
+  "founded_year": 2024,
+  "certifications": [],
+  "logo": null,
+  "source": "task1",
+  "people": [
+   {
+    "name": "Elsa Kroker",
+    "title": "CTO",
+    "email": "elsa.kroker@feincore.at"
+   },
+   {
+    "name": "Leni Rosemann",
+    "title": "Leiter IT",
+    "email": "leni.rosemann@feincore.at"
+   }
+  ]
+ },
+ "kesselwave.ch": {
+  "name": "KesselWave Media AG",
+  "short_name": "KesselWave Media",
+  "domain": "kesselwave.ch",
+  "city": "Luzern",
+  "country_code": "CH",
+  "employee_count": 38,
+  "industry": "Software / SaaS",
+  "founded_year": null,
+  "certifications": [],
+  "logo": null,
+  "source": "task1",
+  "people": [
+   {
+    "name": "Augusta Müller",
+    "title": "Co-Founder & CEO",
+    "email": "amueller@kesselwave.ch"
+   },
+   {
+    "name": "Luigi Eigenwillig",
+    "title": "IT-Leiter",
+    "email": "leigenwillig@kesselwave.ch"
+   }
+  ]
+ },
+ "netforgesolutions.cloud": {
+  "name": "NetForge Solutions SA",
+  "short_name": "NetForge Solutions",
+  "domain": "netforgesolutions.cloud",
+  "city": "Zug",
+  "country_code": "CH",
+  "employee_count": 70,
+  "industry": "Software / SaaS",
+  "founded_year": null,
+  "certifications": [],
+  "logo": null,
+  "source": "task1",
+  "people": [
+   {
+    "name": "Torben Jähn",
+    "title": "Co-Founder & CEO",
+    "email": "torben.jaehn@netforgesolutions.cloud"
+   },
+   {
+    "name": "Irmtrud Bolzmann",
+    "title": "IT-Leiter",
+    "email": "ibolzmann@netforgesolutions.cloud"
+   },
+   {
+    "name": "Nadin Stoll",
+    "title": "Working Student IT",
+    "email": "nadin@netforgesolutions.cloud"
+   }
+  ]
+ },
+ "klarflow.at": {
+  "name": "Klarflow GmbH",
+  "short_name": "Klarflow",
+  "domain": "klarflow.at",
+  "city": "Graz",
+  "country_code": "AT",
+  "employee_count": 24,
+  "industry": "Software / SaaS",
+  "founded_year": null,
+  "certifications": [],
+  "logo": null,
+  "source": "task1",
+  "people": [
+   {
+    "name": "Mirella Gnatz",
+    "title": "Geschäftsführerin",
+    "email": "mirella.gnatz@klarflow.at"
+   }
+  ]
+ }
 }

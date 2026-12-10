@@ -10,7 +10,10 @@ from that turn, in the transcript's language. checks.py later confirms each quot
 really is in that turn, so a fact Claude made up can't pass.
 
 Where it sits: transcript → extract (fills Extraction) → fields → dates → write → checks.
-The one-pager models (OnePager, matching example_kleefeld_data.json) are added with write.py.
+Two more shapes for step 6 (write.py), at the end of this file:
+- Draft: the prose Claude writes (email sentences, one-pager paragraphs, steps, timeline).
+  Claude never writes the layout; code assembles it, so the format always matches the kit.
+- OnePager: the JSON the kit's render.py reads, field for field as example_kleefeld_data.json.
 
 Rules implemented: CLAUDE.md "Task 2 design" step 3 (every item has a source; internal
 items in a separate list), "Never guess" (unknown → null), framework spelling.
@@ -148,3 +151,81 @@ class Extraction(BaseModel):
     decision_maker: Fact | None
     # Never in customer text.
     internal: list[InternalItem]
+
+
+# --- Step 6 (write.py): what Claude writes, and the one-pager contract -------------------
+
+class Step(BaseModel):
+    """One "How we get you there" card."""
+    title: str
+    text: str
+
+
+class Milestone(BaseModel):
+    """One timeline or next-steps line: `when` + `what`."""
+    when: str
+    what: str
+
+
+class MarkerLabel(BaseModel):
+    """The short words inside an "[AE to confirm: …]" marker, for one promise or open question."""
+    id: str = Field(description='The id given in the facts, e.g. "P1" or "Q1".')
+    label: str = Field(description='Short, in the call\'s language, e.g. "Jira integration", "Preisrahmen".')
+
+
+class Draft(BaseModel):
+    """The prose Claude writes. Code adds greeting, headings, dates, markers and sign-off."""
+    intro: str = Field(description="2 sentences: thanks + one sentence on their situation. Starts lowercase.")
+    heard: list[str] = Field(min_length=1, max_length=3, description="2–3 bullets: goals, deadline, pain.")
+    next_step_text: str | None = Field(description='The agreed next step WITHOUT the date, e.g. "platform demo '
+                                                   'with your CEO Martin". null if none was agreed.')
+    promise_sentence: str | None = Field(description="What the AE promised to send or check, one sentence, no "
+                                                     "markers. null if nothing was promised.")
+    promise_labels: list[MarkerLabel] = Field(description="One label per promise id to check (P1, P2, …).")
+    question_labels: list[MarkerLabel] = Field(description="One label per open question id (Q1, Q2, …).")
+    situation: str
+    why_now: str
+    steps: list[Step] = Field(min_length=3, max_length=3)
+    timeline: list[Milestone] = Field(min_length=3, max_length=5)
+    meeting_what: str | None = Field(description='One-pager next step, e.g. "Demo with your CEO Michael '
+                                                 '(Lena sends the invite)". null if none was agreed.')
+    promise_items: list[str] = Field(description='One-pager items for this week, e.g. "Lena sends an overview '
+                                                 'of how the internal audit works".')
+
+
+class AEContact(BaseModel):
+    name: str
+    email: str | None
+
+
+class Labels(BaseModel):
+    """Every heading on the one-pager (playbook.yaml `labels`)."""
+    kicker: str
+    by: str
+    situation: str
+    why_now: str
+    how: str
+    timeline: str
+    next_steps: str
+    open_questions: str
+    ae_role: str
+
+
+class OnePager(BaseModel):
+    """The JSON onepager_template/render.py reads (keys exactly as example_kleefeld_data.json)."""
+    language: Literal["en", "de"]
+    company: str
+    company_short: str
+    company_logo: str | None = Field(description="A data: URL, a path relative to the JSON file, or null (name chip).")
+    contact_first_name: str
+    framework: str
+    deadline: str
+    situation: str
+    why_now: str
+    steps: list[Step] = Field(min_length=3, max_length=3)
+    timeline: list[Milestone]
+    next_steps: list[Milestone]
+    open_questions: list[str]
+    ae: AEContact
+    labels: Labels
+

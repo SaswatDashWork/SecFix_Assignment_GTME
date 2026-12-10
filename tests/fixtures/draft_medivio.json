@@ -1,0 +1,55 @@
+{
+ "intro": "vielen Dank für das Gespräch heute. Ein Klinikverbund erwartet von Medivio bis Ende September ein ISO 27001-Zertifikat.",
+ "heard": [
+  "Ihr Kunde fordert ISO 27001 für die Verlängerung des Rahmenvertrags.",
+  "Ihr IT-Team besteht aus drei Personen, die Zeit dafür ist knapp.",
+  "Sie arbeiten mit Microsoft 365, Azure und einem eigenen Rechenzentrum in Basel."
+ ],
+ "next_step_text": "Termin mit Ihrer Geschäftsleitung",
+ "promise_sentence": "Wie besprochen kläre ich, ob wir Ihr eigenes Rechenzentrum anbinden können.",
+ "promise_labels": [
+  {
+   "id": "P1",
+   "label": "Anbindung eigenes Rechenzentrum"
+  }
+ ],
+ "question_labels": [],
+ "situation": "Medivio Systems AG, Basel, 230 Mitarbeitende, Software und Geräte für die Patientenüberwachung. Erste Richtlinien vorhanden, kein ISMS, IT-Team mit drei Personen.",
+ "why_now": "Ein Klinikverbund verlangt ISO 27001 für die Verlängerung des Rahmenvertrags. Ziel: Zertifikat bis Ende September.",
+ "steps": [
+  {
+   "title": "Tools anbinden",
+   "text": "Microsoft 365 und Azure anbinden, damit Nachweise automatisch gesammelt werden."
+  },
+  {
+   "title": "Mit Vorlagen starten",
+   "text": "Mit ISO 27001-Vorlagen starten und sie an Ihre vorhandenen Richtlinien anpassen."
+  },
+  {
+   "title": "Experte an Ihrer Seite",
+   "text": "Ein fester Compliance-Experte von Secfix begleitet Ihr IT-Team alle zwei Wochen, damit der Aufwand für die drei Personen planbar bleibt."
+  }
+ ],
+ "timeline": [
+  {
+   "when": "April",
+   "what": "Kickoff"
+  },
+  {
+   "when": "April–Juli",
+   "what": "ISMS aufbauen, Risikoanalyse, Maßnahmen"
+  },
+  {
+   "when": "August",
+   "what": "Internes Audit"
+  },
+  {
+   "when": "September",
+   "what": "Zertifizierungsaudit durch eine externe Zertifizierungsstelle"
+  }
+ ],
+ "meeting_what": "Termin mit der Geschäftsleitung (Jonas schickt die Einladung)",
+ "promise_items": [
+  "Jonas: Antwort zur Anbindung des eigenen Rechenzentrums"
+ ]
+}

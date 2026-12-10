@@ -641,3 +641,36 @@ Also changed: `common/api_client.fetch_json(..., binary=False)` + `data_url()`: 
 **Live changes:** what the writer may use → `CUSTOMER_SAFE` · what the AE panel shows → `PANEL_COLUMNS` · people pages → `config.yaml followup.max_people_pages`.
 
 **Tests:** `tests/test_followup_company.py` (15, fake vendor + temp SQLite): messy domain cleaned; customer-safe fields only (funding, roles, score, reason, notes kept out, but shown in the panel); rerun = 0 calls; no logo URL → no call; dead logo → None; moved followed; not found / vendor down / no domain → plain message; excluded → warning; picker search. `tests/test_api_client.py`: logo cached as a data URL; logo 404 stays JSON.
+
+### `playbook.yaml` + `followup/write.py`: step 6, write (LLM call 2)
+
+**What:** Claude writes the prose (`models.Draft`). Code builds the kit layout around it: the email (To, subject, greeting, "What we heard", next step with the long date, promise sentence + markers, sign-off) and the one-pager JSON (`models.OnePager`, the kit's `render.py` contract). `playbook.yaml` holds Secfix's own content: phases per framework, the 3 step themes, supported integrations, labels, email words and length limits, all in EN and DE.
+**Where:** `extract → fields → dates → company → write → checks → render`
+
+| Function | Input | Output | What it does | Called by |
+|---|---|---|---|---|
+| `plain_name` / `first_name` | "Dr. Jana Kessler" | "Jana Kessler" / "Jana" | drops honorifics | several |
+| `greeting` | recipients, formal forms, lang | "Hi Lea, hi Felix," / "Hallo Herr Huber," + note | never guesses Herr/Frau | `context` |
+| `main_contact` | recipients, cfg | "Jana" | most senior title (`followup.seniority`) | `context` |
+| `match_tools` | stack, integrations | (supported, other) | only supported tools may be named in the steps | `writer_facts` |
+| `context` | brief, resolved, dated, company | ctx dict | everything assembly needs, worked out once | `run` |
+| `fixed_email_words` | ctx | int | words code adds, so Claude gets 150 − this | `writer_facts` |
+| `writer_facts` | ctx, … | facts JSON | the ONLY input Claude sees (no internal items) | `run` |
+| `load_instructions` | language | text | prompt + kit example in that language + schema | `run` |
+| `markers` | draft, ctx | (promise markers, open questions) | one marker per check promise; + questions; + price | assemble_* |
+| `assemble_email` | draft, ctx | {to, subject, body, text} | the kit email layout | `run` |
+| `assemble_onepager` | draft, ctx, playbook | OnePager | the kit JSON | `run` |
+| `keep_as_question` | marker, AE, lang | "Price range for your scope (Lena)" | review rewrite (kit JSON style) | app |
+| `run` | brief, resolved, dated, company, llm, cfg, playbook, attempt | {email, onepager, draft, facts, problems, problem, cached, cost} | entry point | pipeline, app |
+
+**Data flow:** `required_missing? → context → writer_facts → cache or ask_claude(Draft) → assemble_email + assemble_onepager → timeline label check`
+
+**Non-obvious lines**
+- `DEADLINE_PREFIX`: "by the end of June" → "end of June", because the template already writes "… by {{ deadline }}".
+- `promise = " ".join(part for part in [draft.promise_sentence, *promise_markers] if part)`: part 4 is the sentence + its markers, and disappears when both are empty (0 promises).
+- `min(recipients, key=rank)`: `min` returns the first of equals, so a tie keeps the call's order.
+- `date_word` (not `on`) in playbook.yaml: YAML reads a bare `on:` key as `True`.
+
+**Live changes:** email wording / labels / limits → `playbook.yaml` · add a supported tool → `playbook.yaml integrations` · writing rules → `prompts/write.md` · main contact order → `config.yaml followup.seniority`.
+
+**Tests:** `tests/test_followup_write.py` (21, fake Claude): Kleefeld email == kit text and one-pager == kit JSON; Medivio email == kit text and German one-pager parts; Brandtwerk recipients, date, three markers in both outputs, main contact; Claude's input holds no internal item; stack split; minimal call (no part 4, next-step and deadline markers, price question); German greeting note; required fields missing → no call; rerun cached, Regenerate asks again; invalid answer → message, nothing cached; bad timeline labels reported; missing marker label falls back; helpers.

@@ -492,6 +492,11 @@ followup:
   # Each new page is 1 vendor call (cached afterwards). LIVE CHANGE: raise it for big companies.
   max_people_pages: 5
 
+  # write.py: who is the "main contact" (the one-pager's "Hi <first name>!"): the most senior
+  # attendee, by the persona of their title (title_rules above). Not the BDR outreach order:
+  # a CTO is more senior than a Head of IT at any size. ASSUMPTION (README). LIVE CHANGE: reorder.
+  seniority: [exec, tech, security, it, quality]
+
   # The Secfix AEs: the call gives the name, this gives the email for the one-pager footer.
   # ASSUMPTION (README): fictional addresses; the kit has no AE emails. LIVE CHANGE: add an AE here.
   ae_directory:

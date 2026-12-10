@@ -1,0 +1,55 @@
+{
+ "intro": "thanks for the open conversation today. Your largest prospect needs ISO 27001 before they sign, and you want to be ready by the end of Q3.",
+ "heard": [
+  "An enterprise prospect requires ISO 27001 before signing.",
+  "Security questionnaires take you several days each.",
+  "You run on Google Workspace, AWS and GitHub and have no ISMS yet."
+ ],
+ "next_step_text": "platform demo with your CEO Martin",
+ "promise_sentence": "As promised, I'll send you an overview of how the internal audit works.",
+ "promise_labels": [
+  {
+   "id": "P2",
+   "label": "price range"
+  }
+ ],
+ "question_labels": [],
+ "situation": "Kleefeld Data, Berlin, 42 employees, SaaS for logistics analytics. No ISMS yet; security questionnaires are answered by hand and take several days each.",
+ "why_now": "An enterprise prospect requires ISO 27001 before signing. Your goal: ready for the certification audit by the end of Q3.",
+ "steps": [
+  {
+   "title": "Connect your tools",
+   "text": "Google Workspace, AWS and GitHub are connected, so evidence is collected automatically."
+  },
+  {
+   "title": "Start from templates",
+   "text": "ISO 27001 policies as templates, adapted to a 42-person SaaS company."
+  },
+  {
+   "title": "Expert at your side",
+   "text": "Your Secfix compliance expert runs check-ins every two weeks and prepares you for the audit."
+  }
+ ],
+ "timeline": [
+  {
+   "when": "March",
+   "what": "Kickoff and tool connection"
+  },
+  {
+   "when": "April–June",
+   "what": "Policies, risk assessment, tasks in the platform"
+  },
+  {
+   "when": "July",
+   "what": "Internal audit"
+  },
+  {
+   "when": "End of Q3",
+   "what": "Certification audit by an external auditor"
+  }
+ ],
+ "meeting_what": "Demo with your CEO Martin (Lena sends the invite)",
+ "promise_items": [
+  "Lena sends an overview of how the internal audit works"
+ ]
+}

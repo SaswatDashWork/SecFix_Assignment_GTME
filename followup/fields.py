@@ -107,6 +107,15 @@ def level_of(field: str, cfg: dict) -> str:
     return "optional"
 
 
+def confirm(label: str) -> str:
+    """The one marker format (followup_brief.md): "[AE to confirm: <label>]".
+
+    Example: confirm("Jira integration") -> "[AE to confirm: Jira integration]"
+    Called by: marker(), followup/write.py.
+    """
+    return f"[AE to confirm: {label}]"
+
+
 def marker(field: str, language: str, cfg: dict) -> str:
     """The "[AE to confirm: …]" text for a missing important field, in the call's language.
 
@@ -115,7 +124,7 @@ def marker(field: str, language: str, cfg: dict) -> str:
     Called by: entry().
     """
     label = cfg["followup"]["marker_labels"].get(field, {}).get(language, field.replace("_", " "))
-    return f"[AE to confirm: {label}]"
+    return confirm(label)
 
 
 def entry(field: str, value: object, source: str | None, language: str, cfg: dict,

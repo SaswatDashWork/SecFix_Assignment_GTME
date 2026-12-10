@@ -1,0 +1,155 @@
+{
+ "_comment": "Format regression fixture: facts read off data/followup_examples/example_1 + example_kleefeld_data.json. There is no Kleefeld transcript, so quotes are placeholders; used only to test the code's assembly.",
+ "is_sales_call": true,
+ "not_sales_reason": null,
+ "language": "en",
+ "company": {
+  "text": "Kleefeld Data GmbH",
+  "turn": "header",
+  "quote": "kit example, no transcript"
+ },
+ "call_date": {
+  "phrase": "Tuesday, 10 March 2026",
+  "date": "2026-03-10",
+  "time": "10:00",
+  "turn": "header",
+  "quote": "Tuesday, 10 March 2026"
+ },
+ "ae": {
+  "name": "Lena Vogt",
+  "title": "Account Executive",
+  "side": "secfix",
+  "turn": "header",
+  "quote": "kit example, no transcript"
+ },
+ "attendees": [
+  {
+   "name": "Lea Kleefeld",
+   "title": "CTO",
+   "side": "customer",
+   "turn": "header",
+   "quote": "kit example, no transcript"
+  },
+  {
+   "name": "Felix Rauch",
+   "title": "IT Manager",
+   "side": "customer",
+   "turn": "header",
+   "quote": "kit example, no transcript"
+  }
+ ],
+ "speaker_map": [],
+ "formal_address": [],
+ "what_they_do": {
+  "text": "SaaS for logistics analytics",
+  "turn": "T01",
+  "quote": "kit example, no transcript"
+ },
+ "location": {
+  "text": "Berlin",
+  "turn": "T01",
+  "quote": "kit example, no transcript"
+ },
+ "employees": {
+  "text": "42 employees",
+  "turn": "T01",
+  "quote": "kit example, no transcript"
+ },
+ "current_state": [
+  {
+   "text": "No ISMS yet",
+   "turn": "T01",
+   "quote": "kit example, no transcript"
+  }
+ ],
+ "pains": [
+  {
+   "text": "Security questionnaires take several days each",
+   "turn": "T01",
+   "quote": "kit example, no transcript"
+  }
+ ],
+ "goals": [
+  {
+   "text": "Win the enterprise prospect that requires ISO 27001",
+   "turn": "T01",
+   "quote": "kit example, no transcript"
+  }
+ ],
+ "stack": [
+  {
+   "text": "Google Workspace",
+   "turn": "T01",
+   "quote": "kit example, no transcript"
+  },
+  {
+   "text": "AWS",
+   "turn": "T01",
+   "quote": "kit example, no transcript"
+  },
+  {
+   "text": "GitHub",
+   "turn": "T01",
+   "quote": "kit example, no transcript"
+  }
+ ],
+ "framework": {
+  "name": "ISO 27001",
+  "turn": "T02",
+  "quote": "kit example, no transcript"
+ },
+ "later_frameworks": [],
+ "trigger": {
+  "text": "An enterprise prospect requires ISO 27001 before signing",
+  "turn": "T01",
+  "quote": "kit example, no transcript"
+ },
+ "deadline": {
+  "phrase": "by the end of Q3",
+  "date": "2026-09-30",
+  "time": null,
+  "turn": "T03",
+  "quote": "by the end of Q3"
+ },
+ "next_step": {
+  "what": "Platform demo with the CEO Martin",
+  "who": [
+   "Martin (CEO)",
+   "Lea",
+   "Felix",
+   "Lena"
+  ],
+  "when": {
+   "phrase": "Wednesday the 18th at 15:00",
+   "date": "2026-03-18",
+   "time": "15:00",
+   "turn": "T30",
+   "quote": "Wednesday the 18th at 15:00"
+  },
+  "invite_by": "Lena",
+  "turn": "T30",
+  "quote": "kit example, no transcript"
+ },
+ "promises": [
+  {
+   "what": "Send an overview of how the internal audit works",
+   "kind": "send_material",
+   "turn": "T28",
+   "quote": "kit example, no transcript"
+  },
+  {
+   "what": "Send a price range",
+   "kind": "price",
+   "turn": "T29",
+   "quote": "kit example, no transcript"
+  }
+ ],
+ "open_questions": [],
+ "timeline_statements": [],
+ "decision_maker": {
+  "text": "Martin, the CEO",
+  "turn": "T01",
+  "quote": "kit example, no transcript"
+ },
+ "internal": []
+}

@@ -1,0 +1,147 @@
+{
+ "_comment": "Format regression fixture (German): facts read off data/followup_examples/example_2. There is no Medivio transcript, so quotes are placeholders; used only to test the code's assembly.",
+ "is_sales_call": true,
+ "not_sales_reason": null,
+ "language": "de",
+ "company": {
+  "text": "Medivio Systems AG",
+  "turn": "header",
+  "quote": "kit example, no transcript"
+ },
+ "call_date": {
+  "phrase": "Dienstag, 17. März 2026",
+  "date": "2026-03-17",
+  "time": "11:00",
+  "turn": "header",
+  "quote": "Dienstag, 17. März 2026"
+ },
+ "ae": {
+  "name": "Jonas Hartmann",
+  "title": "Account Executive",
+  "side": "secfix",
+  "turn": "header",
+  "quote": "kit example, no transcript"
+ },
+ "attendees": [
+  {
+   "name": "Thomas Huber",
+   "title": "Leiter IT",
+   "side": "customer",
+   "turn": "header",
+   "quote": "kit example, no transcript"
+  }
+ ],
+ "speaker_map": [],
+ "formal_address": [
+  {
+   "text": "Herr Huber",
+   "turn": "T02",
+   "quote": "kit example, no transcript"
+  }
+ ],
+ "what_they_do": {
+  "text": "Software und Geräte für die Patientenüberwachung",
+  "turn": "T01",
+  "quote": "kit example, no transcript"
+ },
+ "location": {
+  "text": "Basel",
+  "turn": "T01",
+  "quote": "kit example, no transcript"
+ },
+ "employees": {
+  "text": "230 Mitarbeitende",
+  "turn": "T01",
+  "quote": "kit example, no transcript"
+ },
+ "current_state": [
+  {
+   "text": "Erste Richtlinien vorhanden, kein ISMS",
+   "turn": "T01",
+   "quote": "kit example, no transcript"
+  }
+ ],
+ "pains": [
+  {
+   "text": "Das IT-Team besteht aus drei Personen, die Zeit ist knapp",
+   "turn": "T01",
+   "quote": "kit example, no transcript"
+  }
+ ],
+ "goals": [
+  {
+   "text": "Verlängerung des Rahmenvertrags mit dem Klinikverbund",
+   "turn": "T01",
+   "quote": "kit example, no transcript"
+  }
+ ],
+ "stack": [
+  {
+   "text": "Microsoft 365",
+   "turn": "T01",
+   "quote": "kit example, no transcript"
+  },
+  {
+   "text": "Azure",
+   "turn": "T01",
+   "quote": "kit example, no transcript"
+  },
+  {
+   "text": "eigenes Rechenzentrum in Basel",
+   "turn": "T01",
+   "quote": "kit example, no transcript"
+  }
+ ],
+ "framework": {
+  "name": "ISO 27001",
+  "turn": "T02",
+  "quote": "kit example, no transcript"
+ },
+ "later_frameworks": [],
+ "trigger": {
+  "text": "Ein Klinikverbund verlangt ISO 27001 für die Verlängerung des Rahmenvertrags",
+  "turn": "T01",
+  "quote": "kit example, no transcript"
+ },
+ "deadline": {
+  "phrase": "bis Ende September",
+  "date": "2026-09-30",
+  "time": null,
+  "turn": "T03",
+  "quote": "bis Ende September"
+ },
+ "next_step": {
+  "what": "Termin mit der Geschäftsleitung",
+  "who": [
+   "Geschäftsleitung",
+   "Herr Huber",
+   "Jonas"
+  ],
+  "when": {
+   "phrase": "nächsten Dienstag, den 24., um 11 Uhr",
+   "date": "2026-03-24",
+   "time": "11:00",
+   "turn": "T30",
+   "quote": "nächsten Dienstag, den 24., um 11 Uhr"
+  },
+  "invite_by": "Jonas",
+  "turn": "T30",
+  "quote": "kit example, no transcript"
+ },
+ "promises": [
+  {
+   "what": "Klären, ob das eigene Rechenzentrum angebunden werden kann",
+   "kind": "integration",
+   "turn": "T27",
+   "quote": "kit example, no transcript"
+  }
+ ],
+ "open_questions": [],
+ "timeline_statements": [],
+ "decision_maker": {
+  "text": "Die Geschäftsleitung",
+  "turn": "T01",
+  "quote": "kit example, no transcript"
+ },
+ "internal": []
+}

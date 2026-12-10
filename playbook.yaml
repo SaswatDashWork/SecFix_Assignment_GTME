@@ -1,16 +1,106 @@
 # Secfix playbook for the follow-up tool (Task 2): Secfix's own content, not customer facts.
-# GTM ops can edit this like copy; no code change needed. More sections are added with write.py
-# (phases and wording per framework, supported integrations, EN/DE labels, length limits).
+# GTM ops can edit this like copy; no code change is needed. Read by common/config.load_playbook().
+#   frameworks    → dates.py (typical durations) and write.py (phases the timeline is built from)
+#   steps         → write.py: the three "How we get you there" themes Claude tailors per call
+#   integrations  → write.py: only these tools may be named in the steps (CLAUDE.md "playbook.yaml")
+#   labels        → the one-pager headings per language (the onepager_template's `labels`)
+#   email         → the fixed words of the email per language (kit examples)
+#   limits        → maximum lengths per language (German runs ~25% longer); checks.py enforces them
+# Source: data/followup_examples/ and onepager_template/example_kleefeld_data.json, unless marked ASSUMPTION.
 
 frameworks:
   # typical_prep_months: kickoff → ready for the audit/assessment, used ONLY when the AE
   # gave no duration in the call (the timeline is then labelled "typical, not discussed").
   # ASSUMPTION (README): numbers to confirm with Secfix. 3–4 months is what the AE said
   # for TISAX AL2 in the kit call ("for a company your size … three to four months").
+  # phases: the usual order of work, which Claude lays on the call's months (the kit examples).
+  # ASSUMPTION (README): the TISAX and SOC 2 phases are written in the style of the kit's ISO 27001 examples.
   ISO 27001:
     typical_prep_months: [3, 4]
+    phases:
+      en: [Kickoff and tool connection, "Policies, risk assessment, tasks in the platform", Internal audit,
+           Certification audit by an external auditor]
+      de: [Kickoff und Anbindung der Tools, "ISMS aufbauen, Risikoanalyse, Maßnahmen", Internes Audit,
+           Zertifizierungsaudit durch eine externe Zertifizierungsstelle]
   TISAX AL2:
     typical_prep_months: [3, 4]
+    phases:
+      en: [Kickoff and tool connection, "Policies, risk assessment, VDA ISA self-assessment", Internal check against the VDA ISA catalogue,
+           TISAX assessment (AL2) by an audit provider]
+      de: [Kickoff und Anbindung der Tools, "Richtlinien, Risikoanalyse, VDA-ISA-Selbstauskunft", Interne Prüfung gegen den VDA-ISA-Katalog,
+           TISAX-Assessment (AL2) durch einen Prüfdienstleister]
   SOC 2:
     # SOC 2 Type II adds an observation period of ~3 months after preparation.
     typical_prep_months: [5, 6]
+    phases:
+      en: [Kickoff and tool connection, "Controls, policies, tasks in the platform", Observation period, SOC 2 audit by an external auditor]
+      de: [Kickoff und Anbindung der Tools, "Kontrollen, Richtlinien, Maßnahmen", Beobachtungszeitraum, SOC-2-Audit durch einen externen Prüfer]
+
+# "How we get you there": always these three themes, tailored to the call (Kleefeld JSON titles).
+steps:
+  en:
+    - {title: Connect your tools, idea: "Their supported tools are connected so evidence is collected automatically."}
+    - {title: Start from templates, idea: "Framework policies as templates, adapted to their size, team and what exists today."}
+    - {title: Expert at your side, idea: "A dedicated Secfix compliance expert runs check-ins every two weeks and prepares them for the audit."}
+  de:
+    - {title: Tools anbinden, idea: "Ihre unterstützten Tools werden angebunden, damit Nachweise automatisch gesammelt werden."}
+    - {title: Mit Vorlagen starten, idea: "Richtlinien-Vorlagen für das Framework, angepasst an Größe, Team und das, was schon da ist."}
+    - {title: Experte an Ihrer Seite, idea: "Ein fester Compliance-Experte von Secfix begleitet das Team alle zwei Wochen bis zum Audit."}
+
+# Tools Secfix connects to (named in the kit). Only these may be named in the steps; any other tool
+# the customer asked about is an "integration" promise → [AE to confirm: <tool> integration].
+# aliases: other ways people say it (matched case-insensitively). LIVE CHANGE: add a supported tool here.
+integrations:
+  - {name: Microsoft 365, aliases: [m365, office 365, o365, microsoft365]}
+  - {name: Azure, aliases: [microsoft azure]}
+  - {name: Intune, aliases: [microsoft intune]}
+  - {name: Google Workspace, aliases: [g suite, gsuite, google apps]}
+  - {name: AWS, aliases: [amazon web services]}
+  - {name: GitHub, aliases: [github]}
+
+# One-pager headings. English = example_kleefeld_data.json exactly; German = the Medivio example.
+labels:
+  en: {kicker: Your path to certification, by: by, situation: Your situation, why_now: Why now,
+       how: How we get you there, timeline: Timeline, next_steps: Next steps, open_questions: Open questions,
+       ae_role: Account Executive}
+  de: {kicker: Ihr Weg zur Zertifizierung, by: bis, situation: Ihre Ausgangslage, why_now: Warum jetzt,
+       how: So kommen Sie ans Ziel, timeline: Zeitplan, next_steps: Nächste Schritte, open_questions: Offene Fragen,
+       ae_role: Account Executive}
+
+# The fixed words of the email and the one-pager lists (followup_examples/).
+email:
+  en:
+    subject_label: "Subject:"
+    subject: "{company_short} × Secfix: summary and next steps"
+    hello: Hi                       # "Hi Lea, hi Felix,"
+    heard: "What we heard:"
+    next_step: "**Next step:**"
+    # date_word, not "on": YAML reads a bare `on:` key as the boolean true.
+    date_word: "on"                 # "… with your CEO Martin on Wednesday, 18 March, 15:00."
+    sign_off: "Best,"
+    this_week: This week            # one-pager next_steps `when` for a promise
+    no_next_step: Next step to agree
+    price_label: price range        # always an open question when not settled in the call
+    price_question: "Price range for your scope ({ae})"   # how a kept price marker reads (Kleefeld JSON)
+  de:
+    subject_label: "Betreff:"
+    subject: "{company_short} × Secfix: Zusammenfassung und nächste Schritte"
+    hello: Hallo                    # "Hallo Herr Huber,"
+    heard: "Was wir mitgenommen haben:"
+    next_step: "**Nächster Schritt:**"
+    date_word: am                   # "… mit Ihrer Geschäftsleitung am Dienstag, 24. März, um 11:00 Uhr."
+    sign_off: Viele Grüße           # no comma in German
+    this_week: Diese Woche
+    no_next_step: Nächsten Schritt vereinbaren
+    price_label: Preisrahmen
+    price_question: "Preisrahmen für Ihren Scope ({ae})"
+
+# Maximum lengths (characters, unless "words"). The one-pager is a fixed A4 with no overflow, so long
+# text would be cut off; checks.py also renders it and checks it fits on 1 page.
+# ASSUMPTION (README): English limits measured from the Kleefeld example with ~40% headroom; German +25%.
+# LIVE CHANGE: tighten or relax here.
+limits:
+  en: {email_words: 150, situation: 230, why_now: 180, step_title: 30, step_text: 130, timeline_what: 60,
+       next_step_what: 90, open_question: 80}
+  de: {email_words: 150, situation: 290, why_now: 225, step_title: 32, step_text: 165, timeline_what: 75,
+       next_step_what: 110, open_question: 100}
