@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Secfix//follow-up tool//EN
+BEGIN:VEVENT
+UID:20260312T100000-brandtwerk-software@secfix.example
+DTSTAMP:20261210T115531
+DTSTART:20260312T100000
+DTEND:20260312T110000
+SUMMARY:TISAX demo with your CEO Michael Brandt (Lena sends the invite)
+ORGANIZER;CN=Lena Vogt:mailto:lena@secfix.example
+ATTENDEE;CN=Jana Kessler:mailto:jana.kessler@brandtwerk-software.de
+ATTENDEE;CN=Tobias Wendt:mailto:tobias.wendt@brandtwerk-software.de
+END:VEVENT
+END:VCALENDAR

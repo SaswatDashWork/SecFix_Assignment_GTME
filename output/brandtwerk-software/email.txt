@@ -1,0 +1,18 @@
+To: Jana Kessler <jana.kessler@brandtwerk-software.de>, Tobias Wendt <tobias.wendt@brandtwerk-software.de>
+Subject: Brandtwerk Software × Secfix: summary and next steps
+
+Hi Jana, hi Tobias,
+
+thanks for the open conversation. You need TISAX AL2 by the end of June for your biggest customer's new framework contract.
+
+What we heard:
+- Two prospects sent security questionnaires; one took Tobias almost two weeks.
+- Tobias also runs helpdesk and Microsoft topics, so time is short.
+- Policies are partly outdated, and there is no risk register yet.
+
+**Next step:** TISAX demo with your CEO Michael Brandt on Thursday, 12 March, 10:00.
+
+As promised, I'll check whether we can connect Jira, send a price range and find an automotive reference customer for a short call. [AE to confirm: Jira integration] [AE to confirm: price range] [AE to confirm: automotive reference call]
+
+Best,
+Lena
