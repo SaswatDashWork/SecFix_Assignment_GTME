@@ -612,3 +612,32 @@ Matching is **whole words** (`\b`): "cto" must not match "director".
 **Live changes:** typical durations → `playbook.yaml frameworks.<name>.typical_prep_months` · date wording → `WEEKDAYS` / `MONTHS` / `format_long` / `format_short` · a new phrase to check → a regex + one line in `verify_date`.
 
 **Tests:** `tests/test_followup_dates.py` (35): the 12th-vs-5th trap; one failing case per calendar check; correct EN/DE dates pass; money isn't a day; kit formats EN/DE; both kit timelines pass the label check; out-of-order / past-deadline / full-date labels fail; Brandtwerk, FeinCore and minimal `run()`; a wrong next-step date becomes a marker.
+
+### `followup/company.py`: step 5, company
+
+**What:** gets what we know about the company on the call: customer-safe vendor facts, the logo, the people (for the recipients' titles and emails), and the AE-only Task 1 panel. If the company can't be found, the AE gets a plain message and fills the fields in.
+**Where:** `extract → fields → dates → company → write → checks → render` (the pipeline calls it before `fields.resolve`, which needs the company)
+
+| Function | Input | Output | What it does | Called by |
+|---|---|---|---|---|
+| `short_name` | name, legal forms | "Brandtwerk Software" | drops GmbH/AG/…, keeps the spelling | `run` |
+| `load_task1_account` | conn, domain | panel dict / None | reads the Task 1 `accounts` row (read-only) | `run` |
+| `search_task1` | conn, text | [{company_name, domain, city, status}] | the app's company picker | app |
+| `lookup_company` | client, domain | (vendor company, problem) | `/lookup`, follows `moved` once | `run` |
+| `fetch_people` | client, vendor id, max pages | [{name, title, email}] | pages through people; skips who left; invalid email → None | `run` |
+| `fetch_logo` | client, logo_url | data: URL / None | the PNG once, cached; null or 404 → None | `run` |
+| `run` | domain input, client, cfg | {company, task1, problem} | entry point | pipeline, app |
+
+Also changed: `common/api_client.fetch_json(..., binary=False)` + `data_url()`: with `binary=True` a 200 answer is stored as `{"data_url": "data:image/png;base64,…"}`.
+
+**Data flow:** `clean_domain → load_task1_account (panel) → lookup_company → CUSTOMER_SAFE fields + short_name → fetch_logo → fetch_people`
+
+**Non-obvious lines**
+- `company = {field: vendor.get(field) for field in CUSTOMER_SAFE}`: a whitelist, so a new vendor field never reaches the writer by accident.
+- `for _ in range(2)`: the first lookup + at most one `moved` (API README: follow it once).
+- `urlparse(logo_url).path`: `logo_url` is a full link; `fetch_json` wants only the path.
+- `base64.b64encode(response.content)` (in `api_client`): writes the PNG bytes as plain text, so the cache and the one-pager JSON can hold them.
+
+**Live changes:** what the writer may use → `CUSTOMER_SAFE` · what the AE panel shows → `PANEL_COLUMNS` · people pages → `config.yaml followup.max_people_pages`.
+
+**Tests:** `tests/test_followup_company.py` (15, fake vendor + temp SQLite): messy domain cleaned; customer-safe fields only (funding, roles, score, reason, notes kept out, but shown in the panel); rerun = 0 calls; no logo URL → no call; dead logo → None; moved followed; not found / vendor down / no domain → plain message; excluded → warning; picker search. `tests/test_api_client.py`: logo cached as a data URL; logo 404 stays JSON.

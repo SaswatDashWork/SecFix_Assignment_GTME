@@ -11,7 +11,7 @@ What it handles, so the pipeline steps don't have to:
 One bad answer never stops the run: fetch_json() returns (None, None) and logs
 a warning; the caller marks that company and moves on.
 
-Used by: gtm/enrich.py (lookups), gtm/contacts.py (people).
+Used by: gtm/enrich.py (lookups), gtm/contacts.py (people), followup/company.py (lookup, people, logo).
 
 Rules implemented: data/enrichment_api/README.md (auth, limits, errors);
 CLAUDE.md "Enrichment API" trap row; brief "When the API fails or rate-limits,
@@ -23,6 +23,7 @@ LIVE CHANGES:
     Quota safety margin      → `api.min_quota_remaining`.
     Cache lifetime           → `api.cache_max_age_days`; `refresh=True` ignores the cache.
 """
+import base64
 import logging
 import os
 import time
@@ -117,7 +118,20 @@ def stop(client: dict, why: str) -> None:
     client["stopped"] = True
 
 
-def fetch_json(client: dict, path: str, params: dict, stage: str) -> tuple[int | None, dict | None]:
+def data_url(response: requests.Response) -> str:
+    """Turn an image answer into a data: URL, text that holds the whole picture.
+
+    The cache stores text (JSON), and the one-pager template accepts a data: URL as the logo.
+    Example: data_url(<PNG response>) -> "data:image/png;base64,iVBORw0KGgo..."
+    Called by: fetch_json() when binary=True.
+    """
+    kind = response.headers.get("Content-Type", "image/png").split(";")[0]
+    # base64 writes any bytes as plain letters and digits, so they fit in text.
+    return f"data:{kind};base64,{base64.b64encode(response.content).decode()}"
+
+
+def fetch_json(client: dict, path: str, params: dict, stage: str,
+               binary: bool = False) -> tuple[int | None, dict | None]:
     """Get one vendor answer: from the cache if possible, else from the API.
 
     Args:
@@ -125,6 +139,7 @@ def fetch_json(client: dict, path: str, params: dict, stage: str) -> tuple[int |
         path: e.g. "/v1/companies/lookup" or "/v1/companies/cmp_09001/people".
         params: query values, e.g. {"domain": "brandtwerk.de"} or {"page": 1}.
         stage: label for the call counts in the log, e.g. "lookup", "recovery", "people".
+        binary: True for an image (the logo): a 200 answer becomes {"data_url": "data:image/png;base64,..."}.
     Returns:
         (status, body): status 200/400/404 with the JSON body, or
         (None, None) when no answer was possible (gave up after retries, or stopped).
@@ -133,7 +148,7 @@ def fetch_json(client: dict, path: str, params: dict, stage: str) -> tuple[int |
             -> (200, {"status": "ok", "company": {...}})
     Edge cases: 503 / rate_limited / timeout → retried; quota_exceeded → stop, no retry;
         failures are NOT cached, so the next run tries again.
-    Called by: gtm/enrich.py, gtm/contacts.py.
+    Called by: gtm/enrich.py, gtm/contacts.py, followup/company.py.
     """
     settings, conn = client["settings"], client["conn"]
     # urlencode(sorted(...)) gives the same key whatever order params were given in.
@@ -187,7 +202,10 @@ def fetch_json(client: dict, path: str, params: dict, stage: str) -> tuple[int |
             stop(client, "the API key was rejected (check DATANEST_API_KEY in .env)")
             return (None, None)
 
-        body = response.json() if response.content else None
+        if binary and status == 200:
+            body = {"data_url": data_url(response)}        # PNG bytes, not JSON
+        else:
+            body = response.json() if response.content else None
         if status in FINAL_STATUSES:
             # RULE (CLAUDE.md): cache every final answer, 404s included.
             db.save_cached(conn, key, status, body)

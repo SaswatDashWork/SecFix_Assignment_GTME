@@ -147,3 +147,21 @@ def test_vendor_down_stops_after_three_companies(client):
     for n in range(4):
         assert api_client.fetch_json(client, LOOKUP, {"domain": f"x{n}.de"}, "lookup") == (None, None)
     assert client["stopped"] and client["replies"] == []      # the 4th company made no call
+
+
+def test_logo_is_cached_as_a_data_url(client):
+    """binary=True (the logo): the PNG becomes a data: URL, is cached, and a rerun makes 0 calls."""
+    png = SimpleNamespace(status_code=200, headers={"Content-Type": "image/png", "X-Quota-Remaining": "5000"},
+                          content=b"\x89PNG", json=lambda: None)
+    client["replies"] = [png]
+    first = api_client.fetch_json(client, "/v1/companies/cmp_1/logo", {}, "logo", binary=True)
+    again = api_client.fetch_json(client, "/v1/companies/cmp_1/logo", {}, "logo", binary=True)
+    assert first == again == (200, {"data_url": "data:image/png;base64,iVBORw=="})
+    assert client["calls"]["logo"] == 1 and client["cache_hits"]["logo"] == 1
+
+
+def test_logo_404_stays_json(client):
+    """A dead logo link (~5% in the kit) is a normal 404 answer, cached like any other."""
+    client["replies"] = [vendor_error(404, "not_found")]
+    status, body = api_client.fetch_json(client, "/v1/companies/cmp_1/logo", {}, "logo", binary=True)
+    assert status == 404 and body["detail"]["error"] == "not_found"

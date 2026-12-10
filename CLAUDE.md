@@ -248,7 +248,8 @@ Error messages in the app are written for a non-technical AE (what went wrong an
 2. **`company.py` (code):** get the company context.
    - The company is in the Task 1 DB → use the stored vendor data (0 new calls).
    - It isn't → `/lookup` by domain (entered by the AE, or taken from attendee emails), cached.
-   - Logo: fetched once, cached; a 404 or null logo gives `null`, and the company name shows instead.
+   - Logo: fetched once through `api_client.fetch_json(..., binary=True)`, cached as a `data:` URL; a 404 or null logo gives `null`, and the company name shows instead.
+   - Only `CUSTOMER_SAFE` vendor fields (name, domain, city, country, employees, industry, founded, certifications) reach the writer; `last_funding` and `open_roles` stay out. People who left are skipped; an `invalid` email becomes blank (AE form). Pages capped by `followup.max_people_pages`.
    - People endpoint: match attendees by name to get their **titles and emails** for the email's To line.
    - Task 1 internal fields (score, reason, talking points, CSV notes) are **never** passed to the LLM writer. Only customer-safe vendor fields go in.
 3. **`extract.py` (LLM call 1):** strict JSON, validated with pydantic: situation, what they do, pains, stack, frameworks (primary + later ones), deadline phrase, trigger, next step (who, what, **date phrase as said**, time), AE promises, open questions, AE timeline statements ("3–4 months from kickoff"). **Every item has `source`**: an exact transcript quote or `vendor.<field>`. Internal items (budget, money amounts, revenue share, competitor opinions) are extracted into a separate `internal` list, so the writer and the checks know what to keep out.
