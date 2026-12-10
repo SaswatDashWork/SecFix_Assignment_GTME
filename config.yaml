@@ -497,6 +497,21 @@ followup:
   # a CTO is more senior than a Head of IT at any size. ASSUMPTION (README). LIVE CHANGE: reorder.
   seniority: [exec, tech, security, it, quality]
 
+  # checks.py "nothing internal": words that must never reach customer text, EN + DE (regex, case-insensitive).
+  # RULE (followup_brief.md): no budget, revenue numbers, competitor opinions, our internal notes.
+  # Competitor and customer names come from `exclusions` above (competitors.csv, customers.csv).
+  # LIVE CHANGE: add a pattern to the right group; the check message names the group.
+  leak_patterns:
+    money: ['€', '\beur\b', '\beuros?\b', '\b\d+\s?k\b', '\btsd\b', 'thousand', 'tausend', '\b\d{1,3}(?:[.,]\d{3})+\b']
+    revenue: ['revenue', 'turnover', 'umsatz', '\b(?:a|one) third\b', 'drittel', '\d+\s?(?:%|prozent|percent)']
+    budget: ['budget', 'freigegeben']
+    other_offers: ['\bquote\b', 'consultan', 'berater', 'angebot']
+    our_notes: ['hot lead', 'not interested', 'wrong contact', 'call back', 'already has iso', 'score', 'talking point']
+
+  # checks.py: an optional second look by Claude for REWORDED leaks ("a big share of their business").
+  # Only a warning for the AE; the code checks stay the gate. ~$0.03 per draft, cached.
+  leak_review: true               # LIVE CHANGE: false to skip the extra Claude call
+
   # The Secfix AEs: the call gives the name, this gives the email for the one-pager footer.
   # ASSUMPTION (README): fictional addresses; the kit has no AE emails. LIVE CHANGE: add an AE here.
   ae_directory:

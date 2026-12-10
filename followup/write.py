@@ -210,6 +210,8 @@ def writer_facts(ctx: dict, brief: Extraction, resolved: dict, dated: dict, comp
         "next_step": ({"what": step.what, "who": step.who, "invite_by": step.invite_by,
                        "date": ctx["next_step_long"]} if step else None),
         "promises": ctx["promises"], "open_questions": ctx["questions"],
+        # The AE's own words on duration and start ("Start in KW 14"), so the timeline can use them.
+        "timeline_statements": texts(brief.timeline_statements),
         "recipients": [{"name": plain_name(r["name"]), "title": r.get("title")} for r in ctx["recipients"]],
         "main_contact": ctx["contact"], "ae_first_name": ctx["ae_first"],
         "timeline_frame": {

@@ -31,6 +31,7 @@ You get a JSON object called "facts". It is everything you may use. Code builds 
 - `timeline`: 3–5 milestones from now to the deadline, laid on `facts.timeline_frame`, using the phases in `facts.playbook_phases`.
   - `when` is a month ("March"), a range of months ("April–June", "April–Juli", en dash) or the deadline label; never a day or a full date. In order, never after the deadline.
   - The first milestone is the kickoff month (`timeline_frame.kickoff_month`). The last milestone's `when` is exactly `timeline_frame.deadline_label` and its `what` is the audit/assessment phase.
+  - Use the AE's own words in `facts.timeline_statements` where they fit (e.g. "Kickoff in KW 14").
   - Preparation takes `timeline_frame.prep_months` months from the kickoff. If `timeline_frame.tight` is true, keep the plan honest: compress the middle, never invent a shorter duration. If `timeline_frame.kickoff_needed_by` is set, you may say "Kickoff by <that date as month or day+month>" in a `what`.
   - If `timeline_frame.source` is "playbook", the duration was not discussed in the call: use it, but don't present it as agreed.
 - `meeting_what`: the next meeting for the one-pager list, e.g. "Demo with your CEO Michael (Lena sends the invite)" / "Termin mit der Geschäftsleitung (Jonas schickt die Einladung)". Use `facts.next_step.invite_by` for who sends the invite; leave the bracket out if it's null. null if there is no next step.

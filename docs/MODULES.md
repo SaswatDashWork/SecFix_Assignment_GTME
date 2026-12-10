@@ -674,3 +674,38 @@ Also changed: `common/api_client.fetch_json(..., binary=False)` + `data_url()`: 
 **Live changes:** email wording / labels / limits → `playbook.yaml` · add a supported tool → `playbook.yaml integrations` · writing rules → `prompts/write.md` · main contact order → `config.yaml followup.seniority`.
 
 **Tests:** `tests/test_followup_write.py` (21, fake Claude): Kleefeld email == kit text and one-pager == kit JSON; Medivio email == kit text and German one-pager parts; Brandtwerk recipients, date, three markers in both outputs, main contact; Claude's input holds no internal item; stack split; minimal call (no part 4, next-step and deadline markers, price question); German greeting note; required fields missing → no call; rerun cached, Regenerate asks again; invalid answer → message, nothing cached; bad timeline labels reported; missing marker label falls back; helpers.
+
+### `followup/checks.py`: step 7, checks
+
+**What:** plain-code checks on everything the AI produced, run after writing and again after every AE edit. Each returns `{name, ok, level, detail}`. A red `error` blocks Approve (unless the AE overrides with a note); a `warning` is only shown. Open `[AE to confirm: …]` markers also block. Optional: Claude looks for reworded leaks (a warning only).
+**Where:** `write → checks → render → review in the app`
+
+| Function | What it checks | Level |
+|---|---|---|
+| `check_quotes` | every brief item's quote is in its cited turn (else: in another turn → warning; nowhere → error) | error / warning |
+| `check_numbers` | every number in the customer text is in the writer's facts or the dates | error |
+| `check_internal` | leak words (config `leak_patterns`), competitor + customer names (kit CSVs), the Task 1 CSV note | error |
+| `check_frameworks` | "ISO 27001", "TISAX AL2", "SOC 2" exactly | error |
+| `check_tools` | the steps name only supported tools | error |
+| `check_people` | no vendor contact named who wasn't in the call | error |
+| `check_email` | ≤150 words; greeting, 2-sentence intro, heading + 2–3 bullets, next step, promise markers, sign-off; to everyone; | error (+ warning if only 1 fact heard) |
+| `check_onepager` | 7 sections, deadline without "by/bis", length limits per language | error |
+| `check_promises` | every promise marker in the email is also under open questions | error |
+| `check_next_step` | date verified, after today, same in both outputs (long / short) | error |
+| `check_language` | transcript (by code) = Claude's reading = email language | error |
+| `leak_review` | Claude: reworded leaks (cached; off via config) | warning |
+| `open_markers` / `blocking` | the reasons Approve is blocked | |
+
+Helpers: `normalize` / `quote_found` (typography-proof, "…" may skip words), `sourced_items` (walks the brief), `customer_prose` (all customer-facing text), `detect_language` (common words), `load_names` (kit CSVs).
+
+**Data flow:** `run → check_* (code) → leak_review (optional, Claude) → blocking = red errors + open markers`
+
+**Non-obvious lines**
+- `NUMBER = (?<![A-Za-z\d])\d+(?:[.,]\d+)*`: "AL2" and "Q3" aren't numbers (a letter comes first); "30.000" is one number.
+- `facts = {k: v … if k not in ("limits", "email_words_left")}`: our own settings aren't customer facts (an invented "90" once matched the word budget).
+- `re.sub(r"\[AE to confirm:[^\]]*\]", " ", text)` before the leak check: "[AE to confirm: price range]" is the AE's note, removed before sending.
+- `WRONG_FRAMEWORK` finds near-spellings ("ISO27001", "TISAX level 2", "SOC2"); a hit equal to the exact name is allowed.
+
+**Live changes:** a new check → a `check_*` function + one line in `run()` · leak words → `config.yaml followup.leak_patterns` · limits → `playbook.yaml limits` · Claude review on/off → `followup.leak_review`.
+
+**Tests:** `tests/test_followup_checks.py` (42): good Brandtwerk (EN) and FeinCore (DE) drafts pass everything; one failing case per check, including the kit's internal bait in EN and DE (budget, other offers, revenue share, 45k, CertiFlow, a customer name, our notes, 40 Prozent, 30.000 €, Komplio, 38 Tsd.); framework misspellings; the Approve gate; leak review (finding = warning, cached, no internal → no call, failure = warning).
