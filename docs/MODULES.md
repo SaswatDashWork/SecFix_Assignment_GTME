@@ -496,8 +496,8 @@ Matching is **whole words** (`\b`): "cto" must not match "director".
 | 6 | write | `followup/write.py` (+ `playbook.yaml`, `prompts/write.md`) | Claude + code | everything → `written` (email + one-pager JSON) | done |
 | 7 | checks | `followup/checks.py` (+ `prompts/leak_review.md`) | code (+ optional Claude) | `written` → 16 checks, `blocking()` | done |
 | 8 | render | `followup/render.py` (kit `render.py` unchanged) | code | `written` → JSON, PDF, email.txt/.eml, .ics + 2 layout checks | done |
-| 9 | pipeline + CLI | `followup/pipeline.py`, `followup/__main__.py` | code | runs 1–8; one automatic "shorten" retry when the page overflows | next |
-| 10 | app | `followup/app.py` | code | the AE's review screen | todo |
+| 9 | pipeline + CLI | `followup/pipeline.py`, `followup/__main__.py` | code | runs 1–8; one automatic "shorten" retry when the page overflows; approve | done |
+| 10 | app | `followup/app.py` | code | the AE's review screen | next |
 
 **Where Task 2 data lives**
 
@@ -509,6 +509,8 @@ Matching is **whole words** (`\b`): "cto" must not match "director".
 | Task 1 account (AE-only panel) | `output/gtm.sqlite → accounts` (read-only) | Task 1 `gtm/export.py` |
 | Secfix content | `playbook.yaml` | edited by hand |
 | Outputs | `output/<company>/` onepager.json/.pdf, email.txt/.eml, next_step.ics | `render.py` |
+| Approval record | `output/<company>/approval.json` (who, when, override note, files) | `pipeline.approve` |
+| Run logs | `output/followup_logs/run_<time>.log` (git-ignored) | `followup/__main__.py` |
 
 ### `followup/transcript.py`: step 1, transcript
 
@@ -775,3 +777,30 @@ Helpers: `normalize` / `quote_found` (typography-proof, "…" may skip words), `
 
 **Tests:** `tests/test_followup_render.py` (11, real headless browser, temp folders): the kit JSON fits and makes 1 page; too much text → error naming the sections and 2 pages; 4 → 5 → 7 open questions = OK → warning → error; no logo → name chip; a full run writes every file; email.txt = kit text; email.eml has plain + HTML bold + the PDF; the .ics has 18 March 15:00–16:00; no .ics without a verified date.
 
+### `followup/pipeline.py` + `followup/__main__.py`: step 9, pipeline + CLI
+
+**What:** runs steps 1–8 in order and stops early when the AE has to act. If the page doesn't fit, it asks the writer once to shorten, then re-checks. `approve()` is the gate before sending. The CLI is a thin shell around both.
+**Where:** CLI / app → **pipeline** → transcript … render
+
+| Function | Input | Output | What it does | Called by |
+|---|---|---|---|---|
+| `today_for` | resolved, today | date | "today" = given date, else call date + 1 (ASSUMPTION) | `run` |
+| `layout_feedback` | render checks | text / None | turns a red layout check into an instruction for the writer ("make every field ~25% shorter …") | `run` |
+| `run` | transcript text, domain, cfg, playbook, client, llm, ae_input, today, attempt, folder | state dict: `stage` (problem / form / draft), message, written, checks, blocking, warnings, files | the whole flow | CLI, app, tests |
+| `approve` | state, override note | state with stage "approved" or a message | blocked while `blocking` is non-empty, unless a note is given; writes `approval.json` | CLI, app |
+| `parse_args` / `ae_input` (CLI) | argv | options / AE form dict | `--today`, `--call-date`, `--ae`, `--language`, `--framework` fill the "AE form" from the command line | `main` |
+| `report` (CLI) | state | printed summary | stage, files, OK/ERR/WARN checks, blockers | `main` |
+| `main` (CLI) | argv | exit code | logging, clients, `run`, optional `approve`; 0 = draft/approved, 1 = problem, 2 = form | `python -m followup` |
+
+**Data flow:** `transcript.run → extract.run → company.run → fields.resolve → (form?) → dates.run → [write.run → checks.run → render.run → layout_feedback] ×(1 + shorten_retries) → state → approve`
+
+**Non-obvious lines**
+- the write loop: `feedback` goes into the writer's input, so the shortened draft gets its own cache key and the original stays cached.
+- `stage == "form"`: the writer never runs with a missing required field (call date, AE, recipients…); the CLI exits with 2 so a script can tell.
+- `approve()` refuses without a note while any check is red or a `[AE to confirm: …]` remains; with a note it records `overridden: true`.
+
+**Live changes:** number of automatic rewrites → `config.yaml followup.shorten_retries` · the "today" rule → `today_for` · new CLI option → `parse_args` + `ae_input`.
+
+**Tests:** `tests/test_followup_pipeline.py` (10, fake Claude + fake vendor): Brandtwerk end to end; rerun = 0 calls; unusable transcript; missing call date → form, then AE input → draft; overflow → 2 writes with feedback; approve blocked, then allowed with a note; `layout_feedback`; CLI draft (exit 0) and form (exit 2).
+
+**Real run:** `python -m followup --transcript data/call_transcript.md --company brandtwerk-software.de` → 16 checks OK, "page is full" warning, 1 page, 119 words, $0.106; second run 0 API + 0 Claude calls.

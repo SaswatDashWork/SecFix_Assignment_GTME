@@ -349,7 +349,7 @@ def keep_as_question(text: str, ae_first: str, language: str, playbook: dict) ->
 # --- Entry point ------------------------------------------------------------------------------
 
 def run(brief: Extraction, resolved: dict, dated: dict, company: dict | None, llm: dict,
-        cfg: dict, playbook: dict, attempt: int = 0) -> dict:
+        cfg: dict, playbook: dict, attempt: int = 0, feedback: str | None = None) -> dict:
     """Write the email and the one-pager for one call.
 
     Args:
@@ -358,6 +358,8 @@ def run(brief: Extraction, resolved: dict, dated: dict, company: dict | None, ll
         cfg, playbook: the config and playbook.yaml.
         attempt: 0 normally; "Regenerate" in the app passes 1, 2, … for a fresh draft
             (part of the cache key, so the same attempt again costs 0 calls).
+        feedback: what was wrong with the last draft, e.g. "the one-pager is 57 px too tall";
+            pipeline.py passes it for the automatic "shorten" retry (also part of the cache key).
     Returns:
         {"email", "onepager", "draft", "facts", "problems", "problem", "cached", "cost"}.
     Example: run(…)["email"]["subject"] -> "Brandtwerk Software × Secfix: summary and next steps"
@@ -375,6 +377,8 @@ def run(brief: Extraction, resolved: dict, dated: dict, company: dict | None, ll
     settings, conn = llm["settings"], llm["conn"]
     instructions = load_instructions(ctx["language"])
     user_text = "facts:\n" + json.dumps(facts, ensure_ascii=False, indent=1)
+    if feedback:
+        user_text += "\n\nfeedback on the last draft (fix this):\n" + feedback
     key = cache_key(TASK, settings["model"], instructions, {"user": user_text, "attempt": attempt})
     cached = db.load_cached(conn, key, NEVER_EXPIRES)
     if cached:

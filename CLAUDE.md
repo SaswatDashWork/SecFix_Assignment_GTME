@@ -355,7 +355,7 @@ Each test checks the format is normalized, the missing fields land at the right 
 
 **Not doing:** web research. The companies are fictional, and the brief allows only call or our data. It goes in the README as "build next", for real customers, as an AE-only context panel with sources.
 
-**CLI (for tests and the submitted output):** `python -m followup --transcript data/call_transcript.md --company brandtwerk-software.de [--approve]`.
+**CLI (for tests and the submitted output):** `python -m followup --transcript data/call_transcript.md --company brandtwerk-software.de [--approve [--override "note"]]`, plus `--today`, `--call-date`, `--ae`, `--language`, `--framework`, `--regenerate N` to fill the AE form from the command line. As built (`followup/pipeline.py`): `run()` returns a state with `stage` problem / form / draft; `approve()` writes `output/<company>/approval.json` and is blocked by red checks or open markers unless a note is given. Exit codes 0 / 1 (problem) / 2 (form). "today" = call date + 1 unless `--today` (ASSUMPTION). Run logs go to `output/followup_logs/` (git-ignored).
 
 **Tests (mocked LLM and API):**
 - the Brandtwerk golden case: recipients, TISAX AL2, Thu 12 March 10:00, the three markers, no internal items

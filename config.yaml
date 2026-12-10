@@ -512,6 +512,10 @@ followup:
   # Only a warning for the AE; the code checks stay the gate. ~$0.03 per draft, cached.
   leak_review: true               # LIVE CHANGE: false to skip the extra Claude call
 
+  # pipeline.py: when the one-pager doesn't fit the page (red layout check), ask the writer this many
+  # times to shorten it, telling it what overflowed. Each retry is one Claude call (~$0.09), cached.
+  shorten_retries: 1              # LIVE CHANGE: 0 = never retry automatically (the AE shortens by hand)
+
   # The Secfix AEs: the call gives the name, this gives the email for the one-pager footer.
   # ASSUMPTION (README): fictional addresses; the kit has no AE emails. LIVE CHANGE: add an AE here.
   ae_directory:

@@ -15,6 +15,7 @@ __pycache__/
 
 # Run logs (the output CSVs, email and PDF ARE committed; the brief requires them)
 output/*.log
+output/followup_logs/
 
 # --limit test runs (throwaway history + CSVs)
 output/limit_run/

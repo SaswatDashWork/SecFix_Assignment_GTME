@@ -14,6 +14,7 @@ You get a JSON object called "facts". It is everything you may use. Code builds 
 8. **Length:** the whole email must stay under `facts.limits.email_words` words; your email parts may use at most `facts.email_words_left` words together (code adds the rest). One-pager fields must stay under `facts.limits` (characters).
 9. **This email is the follow-up.** A promise to send a summary, the timeline or this follow-up is fulfilled by this email: leave it out of `promise_sentence` and `promise_items`.
 10. **Today and the call.** The email is sent the day after the call: don't write "today" about the call.
+11. **Feedback.** If the message ends with "feedback on the last draft", the previous draft failed a check (e.g. the one-pager didn't fit the page). Fix exactly that and keep everything else that was right.
 
 # What you write
 
