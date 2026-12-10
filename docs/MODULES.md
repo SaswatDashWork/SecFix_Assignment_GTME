@@ -581,3 +581,34 @@ Matching is **whole words** (`\b`): "cto" must not match "director".
 **Live changes:** make a field required / marker / optional → `config.yaml: followup.fields` (one line) · marker wording → `followup.marker_labels` · add an AE → `followup.ae_directory`.
 
 **Tests:** `tests/test_followup_fields.py`: 5 calls, driven by `tests/fixtures/expected/*.yaml`. Covered: German marker wording, a level changed in config, an unknown AE, a missing email, no company yet, the vendor filling a gap, name matching (title, umlaut, unique / ambiguous first name), and the Data used rows.
+
+### `followup/dates.py`: step 4, dates
+
+**What:** checks every date Claude resolved against its own words and the calendar, writes dates in the kit's two formats (EN/DE), and computes the timeline frame the writer builds on. A date that fails becomes `[AE to confirm: …]`.
+**Where:** `extract → fields → dates → company → write → checks → render`
+
+| Function | Input | Output | What it does | Called by |
+|---|---|---|---|---|
+| `day_numbers` | text | {12} | "the 12th", "den 17.", "3 March", "March 12" | `verify_date` |
+| `times_in` | text | {"10:00"} | "10:00", "10 Uhr", "2 pm" | `verify_date` |
+| `verify_date` | ResolvedDate, call date | problems | weekday, day, month, Q, KW, year, ISO date, time, after the call | `run` |
+| `format_long` | date, time, lang | "Thursday, 12 March, 10:00" / "Dienstag, 17. März, um 10:00 Uhr" | email format | `run` |
+| `format_short` | date, time, lang | "Thu, 12 March, 10:00" / "Di, 17. März, 10:00" | one-pager format | `run` |
+| `add_months` | date, n | date | month maths, 30 June − 4 → 28 Feb | `timeline_frame` |
+| `deadline_label` | date, phrase, lang | "June" / "End of Q3" | last timeline label | `timeline_frame` |
+| `timeline_frame` | today, deadline, AE statements, playbook months, lang | frame dict | kickoff, prep window, kickoff needed by, tight | `run` |
+| `label_months` | "April–June" | (4, 6) / None | parses a timeline label | `check_timeline_labels` |
+| `check_timeline_labels` | items, frame | problems | 3–5 items, months only, in order, by the deadline | write, checks |
+| `run` | resolved fields, today, playbook, cfg | {call_date, today, next_step, deadline, frame} | entry point | pipeline, app |
+
+**Data flow:** `run → verify_date(next_step) → format_long/short or marker → verify_date(deadline) → drop unverified start points → timeline_frame`
+
+**Non-obvious lines**
+- `DE_DAY_RE = r"\b(\d{1,2})\.(?!\d)"`: "den 17." is a day, but "30.000 €" and "10.30" aren't (`(?!\d)` = no digit may follow the dot).
+- `MONTH_RE` is case-sensitive: "March" is a month, "we march on" isn't.
+- `position = (month - today.month) % 12`: counts months from today, so a plan from November into February still sorts correctly.
+- `kickoff_needed_by` is set only when `prep_source != "playbook"` (CLAUDE.md: only when it follows from the AE's statements).
+
+**Live changes:** typical durations → `playbook.yaml frameworks.<name>.typical_prep_months` · date wording → `WEEKDAYS` / `MONTHS` / `format_long` / `format_short` · a new phrase to check → a regex + one line in `verify_date`.
+
+**Tests:** `tests/test_followup_dates.py` (35): the 12th-vs-5th trap; one failing case per calendar check; correct EN/DE dates pass; money isn't a day; kit formats EN/DE; both kit timelines pass the label check; out-of-order / past-deadline / full-date labels fail; Brandtwerk, FeinCore and minimal `run()`; a wrong next-step date becomes a marker.

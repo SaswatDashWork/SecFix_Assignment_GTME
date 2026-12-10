@@ -40,7 +40,8 @@ _Any assistant (Claude Code or Copilot) reads this first and updates it after ea
 - **Module 1 done: `followup/transcript.py`.** Any format → numbered turns `[T07] Name: text`. 6 transcripts tested (kit Brandtwerk, DE kit, Teams VTT, Speaker 1/2/3 + timestamps, plain paragraphs, minimal); expected counts checked with grep/awk, not with the code itself.
 - **Module 2 done: `followup/models.py`, `prompts/extract.md`, `extract.py`.** Real Claude runs (10 Dec, Opus 5.5, effort high): Brandtwerk $0.14, FeinCore $0.16, ~9k input tokens each; every quote found in its cited turn; all key facts right (TISAX AL2, 12 March 10:00, 30 June, Jira/price/reference; ISO 27001, 17 March 10:00, 30 Sep, KW 14 → 30 March, "Frau Kroker", all internal bait in `internal`). Rerun: 0 calls (cache). Total spent on prompt checks: $0.59.
 - **Module 3 done: `followup/fields.py`.** Every field gets value + source + status (ok / form / marker / omitted / playbook). Tested on 5 calls: Brandtwerk complete; FeinCore "rund 140" vs vendor 134 → note; VTT → call date in the AE form; Speaker 1/2/3 → names from the vendor, AE confirms; minimal → deadline + next step markers, stack left out, playbook timeline, 3 warnings.
-- **Next:** `followup/dates.py` (verify Claude's dates, kit date formats, timeline).
+- **Module 4 done: `followup/dates.py`** (+ `playbook.yaml` with typical durations, `common/config.load_playbook`). Claude's dates are checked against their own words (weekday, day number, month, quarter, KW, year, time, after the call); a failing date → `[AE to confirm: …]`. Kit formats EN/DE (long for the email, short for the one-pager). Timeline frame: kickoff, prep window, "kickoff needed by", deadline, tight. Both kit timelines pass the label check.
+- **Next:** `followup/company.py` (Task 1 DB read-only → vendor lookup fallback, logo, people for recipients).
 
 ## Decisions log (becomes the README "Decisions" section)
 
@@ -56,6 +57,8 @@ _Any assistant (Claude Code or Copilot) reads this first and updates it after ea
   4. The email doesn't say "today" about the call (it is sent the day after); `today` defaults to call date + 1.
   5. Vendor `last_funding` and `open_roles` are not customer-safe fields (our data, not what the customer told us; € amounts would also trip the leak check).
   6. Claude resolves date phrases; `dates.py` verifies weekday, day number and "after the call" ("next Thursday" said on Tue 3 March + "the 12th" → 12 March; 5 March fails).
+- **Timeline (10 Dec): the writer lays out the milestones, code checks them.** The two kit timelines don't follow one formula (Kleefeld "March / April–June / July / End of Q3", Medivio "April / April–Juli / August / September"), so `dates.py` gives Claude a verified frame (kickoff, prep months, ready earliest/latest, deadline, "kickoff needed by" only from the AE's own duration) and `check_timeline_labels` enforces months/ranges only, 3–5 items, in order, nothing after the deadline. ASSUMPTION: playbook typical prep months (ISO 27001 / TISAX AL2 3–4, SOC 2 5–6) are Secfix content used only when the AE gave no duration, labelled as typical.
+- **Date words that can't be checked** ("ten o'clock") are skipped rather than flagged; numbers like "30.000 €" or "10.30" are never read as a day (regex excludes a digit after the dot). Month names are matched case-sensitively so "may"/"march" as verbs don't count.
 
 - **Python 3.13, not 3.15.** 3.15 is very new and prebuilt packages (pillow, playwright) may be missing. 3.13 was already installed. Note: `python3` points to different versions in different shells (pyenv 3.11.9 vs Homebrew 3.15), so always create the venv with `python3.13` explicitly.
 - **Open questions → assumptions (9 Dec, CLAUDE.md §10), until Secfix answers:**

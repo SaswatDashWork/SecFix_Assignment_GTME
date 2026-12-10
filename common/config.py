@@ -36,3 +36,17 @@ def load_config(path: Path = DEFAULT_CONFIG) -> dict:
     # dict | dict = merge; the right side wins, so a hand-made alias can override.
     cfg["countries"] = official | cfg["country_aliases"]
     return cfg
+
+
+DEFAULT_PLAYBOOK = PROJECT_ROOT / "playbook.yaml"
+
+
+def load_playbook(path: Path = DEFAULT_PLAYBOOK) -> dict:
+    """Read playbook.yaml: Secfix's own content for Task 2 (phases, durations, wording, labels).
+
+    Kept apart from config.yaml because GTM ops edit it like copy, not like rules.
+    Example: load_playbook()["frameworks"]["TISAX AL2"]["typical_prep_months"] -> [3, 4]
+    Called by: followup/pipeline.py, followup/app.py; tests.
+    """
+    with open(path, encoding="utf-8") as f:
+        return yaml.safe_load(f)

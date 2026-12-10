@@ -1,0 +1,16 @@
+# Secfix playbook for the follow-up tool (Task 2): Secfix's own content, not customer facts.
+# GTM ops can edit this like copy; no code change needed. More sections are added with write.py
+# (phases and wording per framework, supported integrations, EN/DE labels, length limits).
+
+frameworks:
+  # typical_prep_months: kickoff → ready for the audit/assessment, used ONLY when the AE
+  # gave no duration in the call (the timeline is then labelled "typical, not discussed").
+  # ASSUMPTION (README): numbers to confirm with Secfix. 3–4 months is what the AE said
+  # for TISAX AL2 in the kit call ("for a company your size … three to four months").
+  ISO 27001:
+    typical_prep_months: [3, 4]
+  TISAX AL2:
+    typical_prep_months: [3, 4]
+  SOC 2:
+    # SOC 2 Type II adds an observation period of ~3 months after preparation.
+    typical_prep_months: [5, 6]
