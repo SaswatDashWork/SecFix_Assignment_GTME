@@ -1,0 +1,162 @@
+{
+ "speaker_map": [],
+ "formal_address": [],
+ "later_frameworks": [],
+ "promises": [
+  {
+   "what": "Check whether the evidence can be exported in the retail group's questionnaire format",
+   "kind": "check_other",
+   "turn": "T11",
+   "quote": "I'll check it with our product team"
+  },
+  {
+   "what": "Send a price range",
+   "kind": "price",
+   "turn": "T13",
+   "quote": "I'll send you a price range together with the summary."
+  }
+ ],
+ "open_questions": [],
+ "timeline_statements": [
+  {
+   "text": "About four months from kickoff until ready for the certification audit",
+   "min_months": 4,
+   "max_months": 4,
+   "anchor": "kickoff",
+   "turn": "T09",
+   "quote": "about four months from kickoff until you're ready for the certification audit"
+  }
+ ],
+ "internal": [],
+ "stack": [
+  {
+   "text": "Microsoft 365",
+   "turn": "T06",
+   "quote": "Microsoft 365"
+  },
+  {
+   "text": "Azure",
+   "turn": "T06",
+   "quote": "Azure for hosting"
+  },
+  {
+   "text": "GitHub",
+   "turn": "T06",
+   "quote": "GitHub for our code"
+  },
+  {
+   "text": "Intune",
+   "turn": "T06",
+   "quote": "Laptops are managed with Intune."
+  }
+ ],
+ "pains": [
+  {
+   "text": "Luigi also covers the helpdesk, so time is tight",
+   "turn": "T04",
+   "quote": "I'm also covering the helpdesk, so time is tight."
+  }
+ ],
+ "goals": [
+  {
+   "text": "Win the retail group's tender",
+   "turn": "T02",
+   "quote": "a large retail group invited us to a tender"
+  }
+ ],
+ "current_state": [
+  {
+   "text": "An IT handbook, no ISMS, no risk assessment",
+   "turn": "T04",
+   "quote": "We have an IT handbook, but no ISMS and no risk assessment."
+  }
+ ],
+ "decision_maker": {
+  "text": "The board wants to see the platform before signing",
+  "turn": "T14",
+  "quote": "Our board wants to see the platform before we sign anything."
+ },
+ "next_step": {
+  "what": "Demo with the board",
+  "who": [
+   "board",
+   "Augusta",
+   "Luigi",
+   "Lena"
+  ],
+  "when": {
+   "phrase": "Friday the 13th at 2 pm",
+   "date": null,
+   "time": "14:00",
+   "turn": "T15",
+   "quote": "Would Friday the 13th at 2 pm work?"
+  },
+  "invite_by": "Lena",
+  "turn": "T15",
+  "quote": "Then let's do a demo with your board."
+ },
+ "deadline": {
+  "phrase": "by the end of Q3",
+  "date": null,
+  "time": null,
+  "turn": "T02",
+  "quote": "They want the certificate by the end of Q3."
+ },
+ "trigger": {
+  "text": "A large retail group requires ISO 27001 in a tender",
+  "turn": "T02",
+  "quote": "a large retail group invited us to a tender, and ISO 27001 is a hard requirement"
+ },
+ "location": {
+  "text": "Luzern",
+  "turn": "T02",
+  "quote": "We're based in Luzern"
+ },
+ "employees": {
+  "text": "38 people",
+  "turn": "T02",
+  "quote": "we're 38 people"
+ },
+ "what_they_do": {
+  "text": "SaaS platform for media asset management",
+  "turn": "T02",
+  "quote": "a SaaS platform for media asset management"
+ },
+ "is_sales_call": true,
+ "not_sales_reason": null,
+ "language": "en",
+ "company": {
+  "text": "KesselWave",
+  "turn": "T02",
+  "quote": "KesselWave builds a SaaS platform for media asset management"
+ },
+ "call_date": null,
+ "ae": {
+  "name": "Lena Vogt",
+  "title": null,
+  "side": "secfix",
+  "turn": "T01",
+  "quote": "Lena Vogt"
+ },
+ "attendees": [
+  {
+   "name": "Augusta Müller",
+   "title": null,
+   "side": "customer",
+   "turn": "T02",
+   "quote": "Augusta Müller"
+  },
+  {
+   "name": "Luigi Eigenwillig",
+   "title": null,
+   "side": "customer",
+   "turn": "T04",
+   "quote": "Luigi Eigenwillig"
+  }
+ ],
+ "framework": {
+  "name": "ISO 27001",
+  "turn": "T02",
+  "quote": "ISO 27001 is a hard requirement"
+ }
+}

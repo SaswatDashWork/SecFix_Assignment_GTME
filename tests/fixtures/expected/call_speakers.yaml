@@ -14,8 +14,12 @@ expected:
   call_date: 2026-03-09           # "this Monday, the 9th of March" + export line
   speaker_map:                    # proposed by Claude with evidence, confirmed by the AE
     Speaker 1: {name: Jonas Hartmann, side: secfix, evidence: "I'm Jonas Hartmann, account executive at Secfix"}
-    Speaker 2: {name: Torben Jähn, side: customer, evidence: "I'm Torben, co-founder and CEO of NetForge"}
-    Speaker 3: {name: Irmtrud Bolzmann, side: customer, evidence: "Irmtrud, who leads our IT"}
+    Speaker 2: {name: Torben, side: customer, evidence: "I'm Torben, co-founder and CEO of NetForge"}
+    Speaker 3: {name: Irmtrud, side: customer, evidence: "Irmtrud, who leads our IT"}
+  # The call only says first names; the vendor people match adds the last names + emails
+  # (unique first name at netforgesolutions.cloud). Claude must not invent them.
+  recipients: [Torben Jähn, Irmtrud Bolzmann]
+  recipients_need_confirmation: true   # generic labels → the AE confirms who is who
   framework: SOC 2
   deadline: {phrase: November}
   next_step: {date: 2026-03-17, time: "09:00"}

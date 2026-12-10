@@ -26,7 +26,9 @@ from followup.models import Extraction
 
 CFG = load_config()
 FIXTURES = PROJECT_ROOT / "tests" / "fixtures"
-CASES = {"brandtwerk": PROJECT_ROOT / "data" / "call_transcript.md", "feincore": FIXTURES / "call_de.md"}
+CASES = {"brandtwerk": PROJECT_ROOT / "data" / "call_transcript.md", "feincore": FIXTURES / "call_de.md",
+         "minimal": FIXTURES / "call_minimal.md", "vtt": FIXTURES / "call_vtt.vtt",
+         "speakers": FIXTURES / "call_speakers.txt"}
 
 
 def brief_json(name: str) -> dict:
@@ -106,9 +108,10 @@ def test_fixture_quotes_are_in_the_cited_turn(name: str) -> None:
     """Each quote in the mock Claude answers is copied word for word from the turn it cites
     (or the header): proves the test data invents nothing (the same check checks.py will run)."""
     tr = normalized(name)
-    turns = {t["id"]: t["text"] for t in tr["turns"]}
+    # Claude sees "[T07] Tobias: text", so a quote may include the speaker label.
+    turns = {t["id"]: f"{t['speaker']}: {t['text']}" if t["speaker"] else t["text"] for t in tr["turns"]}
     items = all_sourced(brief_json(name))
-    assert len(items) > 20
+    assert len(items) > 5
     for item in items:
         source = tr["header"] if item["turn"] == "header" else turns[item["turn"]]
         assert item["quote"] in source, (item["turn"], item["quote"])

@@ -324,7 +324,7 @@ Error messages in the app are written for a non-technical AE (what went wrong an
 | **Optional → omit + note** | Left out quietly; the app notes it for the AE | stack (the steps stay generic, from the playbook), later frameworks, decision maker, logo (company name instead), pains/goals beyond what was said (the email needs ≥2 "heard" bullets; with fewer facts it uses what exists and shows a warning, never invents) |
 
 Rules that apply everywhere:
-- **Never fill a gap by guessing.** The order is transcript → our data (Task 1 / vendor) → AE input → marker.
+- **Never fill a gap by guessing.** The order is transcript → our data (Task 1 / vendor) → AE input → marker. An AE entry in the form overrides the transcript (the form is pre-filled, so a change is a deliberate correction). Built in `followup/fields.py`; promises are not a field there: `write.py` turns each check-type promise into a marker.
 - **Timeline with no AE statement:** use the playbook's typical duration for that framework, labelled "typical timeline (not discussed in the call)", with a yellow warning for the AE. It's Secfix's own content, not a customer fact.
 - **No promises in the call:** email part 4 is dropped. The parts check accepts that when the extraction has 0 promises.
 - **Several frameworks:** the primary one is the framework tied to the trigger or deadline; the others go to "later". If that's unclear → required field.

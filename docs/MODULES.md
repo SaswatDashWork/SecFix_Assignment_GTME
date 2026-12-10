@@ -543,3 +543,41 @@ Matching is **whole words** (`\b`): "cto" must not match "director".
 **Live changes:** what to extract → `prompts/extract.md` (+ a field in `models.py` for something new) · model / effort / limit → `config.yaml: followup_llm` · AE messages → `extract.MESSAGES` · new promise type → `models.PromiseKind`.
 
 **Tests:** `tests/test_followup_extract.py` (fake client, fixtures `extract_brandtwerk.json` / `extract_feincore.json`): fixture quotes are in the cited turns; framework spelling enforced; header + turns sent, instructions cached, schema in the prompt; AE facts change the key; cached rerun = 0 calls; too long → no call; cut-off / refused / not-JSON / wrong-field → message, nothing cached; 401 / 400 / connection error → plain messages; empty transcript → no call; not a sales call → warning with the brief kept.
+
+### `followup/fields.py`: step 3, fields
+
+**What:** decides the value, source and status of every field the writer needs: from the AE's input, the call brief and our data (Task 1 / vendor). A gap is handled by the field's level in `config.yaml`. Nothing is guessed.
+**Where:** `transcript → extract → fields → dates → write → checks → render`
+
+| Function | Input | Output | What it does | Called by |
+|---|---|---|---|---|
+| `name_key` | name | key | strips Dr./Frau/…, lowercase, ä → ae | `match_person` |
+| `match_person` | name, people | person / None | full-name match; a first name alone only if unique | `resolve_recipients`, `find_ae` |
+| `number_in` | text | int / None | "rund 140 Leute" → 140 (for the vendor conflict note) | `resolve` |
+| `level_of` | field, cfg | required / important / optional | reads `followup.fields` | `entry` |
+| `marker` | field, language, cfg | "[AE to confirm: Frist]" | wording from `followup.marker_labels` | `entry` |
+| `entry` | field, value, source, … | record | a value → "ok"; missing → "form" / "marker" / "omitted" by level | `resolve` |
+| `find_ae` | name, cfg | {name, email} / None | AE directory lookup | `resolve` |
+| `resolve_recipients` | brief, company | recipients, note | attendees + vendor emails | `resolve` |
+| `resolve` | brief, company, AE input, cfg | {language, fields, warnings} | the entry point | pipeline, app |
+| `warnings` | brief, fields | sentences | thin "heard", no promises, typical timeline | `resolve` |
+| `required_missing` | resolved | field names | drives the AE form | pipeline, app |
+| `data_used_rows` / `display` | resolved | rows | the "Data used" panel | app |
+
+**Data flow:** `resolve → found{field: (value, source, note)} → AE input wins → entry() per field → speaker/email/timeline special cases → warnings`
+
+**Statuses:**
+- `ok`: has a value.
+- `form`: the AE must fill it in.
+- `marker`: shows "[AE to confirm: …]" and blocks Approve.
+- `omitted`: left out, with a note.
+- `playbook`: the typical timeline is used, with a warning.
+
+**Non-obvious lines**
+- `if value not in (None, [], "")`: an empty list (no stack) counts as missing, just like None.
+- `name = person["name"] if person and " " not in attendee.name.strip() else attendee.name`: keep the name as said ("Dr. Jana Kessler"), but use the vendor's full name when the call only gave a first name ("Torben" → "Torben Jähn").
+- `if brief.speaker_map and not (…speakers_confirmed…)`: with generic labels, the recipients are Claude's proposal, so the AE must confirm them before anything is written.
+
+**Live changes:** make a field required / marker / optional → `config.yaml: followup.fields` (one line) · marker wording → `followup.marker_labels` · add an AE → `followup.ae_directory`.
+
+**Tests:** `tests/test_followup_fields.py`: 5 calls, driven by `tests/fixtures/expected/*.yaml`. Covered: German marker wording, a level changed in config, an unknown AE, a missing email, no company yet, the vendor filling a gap, name matching (title, umlaut, unique / ambiguous first name), and the Data used rows.

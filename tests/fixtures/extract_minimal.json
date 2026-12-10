@@ -1,0 +1,95 @@
+{
+ "speaker_map": [],
+ "formal_address": [],
+ "later_frameworks": [],
+ "promises": [],
+ "open_questions": [],
+ "timeline_statements": [],
+ "internal": [
+  {
+   "kind": "budget",
+   "text": "No budget decided yet",
+   "turn": "T08",
+   "quote": "we haven't decided on a timeline or a budget yet"
+  }
+ ],
+ "stack": [],
+ "pains": [
+  {
+   "text": "Customers ask about information security; answered by email case by case",
+   "turn": "T04",
+   "quote": "Right now we answer their questions by email, case by case."
+  }
+ ],
+ "goals": [],
+ "current_state": [
+  {
+   "text": "Only a short IT policy",
+   "turn": "T06",
+   "quote": "Very little. A short IT policy, that's it."
+  }
+ ],
+ "decision_maker": {
+  "text": "Discusses with her co-founder first",
+  "turn": "T08",
+  "quote": "I need to discuss it with my co-founder first."
+ },
+ "next_step": null,
+ "deadline": null,
+ "trigger": {
+  "text": "Customers have started asking about information security",
+  "turn": "T02",
+  "quote": "A few of our customers have started asking about information security"
+ },
+ "location": {
+  "text": "Graz",
+  "turn": "T02",
+  "quote": "24 people in Graz"
+ },
+ "employees": {
+  "text": "24 people",
+  "turn": "T02",
+  "quote": "We're a small team, 24 people in Graz"
+ },
+ "what_they_do": {
+  "text": "Accounting software for tax advisors",
+  "turn": "T02",
+  "quote": "we build accounting software for tax advisors"
+ },
+ "is_sales_call": true,
+ "not_sales_reason": null,
+ "language": "en",
+ "company": {
+  "text": "Klarflow GmbH",
+  "turn": "header",
+  "quote": "Secfix × Klarflow GmbH"
+ },
+ "call_date": {
+  "phrase": "Thursday, 5 March 2026",
+  "date": "2026-03-05",
+  "time": "09:00",
+  "turn": "header",
+  "quote": "Thursday, 5 March 2026, 09:00–09:20 CET"
+ },
+ "ae": {
+  "name": "Lena Vogt",
+  "title": "Account Executive",
+  "side": "secfix",
+  "turn": "header",
+  "quote": "Lena Vogt (Account Executive)"
+ },
+ "attendees": [
+  {
+   "name": "Mirella Gnatz",
+   "title": "Managing Director",
+   "side": "customer",
+   "turn": "header",
+   "quote": "Mirella Gnatz (Managing Director)"
+  }
+ ],
+ "framework": {
+  "name": "ISO 27001",
+  "turn": "T02",
+  "quote": "what ISO 27001 would mean for a company like ours"
+ }
+}

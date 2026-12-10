@@ -488,6 +488,29 @@ followup:
   # CLAUDE.md "Not usable": under this many spoken words → plain message to the AE, no LLM call.
   min_words: 150                  # LIVE CHANGE: lower it to allow very short calls
 
+  # The Secfix AEs: the call gives the name, this gives the email for the one-pager footer.
+  # ASSUMPTION (README): fictional addresses; the kit has no AE emails. LIVE CHANGE: add an AE here.
+  ae_directory:
+    - {name: Lena Vogt, email: lena@secfix.example}
+    - {name: Jonas Hartmann, email: jonas@secfix.example}
+
+  # RULE (CLAUDE.md "Missing data: three levels"): what happens when a field is missing.
+  #   required  → the AE fills it in a small form (pre-filled); nothing is written until it's set
+  #   important → [AE to confirm: …] in the draft; Approve stays blocked until the AE resolves it
+  #   optional  → left out, with a note for the AE
+  # LIVE CHANGE: move a field between the lists (fields.py reads the level from here).
+  fields:
+    required: [call_date, language, ae, company, recipients, framework]
+    important: [deadline, next_step, location, employees]
+    optional: [stack, later_frameworks, decision_maker, logo, pains, goals, timeline]
+
+  # The words inside the marker per language, e.g. "[AE to confirm: deadline]" / "[AE to confirm: Frist]".
+  marker_labels:
+    deadline: {en: deadline, de: Frist}
+    next_step: {en: next step date and time, de: Termin für den nächsten Schritt}
+    location: {en: location, de: Standort}
+    employees: {en: number of employees, de: Mitarbeiterzahl}
+
 # Claude settings for Task 2 (read by common/llm.make_llm(cfg, conn, "followup_llm")).
 followup_llm:
   model: claude-opus-5-5          # LIVE CHANGE: e.g. claude-sonnet-5-5 to cut cost (~half the price)
