@@ -23,3 +23,6 @@ python-dotenv==1.2.4  # reads DATANEST_API_KEY from .env (imported as `dotenv`)
 # Optional Claude AI layer (added in step 11; only used with --ai)
 anthropic==2.18.0     # official Claude SDK: retries, structured output, web search tool
 pydantic==2.14.4      # checks that Claude's JSON answer has the right fields and types
+
+# Task 2 follow-up tool (added in module 8)
+pypdf==7.3.1          # counts the pages of the rendered one-pager (the "exactly 1 page" check)

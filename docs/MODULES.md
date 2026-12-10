@@ -480,6 +480,36 @@ Matching is **whole words** (`\b`): "cto" must not match "director".
 
 ## Task 2: follow-up tool (module maps)
 
+### Task 2 outline
+
+**Goal:** after any first call, any AE gets a ready-to-send email + one-pager PDF, reviews it and approves. Nothing invented, nothing internal, open points marked `[AE to confirm: …]`.
+**Commands (modules 9–10):** `python -m followup --transcript <file> --company <domain> [--approve]` · `streamlit run followup/app.py`.
+**How the steps connect, the data between them and the database:** [GUIDE.md sections 11, 12 and 14](GUIDE.md#11-how-the-functions-connect).
+
+| # | Step | File | Who | Input → output | Status |
+|---|---|---|---|---|---|
+| 1 | transcript | `followup/transcript.py` | code | any export → numbered turns `tr` | done |
+| 2 | extract | `followup/extract.py` (+ `models.py`, `prompts/extract.md`) | Claude | `tr` → call brief (`Extraction`), every fact with turn + quote | done |
+| 3 | fields | `followup/fields.py` | code | brief + company + AE input → `resolved` (value, source, status per field) | done |
+| 4 | dates | `followup/dates.py` | code | `resolved` → `dated` (verified dates, kit formats, timeline frame) | done |
+| 5 | company | `followup/company.py` | code + vendor | domain → customer-safe `company`, logo, people; `task1` panel | done |
+| 6 | write | `followup/write.py` (+ `playbook.yaml`, `prompts/write.md`) | Claude + code | everything → `written` (email + one-pager JSON) | done |
+| 7 | checks | `followup/checks.py` (+ `prompts/leak_review.md`) | code (+ optional Claude) | `written` → 16 checks, `blocking()` | done |
+| 8 | render | `followup/render.py` (kit `render.py` unchanged) | code | `written` → JSON, PDF, email.txt/.eml, .ics + 2 layout checks | done |
+| 9 | pipeline + CLI | `followup/pipeline.py`, `followup/__main__.py` | code | runs 1–8; one automatic "shorten" retry when the page overflows | next |
+| 10 | app | `followup/app.py` | code | the AE's review screen | todo |
+
+**Where Task 2 data lives**
+
+| What | Where | Written by |
+|---|---|---|
+| Transcripts | anywhere (`data/call_transcript.md`, `tests/fixtures/*`); pasted into the app | the AE |
+| Claude answers (brief, draft, leak review) | `output/gtm.sqlite → api_cache`, keys `llm:followup_*:<hash>` | `extract.py`, `write.py`, `checks.py` via `common/db.py` |
+| Vendor answers (lookup, people, logo) | `output/gtm.sqlite → api_cache`, keys `/v1/companies/…` | `common/api_client.py` |
+| Task 1 account (AE-only panel) | `output/gtm.sqlite → accounts` (read-only) | Task 1 `gtm/export.py` |
+| Secfix content | `playbook.yaml` | edited by hand |
+| Outputs | `output/<company>/` onepager.json/.pdf, email.txt/.eml, next_step.ics | `render.py` |
+
 ### `followup/transcript.py`: step 1, transcript
 
 **What:** turns any call export into numbered speaker turns (`[T07] Tobias: …`), the text Claude reads. Code fixes the shape only; Claude reads the content (header, names, dates) in the next step.
@@ -709,3 +739,39 @@ Helpers: `normalize` / `quote_found` (typography-proof, "…" may skip words), `
 **Live changes:** a new check → a `check_*` function + one line in `run()` · leak words → `config.yaml followup.leak_patterns` · limits → `playbook.yaml limits` · Claude review on/off → `followup.leak_review`.
 
 **Tests:** `tests/test_followup_checks.py` (42): good Brandtwerk (EN) and FeinCore (DE) drafts pass everything; one failing case per check, including the kit's internal bait in EN and DE (budget, other offers, revenue share, 45k, CertiFlow, a customer name, our notes, 40 Prozent, 30.000 €, Komplio, 38 Tsd.); framework misspellings; the Approve gate; leak review (finding = warning, cached, no internal → no call, failure = warning).
+
+### `followup/render.py`: step 8, render (+ the layout checks)
+
+**What:** writes every output file and checks that the one-pager really fits. The kit's `render.py` stays unchanged and makes the PDF (run as a command; it can't be imported because it renders on load). Our code fills the same template in a headless browser only to **measure** it.
+**Where:** `write → checks → render → review in the app`
+
+| Function | Input | Output | What it does | Called by |
+|---|---|---|---|---|
+| `folder_name` | "Brandtwerk Software" | "brandtwerk-software" | safe folder name | `run` |
+| `data_url` | file | "data:image/png;base64,…" | an image inside the HTML | `template_html` |
+| `template_html` | one-pager JSON | HTML | the kit template filled like the kit's render.py (base screenshot, same size) | `check_layout` |
+| `check_layout` | HTML | check | browser measures every section vs the footer and the page | `run` |
+| `render_pdf` | JSON path, PDF path | None / message | runs the kit's `render.py` with this same Python | `run` |
+| `check_one_page` | PDF | check | pypdf counts the pages | `run` |
+| `email_html` | body | HTML | `**bold**` → `<b>`, bullets → `<ul>`, text escaped | `write_email_files` |
+| `write_email_files` | email, AE, folder, PDF | [email.txt, email.eml] | the kit text + a real email with the PDF attached | `run` |
+| `write_ics` | dated next step, title, email, AE | next_step.ics / None | calendar invite (60 min) if the date was verified | `run` |
+| `run` | written, dated, folder | {folder, files, checks, problem} | entry point | pipeline, app |
+
+**Data flow:** `run → onepager.json → template_html → check_layout → render_pdf (kit) → check_one_page → write_email_files → write_ics`
+
+**The layout rule (measured on the kit's own page):** the kit puts the footer's bottom exactly on the 11 mm bottom margin.
+- a section overlapping the footer, or the footer pushed past the page edge → **error** (text hidden or on page 2); names the sections below the footer line;
+- footer pushed into the bottom margin, still on the page → **warning** ("the page is full", nothing lost);
+- otherwise OK. The kit example: OK. Real Brandtwerk draft: warning (30 px into the 42 px margin). First real FeinCore draft: error, 2 pages ("Nächste Schritte" and "Offene Fragen" cut off).
+
+**Non-obvious lines**
+- `box.top + el.scrollHeight` (in `LAYOUT_JS`): where a section's content *needs* to end, even if the fixed page squeezed its box.
+- `page.emulate_media(media="print")`: measure the print layout, the one the PDF uses.
+- `subprocess.run([sys.executable, …render.py…])`: `sys.executable` is this same `.venv` Python, so the kit script finds jinja2, pillow and playwright.
+- `"\r\n".join(lines)` in `write_ics`: the calendar format requires Windows line ends.
+
+**Live changes:** meeting length → `MEETING_MINUTES` · output folder → `OUTPUT_DIR` · text limits → `playbook.yaml limits`.
+
+**Tests:** `tests/test_followup_render.py` (11, real headless browser, temp folders): the kit JSON fits and makes 1 page; too much text → error naming the sections and 2 pages; 4 → 5 → 7 open questions = OK → warning → error; no logo → name chip; a full run writes every file; email.txt = kit text; email.eml has plain + HTML bold + the PDF; the .ics has 18 March 15:00–16:00; no .ics without a verified date.
+

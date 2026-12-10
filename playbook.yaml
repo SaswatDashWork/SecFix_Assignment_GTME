@@ -96,11 +96,12 @@ email:
     price_question: "Preisrahmen für Ihren Scope ({ae})"
 
 # Maximum lengths (characters, unless "words"). The one-pager is a fixed A4 with no overflow, so long
-# text would be cut off; checks.py also renders it and checks it fits on 1 page.
-# ASSUMPTION (README): English limits measured from the Kleefeld example with ~40% headroom; German +25%.
-# LIVE CHANGE: tighten or relax here.
+# text would be cut off; render.py also measures the real page (overflow + exactly 1 page).
+# Set just above the kit examples (measured 10 Dec: situation 152–162, why now 114–120, step text 69–136,
+# timeline 48–61, next step 49–61). The first limits (≈ +40%) let a real German draft spill onto page 2.
+# ASSUMPTION (README). LIVE CHANGE: tighten or relax here.
 limits:
-  en: {email_words: 150, situation: 230, why_now: 180, step_title: 30, step_text: 130, timeline_what: 60,
-       next_step_what: 90, open_question: 80}
-  de: {email_words: 150, situation: 290, why_now: 225, step_title: 32, step_text: 165, timeline_what: 75,
-       next_step_what: 110, open_question: 100}
+  en: {email_words: 150, situation: 190, why_now: 150, step_title: 30, step_text: 110, timeline_what: 55,
+       next_step_what: 75, open_question: 60}
+  de: {email_words: 150, situation: 200, why_now: 170, step_title: 32, step_text: 140, timeline_what: 65,
+       next_step_what: 85, open_question: 70}

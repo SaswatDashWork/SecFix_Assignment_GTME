@@ -185,7 +185,7 @@ def test_onepager_section_and_length() -> None:
     page["situation"] = page["situation"] * 3
     page["deadline"] = "by end of June"
     found = failing(c)
-    assert "situation has" in found["onepager_lengths"] and "(max 230)" in found["onepager_lengths"]
+    assert "situation has" in found["onepager_lengths"] and "(max 190)" in found["onepager_lengths"]
     assert "starts with by/bis" in found["onepager_sections"]
 
 
