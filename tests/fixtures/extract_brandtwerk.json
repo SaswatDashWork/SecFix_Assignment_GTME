@@ -1,0 +1,237 @@
+{
+ "is_sales_call": true,
+ "not_sales_reason": null,
+ "language": "en",
+ "company": {
+  "text": "Brandtwerk Software GmbH",
+  "turn": "header",
+  "quote": "Secfix × Brandtwerk Software GmbH"
+ },
+ "call_date": {
+  "phrase": "Tuesday, 3 March 2026",
+  "date": "2026-03-03",
+  "time": "14:00",
+  "turn": "header",
+  "quote": "Tuesday, 3 March 2026, 14:00–14:32 CET"
+ },
+ "ae": {
+  "name": "Lena Vogt",
+  "title": "Account Executive",
+  "side": "secfix",
+  "turn": "header",
+  "quote": "Lena Vogt (Account Executive)"
+ },
+ "attendees": [
+  {
+   "name": "Dr. Jana Kessler",
+   "title": "CTO",
+   "side": "customer",
+   "turn": "header",
+   "quote": "Dr. Jana Kessler (CTO)"
+  },
+  {
+   "name": "Tobias Wendt",
+   "title": "Head of IT",
+   "side": "customer",
+   "turn": "header",
+   "quote": "Tobias Wendt (Head of IT)"
+  }
+ ],
+ "speaker_map": [],
+ "formal_address": [],
+ "what_they_do": {
+  "text": "Software for vehicle diagnostics and test benches",
+  "turn": "T04",
+  "quote": "We build software for vehicle diagnostics and test benches"
+ },
+ "location": {
+  "text": "Ingolstadt",
+  "turn": "T04",
+  "quote": "We're based in Ingolstadt"
+ },
+ "employees": {
+  "text": "around 85 people",
+  "turn": "T04",
+  "quote": "We're around 85 people now"
+ },
+ "current_state": [
+  {
+   "text": "Some policies from 2021, mostly in Confluence, partly outdated",
+   "turn": "T11",
+   "quote": "We have some policies from 2021, when a customer asked for them. Mostly in Confluence, partly outdated."
+  },
+  {
+   "text": "No risk register; some things tracked in Excel",
+   "turn": "T11",
+   "quote": "A risk register, no. We track some things in Excel."
+  }
+ ],
+ "pains": [
+  {
+   "text": "Security questionnaires from enterprise prospects take a lot of time",
+   "turn": "T08",
+   "quote": "two enterprise prospects sent us security questionnaires in the last months"
+  },
+  {
+   "text": "Tobias spent almost two weeks on one questionnaire while also doing helpdesk and Microsoft administration",
+   "turn": "T09",
+   "quote": "Two weeks I didn't have. I'm also doing helpdesk and all the Microsoft stuff"
+  }
+ ],
+ "goals": [
+  {
+   "text": "Keep the framework contract with their biggest customer",
+   "turn": "T06",
+   "quote": "If we don't have it, they can't extend the contract."
+  }
+ ],
+ "stack": [
+  {
+   "text": "Microsoft 365",
+   "turn": "T13",
+   "quote": "Microsoft 365"
+  },
+  {
+   "text": "Azure",
+   "turn": "T13",
+   "quote": "Azure for hosting"
+  },
+  {
+   "text": "Entra ID",
+   "turn": "T13",
+   "quote": "Entra ID for identities"
+  },
+  {
+   "text": "Jira",
+   "turn": "T13",
+   "quote": "Jira and Confluence for development"
+  },
+  {
+   "text": "Confluence",
+   "turn": "T13",
+   "quote": "Jira and Confluence for development"
+  },
+  {
+   "text": "Intune",
+   "turn": "T13",
+   "quote": "managed with Intune"
+  }
+ ],
+ "framework": {
+  "name": "TISAX AL2",
+  "turn": "T06",
+  "quote": "we need TISAX, assessment level 2, by the end of June"
+ },
+ "later_frameworks": [
+  {
+   "name": "ISO 27001",
+   "turn": "T17",
+   "quote": "ISO 27001 probably next year"
+  }
+ ],
+ "trigger": {
+  "text": "Their biggest customer, a car manufacturer, requires TISAX AL2 for the new framework contract",
+  "turn": "T06",
+  "quote": "Our biggest customer, the car manufacturer, told us that for the new framework contract we need TISAX, assessment level 2"
+ },
+ "deadline": {
+  "phrase": "by the end of June",
+  "date": "2026-06-30",
+  "time": null,
+  "turn": "T06",
+  "quote": "by the end of June"
+ },
+ "next_step": {
+  "what": "Demo with the CEO, deeper into the TISAX part",
+  "who": [
+   "Michael Brandt (CEO)",
+   "Jana",
+   "Tobias",
+   "Lena"
+  ],
+  "when": {
+   "phrase": "next Thursday … Thursday the 12th, ten o'clock",
+   "date": "2026-03-12",
+   "time": "10:00",
+   "turn": "T34",
+   "quote": "Thursday the 12th, ten o'clock works for me"
+  },
+  "invite_by": "Lena",
+  "turn": "T33",
+  "quote": "I suggest a demo with Michael, where I go deeper into the TISAX part"
+ },
+ "promises": [
+  {
+   "what": "Check whether Secfix integrates with Jira",
+   "kind": "integration",
+   "turn": "T20",
+   "quote": "I'll check with our product team and put it in the follow-up."
+  },
+  {
+   "what": "Send a price range",
+   "kind": "price",
+   "turn": "T27",
+   "quote": "I'll include a price range in the follow-up."
+  },
+  {
+   "what": "Find an automotive customer for a short reference call",
+   "kind": "reference",
+   "turn": "T31",
+   "quote": "I'll check who could do a short reference call with you and come back to you."
+  },
+  {
+   "what": "Send a follow-up with summary and timeline",
+   "kind": "send_material",
+   "turn": "T36",
+   "quote": "I'll send you a follow-up today or tomorrow with a short summary, the timeline"
+  }
+ ],
+ "open_questions": [
+  {
+   "text": "Scope: number of locations and whether prototype protection is in scope",
+   "turn": "T27",
+   "quote": "how many locations and whether prototype protection is in scope"
+  }
+ ],
+ "timeline_statements": [
+  {
+   "text": "Three to four months from the kickoff until ready for the assessment",
+   "min_months": 3,
+   "max_months": 4,
+   "anchor": "kickoff",
+   "turn": "T23",
+   "quote": "three to four months until you're ready for the assessment"
+  }
+ ],
+ "decision_maker": {
+  "text": "CEO Michael Brandt signs",
+  "turn": "T30",
+  "quote": "Our CEO, Michael Brandt. He signs."
+ },
+ "internal": [
+  {
+   "kind": "revenue_share",
+   "text": "The contract is roughly a third of their revenue",
+   "turn": "T06",
+   "quote": "That's roughly a third of our revenue."
+  },
+  {
+   "kind": "money",
+   "text": "Consultancy quote of about €45k for six months",
+   "turn": "T15",
+   "quote": "Around forty-five thousand euros and they said six months"
+  },
+  {
+   "kind": "competitor",
+   "text": "Had a demo with CertiFlow; felt focused on SOC 2 and the US",
+   "turn": "T15",
+   "quote": "we had a demo with CertiFlow. Nice tool, but it felt very focused on SOC 2 and the US"
+  },
+  {
+   "kind": "budget",
+   "text": "Budget approved for this year; consultancy quote is their reference point",
+   "turn": "T28",
+   "quote": "we have budget approved for this year. The consultancy quote is our reference point."
+  }
+ ]
+}

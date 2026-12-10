@@ -511,3 +511,35 @@ Matching is **whole words** (`\b`): "cto" must not match "director".
 **Live changes:** minimum length → `config.yaml: followup.min_words` · a new recorder format → a pattern + a branch in `detect_format()` / `normalize()` · more placeholder labels → `GENERIC_LABEL`.
 
 **Tests:** `tests/test_followup_transcript.py` + fixtures `tests/fixtures/call_*.{md,vtt,txt}` with `expected/*.yaml` (counts checked with grep/awk, not with this code): every format, sequential ids, VTT joining + start time, SRT commas + `Name:` cues, speech before a timing line kept, `[10:02]` stamps, continuation lines, colon-in-sentence stays prose, single block → lines, `\r\n` + nbsp, T100, generic labels, empty/short messages.
+
+### `followup/models.py` + `followup/prompts/extract.md` + `followup/extract.py`: step 2, extract (LLM call 1)
+
+**What:** Claude reads the numbered transcript and writes the **call brief**: header facts, situation, framework, deadline, next step, promises, open questions, timeline statements, and a separate `internal` list (budget, money, revenue share, competitors). **Every item has `turn` + an exact `quote`.**
+**Where:** `transcript → extract → fields → dates → company → write → checks → render`
+
+| Function / file | Input | Output | What it does | Called by |
+|---|---|---|---|---|
+| `models.Extraction` (+ Fact, Person, ResolvedDate, Promise, NextStep, TimelineStatement, InternalItem, Framework) | – | the brief's shape | pydantic: fields, types, allowed values (frameworks only "ISO 27001" / "TISAX AL2" / "SOC 2") | extract, later steps |
+| `prompts/extract.md` | – | instructions | rules: exact quotes, never guess, field guide, date rules, two invented examples | `load_instructions` |
+| `load_instructions` | – | text | the prompt file + the JSON schema from `models.py` | `run` |
+| `build_user_message` | transcript dict, AE facts | text | header + numbered turns (+ facts the AE confirmed) | `run` |
+| `request_args` | settings, instructions, text | dict | model, system (marked for prompt caching), messages | `run` |
+| `ask_claude` | llm, args | (brief, message, cost, tokens) | `count_tokens` → limit check → one call → JSON → pydantic; every error → a plain AE message | `run` |
+| `run` | transcript dict, llm, AE facts | {brief, problem, cached, tokens, cost} | SQLite cache first (rerun = 0 calls), else `ask_claude`, then save | pipeline, app |
+
+**Data flow:** `run → build_user_message → cache_key → load_cached? → ask_claude (count_tokens → messages.create → parse_json_text) → save_cached`
+
+**Non-obvious lines**
+- `cache_key(TASK, model, instructions, {"user": user_text})`: a hash of everything that changes the answer. Same transcript + prompt + model → same key → the cached brief, 0 calls. Edit the prompt and every brief is made fresh once.
+- `"cache_control": {"type": "ephemeral"}`: a different cache, on Anthropic's side. The long instructions are kept for a few minutes, so a second call soon after (e.g. after the AE entered the call date) pays ~10% for them.
+- `count_tokens(...)`: a free API call that measures the request; above `single_pass_max_tokens` the AE gets a message and nothing is paid.
+- `"".join(block.text for block in response.content if block.type == "text")`: Opus 5.5 always thinks first; the answer is in the text block(s) after the thinking block.
+- `import datetime as dt`: a field is called `date`, which would hide the `date` type inside the class.
+
+**Why not the API's structured output:** the first real call failed with `400 The compiled grammar is too large`, because the schema is too big for it. Validating the JSON with pydantic in code is just as strict: invalid → rejected, never half-used.
+
+**Real results (10 Dec):** about 9k input tokens and $0.14–0.16 per call. Every quote matched its turn. Brandtwerk and FeinCore facts all right, including KW 14 → 30 March.
+
+**Live changes:** what to extract → `prompts/extract.md` (+ a field in `models.py` for something new) · model / effort / limit → `config.yaml: followup_llm` · AE messages → `extract.MESSAGES` · new promise type → `models.PromiseKind`.
+
+**Tests:** `tests/test_followup_extract.py` (fake client, fixtures `extract_brandtwerk.json` / `extract_feincore.json`): fixture quotes are in the cited turns; framework spelling enforced; header + turns sent, instructions cached, schema in the prompt; AE facts change the key; cached rerun = 0 calls; too long → no call; cut-off / refused / not-JSON / wrong-field → message, nothing cached; 401 / 400 / connection error → plain messages; empty transcript → no call; not a sales call → warning with the brief kept.

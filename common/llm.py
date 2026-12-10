@@ -43,19 +43,21 @@ NEVER_EXPIRES = 3650          # days: an AI answer for the same input stays vali
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
 
-def make_llm(cfg: dict, conn: sqlite3.Connection) -> dict:
+def make_llm(cfg: dict, conn: sqlite3.Connection, section: str = "ai") -> dict:
     """Create the Claude client and the run's counters.
 
     Args:
-        cfg: the loaded config (uses the `ai` section).
+        cfg: the loaded config.
         conn: the pipeline's SQLite connection (answers are cached in api_cache).
+        section: which config block holds the settings: "ai" (Task 1) or
+            "followup_llm" (Task 2), so each task can use its own model and limits.
     Returns:
         A dict: settings, client, conn, counts (Counter), cost (USD), stopped (bool).
     Example: make_llm(cfg, client["conn"])["settings"]["model"] -> "claude-opus-5-5"
-    Called by: gtm/accounts.py, only when --ai is on.
+    Called by: gtm/accounts.py (only with --ai), followup/extract.py.
     """
     load_dotenv(PROJECT_ROOT / ".env")   # puts ANTHROPIC_API_KEY (if set) into the environment
-    settings = cfg["ai"]
+    settings = cfg[section]
     # The zero-argument client finds ANTHROPIC_API_KEY or an `ant auth login` profile.
     client = anthropic.Anthropic(max_retries=settings["max_retries"], timeout=settings["timeout_seconds"])
     return {"settings": settings, "client": client, "conn": conn,
@@ -107,14 +109,21 @@ def parse_json_text(text: str, schema: type[BaseModel]) -> BaseModel | None:
     """Validate a JSON object written as plain text (used with web search).
 
     Example: parse_json_text('Here: {"results": []}', Batch) -> Batch(results=[])
-    Edge cases: no JSON or wrong fields → None.
-    Called by: ask_batch() (web search can't use structured output: its citations clash).
+    Edge cases: no JSON or wrong fields → None, with a log line naming the first wrong field.
+    Called by: ask_batch() (web search can't use structured output: its citations clash),
+        followup/extract.py (the brief schema is too big for structured output's grammar).
     """
     # Regex: from the first "{" to the last "}" (DOTALL lets "." cross line breaks).
     match = re.search(r"\{.*\}", text, re.DOTALL)
+    if not match:
+        log.warning("answer has no JSON object")
+        return None
     try:
-        return schema.model_validate_json(match.group(0)) if match else None
-    except ValidationError:
+        return schema.model_validate_json(match.group(0))
+    except ValidationError as error:
+        first = error.errors()[0]
+        log.warning("answer doesn't match %s (%d errors), first: %s at %s", schema.__name__,
+                    error.error_count(), first["msg"], ".".join(map(str, first["loc"])))
         return None
 
 

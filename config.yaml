@@ -487,3 +487,18 @@ ai:
 followup:
   # CLAUDE.md "Not usable": under this many spoken words → plain message to the AE, no LLM call.
   min_words: 150                  # LIVE CHANGE: lower it to allow very short calls
+
+# Claude settings for Task 2 (read by common/llm.make_llm(cfg, conn, "followup_llm")).
+followup_llm:
+  model: claude-opus-5-5          # LIVE CHANGE: e.g. claude-sonnet-5-5 to cut cost (~half the price)
+  effort: high                    # extraction must not miss facts: thorough reading is worth it
+  max_tokens: 16000               # per request (thinking + answer); hit it → plain message, never a partial brief
+  max_retries: 4                  # the SDK retries 429 / 5xx / timeouts itself, with backoff
+  timeout_seconds: 300
+  # RULE (CLAUDE.md, single pass): above this, the AE gets a plain message and no call is made.
+  # Claude Opus 5.5 reads 1M tokens; a 2-hour call is ~20k. Chunking → README "build next".
+  single_pass_max_tokens: 150000
+  # USD per 1M tokens (claude-api docs, Nov 2026), used for the cost line in the log.
+  price_input_per_mtok: 4.0
+  price_output_per_mtok: 20.0
+  price_per_search_usd: 0.0       # Task 2 never searches the web

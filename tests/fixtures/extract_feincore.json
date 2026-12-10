@@ -1,0 +1,241 @@
+{
+ "is_sales_call": true,
+ "not_sales_reason": null,
+ "language": "de",
+ "company": {
+  "text": "FeinCore GmbH",
+  "turn": "header",
+  "quote": "Secfix × FeinCore GmbH"
+ },
+ "call_date": {
+  "phrase": "Mittwoch, 11. März 2026",
+  "date": "2026-03-11",
+  "time": "10:00",
+  "turn": "header",
+  "quote": "Mittwoch, 11. März 2026, 10:00–10:34 MEZ"
+ },
+ "ae": {
+  "name": "Jonas Hartmann",
+  "title": "Account Executive",
+  "side": "secfix",
+  "turn": "header",
+  "quote": "Jonas Hartmann (Account Executive)"
+ },
+ "attendees": [
+  {
+   "name": "Elsa Kroker",
+   "title": "CTO",
+   "side": "customer",
+   "turn": "header",
+   "quote": "Elsa Kroker (CTO)"
+  },
+  {
+   "name": "Leni Rosemann",
+   "title": "Leiter IT",
+   "side": "customer",
+   "turn": "header",
+   "quote": "Leni Rosemann (Leiter IT)"
+  }
+ ],
+ "speaker_map": [],
+ "formal_address": [
+  {
+   "text": "Frau Kroker",
+   "turn": "T01",
+   "quote": "Guten Morgen Frau Kroker"
+  }
+ ],
+ "what_they_do": {
+  "text": "SaaS-Plattform für die digitale Rechnungsverarbeitung im Mittelstand",
+  "turn": "T04",
+  "quote": "entwickeln eine SaaS-Plattform für die digitale Rechnungsverarbeitung im Mittelstand"
+ },
+ "location": {
+  "text": "Innsbruck",
+  "turn": "T04",
+  "quote": "Wir sitzen in Innsbruck"
+ },
+ "employees": {
+  "text": "rund 140 Leute",
+  "turn": "T04",
+  "quote": "Wir sind inzwischen rund 140 Leute"
+ },
+ "current_state": [
+  {
+   "text": "Ein paar Richtlinien in Google Docs, nichts Zusammenhängendes",
+   "turn": "T11",
+   "quote": "Ein paar Richtlinien haben wir in Google Docs, aber nichts Zusammenhängendes."
+  },
+  {
+   "text": "Kein ISMS, keine Risikoanalyse",
+   "turn": "T11",
+   "quote": "Ein ISMS haben wir nicht, eine Risikoanalyse auch nicht."
+  }
+ ],
+ "pains": [
+  {
+   "text": "Sicherheitsfragebögen von Interessenten fast jede Woche",
+   "turn": "T08",
+   "quote": "Sicherheitsfragebögen von Interessenten, die fast jede Woche reinkommen"
+  },
+  {
+   "text": "Die IT-Leitung macht nebenher Laptop-Support und Benutzerverwaltung, kaum Zeit für Fragebögen",
+   "turn": "T09",
+   "quote": "da bleibt für Fragebögen kaum Zeit"
+  }
+ ],
+ "goals": [
+  {
+   "text": "Vertragsverlängerung mit dem größten Kunden sichern",
+   "turn": "T06",
+   "quote": "Für die Vertragsverlängerung verlangen sie ein ISO 27001-Zertifikat"
+  }
+ ],
+ "stack": [
+  {
+   "text": "Google Workspace",
+   "turn": "T13",
+   "quote": "Google Workspace für das ganze Büro"
+  },
+  {
+   "text": "AWS",
+   "turn": "T13",
+   "quote": "gehostet sind wir auf AWS"
+  },
+  {
+   "text": "GitHub",
+   "turn": "T13",
+   "quote": "der Code liegt auf GitHub"
+  },
+  {
+   "text": "Jamf",
+   "turn": "T13",
+   "quote": "Die Macs verwalten wir mit Jamf"
+  },
+  {
+   "text": "Personio",
+   "turn": "T13",
+   "quote": "für HR nutzen wir Personio"
+  }
+ ],
+ "framework": {
+  "name": "ISO 27001",
+  "turn": "T06",
+  "quote": "verlangen sie ein ISO 27001-Zertifikat, und zwar bis Ende September"
+ },
+ "later_frameworks": [],
+ "trigger": {
+  "text": "Ihr größter Kunde, eine Versicherung, verlangt ISO 27001 für die Vertragsverlängerung",
+  "turn": "T06",
+  "quote": "Unser größter Kunde ist eine Versicherung. Für die Vertragsverlängerung verlangen sie ein ISO 27001-Zertifikat"
+ },
+ "deadline": {
+  "phrase": "bis Ende September",
+  "date": "2026-09-30",
+  "time": null,
+  "turn": "T06",
+  "quote": "und zwar bis Ende September"
+ },
+ "next_step": {
+  "what": "Termin mit dem Geschäftsführer, Plattform-Demo",
+  "who": [
+   "Geschäftsführer",
+   "Elsa",
+   "Leni",
+   "Jonas"
+  ],
+  "when": {
+   "phrase": "nächsten Dienstag … Dienstag, den 17., um 10 Uhr",
+   "date": "2026-03-17",
+   "time": "10:00",
+   "turn": "T29",
+   "quote": "Dienstag, den 17., um 10 Uhr passt bei mir"
+  },
+  "invite_by": "Jonas",
+  "turn": "T28",
+  "quote": "Dann schlage ich einen Termin mit Ihrem Geschäftsführer vor."
+ },
+ "promises": [
+  {
+   "what": "Klären, ob Personio angebunden werden kann",
+   "kind": "integration",
+   "turn": "T18",
+   "quote": "das kläre ich mit unserem Produktteam und melde mich"
+  },
+  {
+   "what": "Preisrahmen schicken",
+   "kind": "price",
+   "turn": "T22",
+   "quote": "Ich schicke Ihnen einen Preisrahmen mit der Zusammenfassung."
+  },
+  {
+   "what": "Zusammenfassung mit Zeitplan schicken",
+   "kind": "send_material",
+   "turn": "T31",
+   "quote": "morgen bekommen Sie von mir eine Zusammenfassung mit Zeitplan"
+  }
+ ],
+ "open_questions": [
+  {
+   "text": "Gehört das Büro in München zum Scope?",
+   "turn": "T24",
+   "quote": "Gehört Ihr Büro in München mit dazu?"
+  }
+ ],
+ "timeline_statements": [
+  {
+   "text": "Vier bis fünf Monate ab dem Kickoff bis zur Bereitschaft für das Zertifizierungsaudit",
+   "min_months": 4,
+   "max_months": 5,
+   "anchor": "kickoff",
+   "turn": "T20",
+   "quote": "rechnen wir mit vier bis fünf Monaten ab dem Kickoff"
+  },
+  {
+   "text": "Start in KW 14",
+   "min_months": null,
+   "max_months": null,
+   "anchor": "other",
+   "turn": "T20",
+   "quote": "Wenn wir in KW 14 starten, ist Ende September gut machbar.",
+   "starts": {
+    "phrase": "in KW 14",
+    "date": "2026-03-30",
+    "time": null,
+    "turn": "T20",
+    "quote": "Wenn wir in KW 14 starten"
+   }
+  }
+ ],
+ "decision_maker": {
+  "text": "Der Geschäftsführer entscheidet nach einer Plattform-Demo",
+  "turn": "T27",
+  "quote": "Unser Geschäftsführer. Er möchte die Plattform sehen, bevor wir unterschreiben."
+ },
+ "internal": [
+  {
+   "kind": "revenue_share",
+   "text": "Der Kunde steht für knapp 40 Prozent des Umsatzes",
+   "turn": "T06",
+   "quote": "steht dieser Kunde für knapp 40 Prozent unseres Umsatzes"
+  },
+  {
+   "kind": "competitor",
+   "text": "Demo bei Komplio, fanden es unübersichtlich",
+   "turn": "T15",
+   "quote": "Wir hatten eine Demo bei Komplio. Fanden wir ehrlich gesagt ziemlich unübersichtlich."
+  },
+  {
+   "kind": "money",
+   "text": "Beraterangebot über 38 Tsd. Euro, acht Monate",
+   "turn": "T15",
+   "quote": "ein Angebot über 38 Tsd. Euro geschickt, aber mit acht Monaten Laufzeit"
+  },
+  {
+   "kind": "budget",
+   "text": "Budget von 30.000 € für dieses Jahr freigegeben",
+   "turn": "T23",
+   "quote": "Wir haben für dieses Jahr ein Budget von 30.000 € freigegeben."
+  }
+ ]
+}
