@@ -6,13 +6,19 @@ Read this whole file at the start of every session. It's the project brief, the 
 
 - I'm Dash, applying for a GTM Engineer role at Secfix. I know GTM and automation well, but **Python, pandas, SQLite, Streamlit, pytest and VS Code are new to me.**
 - The goal is a working submission **and** being able to explain and change any part of it live in the interview. Secfix allows AI use, including during the live changes, but I still have to understand every line.
-- **Teach while you build:**
-  - Work **one small step at a time** (one file or one function). Stop after each step and wait for me to say "next".
-  - Before you write code, say in 2–3 lines what you'll build and why. Use Plan mode for anything bigger than one function.
-  - After you write code, explain it in plain words: what each block does, what each new library call or flag does, and what could go wrong.
-  - Every new concept (venv, `python -m`, a regex, an upsert, a pytest fixture) gets a one-line definition the first time it comes up.
-  - After each file, ask me one short question to check I understood it, and suggest one function I should rewrite myself.
-  - When something fails, show me how to **read the error message** first. Don't jump straight to a fix.
+- **Build fast, teach the structure (not line by line):**
+  - Work **one module (file) at a time**. Write it in one go, run it, run its tests, then stop. No pausing after every function.
+  - **Minimal code, detailed comments.** Only the lines the requirement needs: no speculative options, no defensive code for cases that can't happen, no classes or abstractions unless asked. Comments explain everything, following the "Code comments" standard in section 5.
+  - After each module, give a compact **module map** instead of a line-by-line walkthrough:
+    1. One line on what the module does and where it sits in the pipeline (input → output).
+    2. A table: function | input | output | what it does (one line) | called by.
+    3. The data flow as one arrow chain (e.g. `load_csv → clean_row → dedupe → exclude → enrich`).
+    4. The 1–3 non-obvious lines (a regex, an upsert, a retry), explained briefly.
+    5. Where to edit for the likely live changes (the config key or function name).
+  - New concepts get a one-line definition the first time only.
+  - Go line by line only when I ask ("explain <function>").
+  - When something fails, quote the key error line and say what it means, then fix it.
+- Keep replies short and token-light: no recaps of earlier steps, no repeating code that's already in the file, and diffs instead of full files when editing.
 - Don't guess at file names, column names or API fields. Check them by reading the file, running `ls`, or `head` on the CSV, and show me how you checked.
 - Before each task, re-read the brief in `data/` and confirm we're building what was asked, nothing more.
 - Keep replies short. I'll ask for more if I need it.
@@ -102,7 +108,9 @@ Which kit file is the source for what:
 ```
 secfix-gtme/
   gtm/          # Task 1: clean, dedupe, exclude, enrich, merge, score, contacts, export
-  followup/     # Task 2: extract, write, checks, render, app.py (Streamlit)
+                #   + ai_fill.py (optional AI gap-filling) + ai_reasons.py (optional AI talking points)
+  followup/     # Task 2: parse, company, extract, dates, write, checks, render, app.py (Streamlit), pipeline.py
+  playbook.yaml # Task 2: Secfix phases, supported integrations, EN/DE labels
   common/       # api_client (rate limit, retry, cache), db, config, logging
   config.yaml   # ICP weights, signals, personas, title map, industry map, BDR capacity
   data/         # starter-kit inputs
@@ -115,8 +123,86 @@ secfix-gtme/
 
 - Task 1 runs with `python -m gtm.accounts --input data/companies.csv` (supports `--limit N` for quick runs).
 - Task 2 runs with `streamlit run followup/app.py`, and the CLI is `python -m followup --transcript ... --company ...`.
-- **Plain code** for all of Task 1 and for every check in Task 2. **An LLM (Claude API)** only for: transcript extraction (strict JSON, each fact with a source quote or data field), email and one-pager drafting, and a cached fallback that maps unknown job titles to personas.
+- **Plain code** is the core of Task 1 and every check in Task 2. **An LLM (Claude API)** is used for: transcript extraction (strict JSON, each fact with a source quote or data field), email and one-pager drafting, a cached fallback that maps unknown job titles to personas, and the two **optional** Task 1 add-ons below.
 - A rerun with the same inputs makes **zero** API or LLM calls (SQLite cache).
+
+### Task 1 pipeline order
+
+1. **clean**: normalize every field.
+2. **dedupe**: one row per company.
+3. **exclude pass 1 (no API):** customers/competitors by CSV domain and name, known non-DACH, and the optional CSV pre-filter.
+4. **domain recovery**: twin match, then candidates, then optional AI, each verified by `/lookup`.
+5. **lookup**: follow `moved` once.
+6. **exclude pass 2 (vendor data):** customers/competitors checked again against the **vendor domain, the `moved` new domain and the vendor name** (a recovered or moved domain can turn out to be a customer), plus vendor country, size and industry against the ICP.
+7. **merge**, then **score + reason**, then **rank**.
+8. **people, for the top N only:** title → persona, filter, pick 1–3.
+9. **No usable contact** → the account is flagged "no contact" and moves to the backlog. The next-ranked account fills its slot, so the Monday list only holds accounts a BDR can actually start.
+10. **export.**
+
+### Title → persona mapping (`config.yaml` + `contacts.py`)
+
+Don't list every permutation. **Normalize, then match keyword rules in order:**
+
+- **Normalize:** lowercase; strip gender tags `(m/w/d)`, `(w/m/d)`, `(f/m/d)`; turn `&`, `/`, `-` and commas into spaces; handle German feminine endings (`geschäftsführerin` → `geschäftsführer`, `leiterin` → `leiter`); umlauts → both forms (`ä`/`ae`).
+- **Excluded roles are checked first, because they win.** "Assistant to the CEO" contains "CEO" and "Working Student IT" contains "IT", but both are excluded. Keywords: assistant/assistenz, werkstudent/working student, intern/praktikant/trainee, sales/vertrieb/account executive/business development, marketing, hr/human resources/personal/recruiting, office manager.
+- **Then personas, most specific first:**
+  - security: ciso, chief information security, information security officer, informationssicherheitsbeauftragte(r), it security manager, isb
+  - exec: ceo, geschäftsführer, managing director, founder/co-founder/gründer, inhaber, vorstand
+  - tech: cto, chief technology, vp engineering, head of engineering, technischer leiter
+  - it: head of it, it-leiter, leiter it, it manager, teamlead it, it-verantwortlicher
+  - quality/compliance: head of quality, qualitätsmanager/qualitätsmanagement, quality & compliance, compliance manager
+- Security must be checked before `it`, because "IT Security Manager" contains "IT Manager".
+- **Persona order by vendor employee count** (`personas.md`): ≤100 → exec, tech, it. >100 → security, it, tech, quality/compliance.
+- **Not personas** unless `personas.md` changes: CFO, COO, kaufmännischer leiter, datenschutzbeauftragter, security engineer, software engineer, product manager, customer success. These are assumptions to list in the README.
+- **Unknown titles** → the cached LLM fallback (optional), else "unmapped". The run log lists every unmapped title with its count. Add a rule whenever a new one shows up.
+- **Tests are data-driven:** collect the distinct titles from the cached people responses and assert each one maps to the expected persona or exclusion. Include the traps above.
+- Contact ranking within a persona: `still_at_company` true (required) → email `verified` > `catch_all`/`unknown` (`invalid` dropped) → lower `last_verified_days_ago`.
+
+### Task 1 optional AI layer (off by default, a complement to plain code)
+
+Switched on with `ai.enabled` in `config.yaml` or `--ai` on the command line; `--ai-limit N` caps how many companies it touches. **With it off, the pipeline produces the full, correct output on its own.** The AI only fills gaps that plain code and the vendor couldn't, and it never overwrites a CSV or vendor value.
+
+Flow per company, after clean → dedupe → exclude → enrich:
+
+1. **Gap check (plain code):** decide which ICP inputs are still missing: domain, country, employees, industry.
+2. **No domain (270 rows: LinkedIn URL or empty). Plain code first, always on** (in `clean.py` / `dedupe.py`, not the AI layer):
+   - a. **Twin match:** another row with the same normalized name + city has a domain → use it (resolves 31 rows, 0 API calls).
+   - b. **Candidate domains:** build stems from the LinkedIn company slug (`linkedin.com/company/holzwareanalytics` → `holzwareanalytics`), the full name slug (legal form stripped, umlauts → ae/oe/ue, non-alphanumerics removed; this matches 76% of known domains) and the first word of the name. Combine each stem with TLDs in order: the country TLD (.de/.at/.ch) first, then `.com .io .cloud .tech` (TLD list in `config.yaml`). Try them with `/lookup` and **stop at the first verified match**: the vendor company's normalized name matches (and the city, if known). `domain_source = "derived+vendor_verified"`. Cap the tries per company in config, and respect the quota guard.
+   - c. **Optional AI (`--ai`):** only for companies still unresolved after (b). Claude suggests up to 3 domains with a confidence and a reason, and each is verified with `/lookup` the same way (`domain_source = "ai+vendor_verified"`). None verified → domain stays empty, flagged "no domain found".
+3. **Still missing industry after the vendor** → Claude classifies the industry into an ICP group **from the company name and the CSV label only** (e.g. "…Maschinenbau SE" → tech-near), with a confidence.
+4. **Never AI-estimate employee counts or certifications.** The companies are fictional and there's no source, so a number would be invented. Unknown size stays unknown and the account is flagged "size unknown – BDR to check".
+
+Rules for every AI value:
+
+- Stored in its own column with `<field>_source = "ai"` and `<field>_confidence` (0–1). Plain-code and vendor values always win.
+- The score uses AI values only above `ai.min_confidence` (config), and the account is flagged "AI-assisted".
+- Strict JSON output, validated with pydantic, cached in SQLite by input hash (a rerun costs 0 calls), cost logged per run.
+- Vendor calls made to verify AI domains count against the quota guard like any other call.
+
+### Vendor call budget (10,000/day)
+
+Spend calls only where they can change the result:
+
+- **Pre-filter before any lookup**, using only safe CSV facts: customers/competitors, and a known non-DACH country. Optional, in config (`prefilter.csv_industry_size`, default on): also skip rows whose CSV industry is clearly not-fit or whose CSV size is clearly outside 10–500. This cuts lookups from ~2,460 to ~1,600 unique domains. Trade-off for the README: the vendor might have corrected a wrong CSV value for some of these.
+- **Domain recovery only for pre-filtered rows** (155 of the 239 unresolved), with at most 3 tries each (`domain_recovery.max_tries`), country TLD first, stopping at the first match.
+- **People calls only for the top accounts** (this week's 300 plus a buffer), page by page, stopping once 3 persona matches are found.
+- **Logos only in Task 2**, for the one company in the call.
+- Everything is cached, **404s included**, so a rerun makes 0 calls. The run log prints calls used per stage and `X-Quota-Remaining`.
+- Rough budget: ~1,600 lookups + ≤465 recovery tries + ~1,000 people pages ≈ 3,000 calls, leaving room for next week's file.
+
+**No web search for domains.** All kit companies are fictional (kit README), so a web search finds nothing, or worse, a real company with a similar name ("AutoData", "Codesoft"). That would bring in a wrong real domain and real data, which the kit forbids. Any domain guess, AI or rule-based, still needs one vendor `/lookup` to confirm it, so the AI doesn't save calls; it only changes which candidates get tried.
+
+### ICP reason: plain words + AI talking points
+
+- `reason` (always, plain code): built from the score components, e.g. "Automotive supplier, 85 staff, raised €6M 11 months ago, hiring an IT Security Manager, no TISAX." Same inputs give the same text. It's testable and it's the source of truth.
+- `talking_points` (optional, `ai.talking_points`): 2–3 short bullets a BDR can use in the first email or call, **written only from that account's fields** (vendor data, signals, CSV notes, persona of the top contact) — e.g. why TISAX matters for an automotive supplier, an angle on the open security role. No outside facts (the companies are fictional). Each bullet names the field it came from. A plain-code check drops any bullet that mentions a number or name not present in the account's data.
+- Generate talking points only for the top 300 (this week's assigned list), not the backlog, to keep cost and time low.
+
+### Running and testing the AI layer
+
+- Tests **never call Claude or the vendor**. They use mocked responses and cover: domain accepted only after a vendor name match; low confidence is ignored in scoring; AI never overwrites vendor/CSV values; talking points with an unknown number or name are dropped; a cached rerun makes 0 calls; `ai.enabled: false` gives the same output as before.
+- Smoke run on real APIs: `--ai --limit 20`. Full run: `--ai` with no limit (the run log shows calls, cache hits and cost).
+- The README explains why: the AI fills gaps only where data is missing, is verified wherever a source exists (domains via the vendor), and is labelled and confidence-gated everywhere else.
 
 ### Task 2 checks (plain code, all must exist)
 
@@ -153,14 +239,107 @@ Checks: every fact is traceable to a transcript quote or a data field · email �
 
 Error messages in the app are written for a non-technical AE (what went wrong and what to do), never a stack trace.
 
+### Task 2 design (decided 9 Dec)
+
+**Pipeline** (`followup/`, one step per file, each with `run(...)`, the orchestrator in `followup/pipeline.py`):
+
+1. **`parse.py` (code):** read the transcript header: call date and time, language, attendees by side (Secfix vs customer), AE name. Split the body into speaker turns. Works for any meeting-recorder export in this format, in English or German. If a header field is missing, the AE fills it in the app.
+2. **`company.py` (code):** get the company context.
+   - The company is in the Task 1 DB → use the stored vendor data (0 new calls).
+   - It isn't → `/lookup` by domain (entered by the AE, or taken from attendee emails), cached.
+   - Logo: fetched once, cached; a 404 or null logo gives `null`, and the company name shows instead.
+   - People endpoint: match attendees by name to get their **titles and emails** for the email's To line.
+   - Task 1 internal fields (score, reason, talking points, CSV notes) are **never** passed to the LLM writer. Only customer-safe vendor fields go in.
+3. **`extract.py` (LLM call 1):** strict JSON, validated with pydantic: situation, what they do, pains, stack, frameworks (primary + later ones), deadline phrase, trigger, next step (who, what, **date phrase as said**, time), AE promises, open questions, AE timeline statements ("3–4 months from kickoff"). **Every item has `source`**: an exact transcript quote or `vendor.<field>`. Internal items (budget, money amounts, revenue share, competitor opinions) are extracted into a separate `internal` list, so the writer and the checks know what to keep out.
+4. **`dates.py` (code, no LLM):** turn the date phrases into real dates using the call date from the header ("next Thursday… the 12th" + 3 March 2026 → Thu 12 March 2026; "end of June" → 30 June 2026). Build the timeline from the AE's own statements + today + the deadline (e.g. kickoff → 3–4 months of preparation → external assessment by end of June) with real month labels. Add "kickoff needed by <date>" only when it follows from the AE's statements. If a phrase can't be resolved, mark it `[AE to confirm: date]`.
+5. **`playbook.yaml` + `write.py` (LLM call 2):** draft the email and the one-pager JSON **from the extracted facts, resolved dates, company data and the playbook only**. Few-shot with the two kit examples for tone and length (EN or DE to match the call).
+   - `playbook.yaml` (Secfix content, editable): per framework, the phases and wording, and the **supported integrations list** (Microsoft 365, Azure, Intune, Google Workspace, AWS, GitHub, as named in the kit). The 3 steps name only the customer's tools that are on the list. A tool they mentioned that isn't on it (e.g. Jira) becomes `[AE to confirm: <tool> integration]`.
+   - Labels per language (EN/DE) for the template.
+6. **`checks.py` (code):** every check listed above, plus: each fact's quote is really in the transcript (exact or near-exact match); each vendor fact matches the vendor value; no item from the `internal` list or any competitor name from `competitors.csv` appears; resolved dates match the email text; the PDF has exactly 1 page.
+7. **Review (`app.py`, Streamlit):** the AE pastes or uploads the transcript and picks the company (search the Task 1 DB, or enter a domain). Screen layout: email on the left, one-pager preview on the right, checks as green/red badges, every field editable, `[AE to confirm]` markers highlighted. Approve is blocked while raw markers or red checks remain, unless the AE overrides with a note. "Regenerate" reruns only the writer, without re-extracting.
+8. **`render.py` wrapper + export:** PDF via the kit template; the email as `.txt` (To, Subject, body) and `.eml`; optional `.ics` for the next step (Lena promised the invite). All outputs go to `output/<company>/`.
+
+**Task 1 link:** Task 2 reads the Task 1 database read-only and falls back to a vendor lookup when the company isn't there. Task 1's score, reason, talking points and notes appear only in an **AE-only side panel**, never in the email or one-pager. The panel shows a warning if Task 1 excluded the company (customer, competitor, outside the ICP).
+
+**Leak review (optional, after the code checks):** Claude compares the draft against the extracted `internal` items and flags **reworded** leaks ("comparing us with another vendor", "a big share of their business") as a warning for the AE. It never passes anything automatically; the code checks stay the hard gate.
+
+**German is a first-class language, not a translation.** Every item below needs a test:
+- **Header parsing:** English and German labels (Date/Datum, Participants/Teilnehmer, held in/gehalten auf). If no language is stated, detect it in code by counting common German vs English words.
+- **`dates.py` German patterns:** "nächsten Donnerstag", "am 12.", "Donnerstag, den 12.", "Ende Juni", "Anfang/Mitte/Ende Q3", "KW 12", "in zwei Wochen", "um 10 Uhr", "10:00 Uhr". Output format per language: EN "Thu, 12 March, 10:00"; DE "Donnerstag, 12. März, um 10:00 Uhr" (as in the Medivio example).
+- **Formal address:** German emails use "Sie" by default. Use "Herr/Frau <last name>" only if the call itself uses that form; otherwise use the full name or `[AE to confirm: Anrede]`. Never guess a gender.
+- **Source quotes stay in the transcript's language**, never translated, and the quote check compares the original text.
+- **Leak check** patterns cover German too: Budget, freigegeben, Umsatz, "ein Drittel", Angebot, money formats (`45.000 €`, `45k`, `EUR`, `Tsd.`).
+- **Length limits per language** in config (German runs ~20–30% longer), plus the 1-page PDF check.
+- **German template labels and German playbook wording** (Ihre Ausgangslage, Warum jetzt, So kommen Sie ans Ziel, Zeitplan, Nächste Schritte, Offene Fragen, "bis").
+- Markers keep the format `[AE to confirm: <German content>]`, as in the Medivio example.
+- The writer uses the example in the call's language as its few-shot (Kleefeld for EN, Medivio for DE).
+
+**Conflicts:** when the transcript and the vendor disagree (e.g. 85 people vs a different vendor count), the transcript wins (newer, first-hand) and the app shows "vendor says X" to the AE.
+
+**Optional extras (only after the above works):**
+- **Reference suggestions, AE-only panel:** customers from `customers.csv` with the same framework, to help resolve the reference promise. Never in customer text.
+- A "later" line for their other frameworks (e.g. "ISO 27001 next year") when the call mentions them.
+
+**Not doing:** web research. The companies are fictional, and the brief allows only call or our data. It goes in the README as "build next", for real customers, as an AE-only context panel with sources.
+
+**CLI (for tests and the submitted output):** `python -m followup --transcript data/call_transcript.md --company brandtwerk-software.de [--approve]`.
+
+**Tests (mocked LLM and API):**
+- the Brandtwerk golden case: recipients, TISAX AL2, Thu 12 March 10:00, the three markers, no internal items
+- a made-up **German** transcript for another company (`tests/fixtures/call_de.md`: ISO 27001, German dates, formal address, German internal "bait" like budget, revenue share and a competitor): German labels, German email, dates resolved, no leaks, 1 page
+- each check, with one passing and one failing case
+- date phrases: "next Thursday", "the 12th", "end of June", "Q3", "Ende September"
+- a company not in the Task 1 DB → falls back to lookup
+- a logo 404 → company name shown
+- a cached rerun makes 0 LLM and API calls
+
 ## 5. Build rules (so live changes are easy and safe)
 
 - **One rule lives in one place.** Weights, thresholds, personas, title and industry maps and BDR capacity go in `config.yaml`. Logic goes in small, clearly named functions. A live change should be one edit.
 - **Small pure functions.** Parsing and scoring functions take values and return values, with no file or network access inside them, so they're easy to test.
-- **Type hints and short docstrings** on every function.
+- **Type hints** on every function.
 - **Log, don't print.** Use the `logging` module (INFO/WARNING/ERROR) and write a run log to `output/`.
 - **Never delete data silently.** Excluded rows keep a reason, and merged rows keep their source rows.
 - **Don't over-engineer.** No classes, frameworks or abstractions unless a step clearly needs them. Ask me first.
+
+### Structure (easy to learn, explain and change)
+
+- **One pipeline step = one file**, named after the step (`clean.py`, `dedupe.py`, `exclude.py`, `enrich.py`, `merge.py`, `score.py`, `contacts.py`, `export.py`).
+- Each step file has **one entry function, `run(df, cfg) -> df`**, plus small helper functions above it. The entry function is the only thing other files call.
+- **One orchestrator** (`gtm/accounts.py`) lists the steps in order, so the whole pipeline reads top to bottom in ~15 lines:
+  ```python
+  df = clean.run(df, cfg)
+  df = dedupe.run(df, cfg)
+  df = exclude.run(df, cfg, stage="csv")
+  ...
+  ```
+- Shared code (API client, database, config loading, logging) lives in `common/` only.
+- **Predictable names:** `parse_*` (text → value), `normalize_*` (messy → clean), `is_*` / `has_*` (→ bool), `score_*` (→ points), `fetch_*` (API call), `load_*` / `save_*` (files, DB).
+- **Column names are constants** at the top of each file or in `common/columns.py`, never typed by hand in several places.
+- **Same order in every file:** module docstring → imports → constants → helper functions → `run()`.
+
+### Code comments (detailed, aimed at a learner)
+
+1. **Module header (docstring)** at the top of every file:
+   - what this step does, in 2–3 plain sentences
+   - where it sits: `previous step → THIS → next step`
+   - input columns it needs and output columns it adds
+   - the kit file or brief rule it implements (e.g. "ICP.md: 10–500 employees")
+   - **LIVE CHANGES:** the config key or function to edit for likely interview changes
+2. **Function docstring** on every function:
+   - one line on what it does
+   - `Args` and `Returns` in plain words
+   - **an example**: `parse_employees("ca. 80") -> (80, 80)`
+   - edge cases it handles (blank, "unknown", "n/a")
+   - who calls it
+3. **Block comments** above each logical block inside a function, explaining **why** the block exists, not what the syntax does. For example: `# Check exclusions before personas: "Assistant to the CEO" contains "CEO".`
+4. **Explain the non-obvious line** right next to it: every regex (with an example match), every SQL upsert, retry/backoff, and pandas operations like `groupby`, `merge` and `apply`.
+5. **Tags** that show up when searching the code:
+   - `# LIVE CHANGE:` where an interview change would go
+   - `# RULE (ICP.md):` / `# RULE (brief):` where a requirement is enforced
+   - `# ASSUMPTION:` where we decided something the kit doesn't say (also listed in the README)
+6. **Comment tests too:** each test's docstring says which rule or trap it proves.
+7. Keep comments true. When code changes, update its comments in the same edit.
 
 ## 6. Change protocol (use this for every change, especially live ones)
 
@@ -211,9 +390,8 @@ If time runs short, cut in this order: Streamlit polish (keep the CLI + an appro
 6. "Not a fit" industries and sizes: exclude them, or rank them low? → Exclude them with a reason. Companies of unknown size or industry stay until the vendor data decides.
 7. The vendor has no phone numbers. Is email + LinkedIn enough for the call step? → Yes for now; phone enrichment goes under "build next".
 8. Should `[AE to confirm: …]` markers stay in the sent version, or does the AE resolve them before sending? → The AE resolves or rephrases them during review, and Approve is blocked until no raw markers remain.
+9. Can we guess domains for companies with no website (from the name and LinkedIn slug, verified by a vendor lookup), with an LLM as an optional last fallback? → Yes. Guessed domains are labelled with their source, and the vendor calls count against the quota.
 
 ## 11. Keep NOTES.md updated
 
 After each step, add one or two lines to `NOTES.md`: the decision made and why, plus any bug hit and how it was fixed. This becomes the README's decisions section and my interview script.
-
-Also update the **Status** section at the top of `NOTES.md` (done / exact next action / open questions). It's the handoff note when I switch to GitHub Copilot (which reads `.github/copilot-instructions.md`), so it must always be enough to resume without this chat.
