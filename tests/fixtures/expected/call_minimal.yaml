@@ -1,0 +1,21 @@
+# Expected results for tests/fixtures/call_minimal.md (Klarflow GmbH, English, kit format, little content).
+# Turn count checked independently: grep -c '^\*\*[^*]*:\*\*' call_minimal.md -> 11.
+transcript:
+  format: kit_md
+  turns: 11
+  first: {speaker: Lena, starts: "Hi Mirella, thanks for reaching out"}
+  last: {speaker: Lena, starts: "Sounds good. Thanks for your time"}
+  speakers: [Lena, Mirella]
+  generic_speakers: false
+expected:
+  language: en
+  call_date: 2026-03-05
+  ae: Lena Vogt
+  recipients: [Mirella Gnatz]
+  framework: ISO 27001
+  markers_for: [deadline, next_step]   # not discussed -> [AE to confirm: …], blocks Approve
+  omitted_with_note: [stack]
+  promises: []                         # email part 4 dropped
+  timeline_source: playbook            # yellow warning: not discussed in the call
+  open_questions_contains: [price range]
+  must_not_appear: [budget]

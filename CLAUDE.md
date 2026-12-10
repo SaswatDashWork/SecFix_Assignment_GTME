@@ -109,7 +109,7 @@ Which kit file is the source for what:
 secfix-gtme/
   gtm/          # Task 1: clean, dedupe, exclude, enrich, merge, score, contacts, export
                 #   + ai_fill.py (optional AI gap-filling) + ai_reasons.py (optional AI talking points)
-  followup/     # Task 2: parse, company, extract, dates, write, checks, render, app.py (Streamlit), pipeline.py
+  followup/     # Task 2: transcript, extract, fields, dates, company, write, checks, render, pipeline.py, app.py (Streamlit)
   playbook.yaml # Task 2: Secfix phases, supported integrations, EN/DE labels
   common/       # api_client (rate limit, retry, cache), db, config, logging
   config.yaml   # ICP weights, signals, personas, title map, industry map, BDR capacity
@@ -239,11 +239,12 @@ Checks: every fact is traceable to a transcript quote or a data field · email �
 
 Error messages in the app are written for a non-technical AE (what went wrong and what to do), never a stack trace.
 
-### Task 2 design (decided 9 Dec)
+### Task 2 design (decided 9 Dec, updated 10 Dec)
 
 **Pipeline** (`followup/`, one step per file, each with `run(...)`, the orchestrator in `followup/pipeline.py`):
 
-1. **`parse.py` (code):** read the transcript header: call date and time, language, attendees by side (Secfix vs customer), AE name. Split the body into speaker turns. Works for any meeting-recorder export in this format, in English or German. If a header field is missing, the AE fills it in the app.
+1. **`transcript.py` (code):** `normalize()` turns any export (kit markdown, `Name:`, timestamped, VTT/SRT, `Speaker 1:`, plain paragraphs) into turns; `number_turns()` gives `[T07] Name: text`, the text Claude reads. No header parsing in code: **Claude reads the header** (date, language, attendees, AE) in the extraction, and code checks the names/quotes are really in the transcript. Unusable input (empty, too short) → a plain AE message.
+   **`fields.py` (code):** resolves every field in the order transcript → our data → AE → marker, at the level set in `config.yaml followup.fields` (required → AE form, important → marker, optional → omitted + note), and feeds the app's "Data used" panel.
 2. **`company.py` (code):** get the company context.
    - The company is in the Task 1 DB → use the stored vendor data (0 new calls).
    - It isn't → `/lookup` by domain (entered by the AE, or taken from attendee emails), cached.
@@ -251,7 +252,8 @@ Error messages in the app are written for a non-technical AE (what went wrong an
    - People endpoint: match attendees by name to get their **titles and emails** for the email's To line.
    - Task 1 internal fields (score, reason, talking points, CSV notes) are **never** passed to the LLM writer. Only customer-safe vendor fields go in.
 3. **`extract.py` (LLM call 1):** strict JSON, validated with pydantic: situation, what they do, pains, stack, frameworks (primary + later ones), deadline phrase, trigger, next step (who, what, **date phrase as said**, time), AE promises, open questions, AE timeline statements ("3–4 months from kickoff"). **Every item has `source`**: an exact transcript quote or `vendor.<field>`. Internal items (budget, money amounts, revenue share, competitor opinions) are extracted into a separate `internal` list, so the writer and the checks know what to keep out.
-4. **`dates.py` (code, no LLM):** turn the date phrases into real dates using the call date from the header ("next Thursday… the 12th" + 3 March 2026 → Thu 12 March 2026; "end of June" → 30 June 2026). Build the timeline from the AE's own statements + today + the deadline (e.g. kickoff → 3–4 months of preparation → external assessment by end of June) with real month labels. Add "kickoff needed by <date>" only when it follows from the AE's statements. If a phrase can't be resolved, mark it `[AE to confirm: date]`.
+   **Single pass only:** `count_tokens` first (logged with the cost); above `followup.single_pass_max_tokens` → a plain AE message, no call. `max_tokens`/invalid JSON/refusal → a plain message, never a partial brief. Cached, so a rerun makes 0 calls. Chunking very long calls → README "build next".
+4. **`dates.py` (code, verify + format only):** **Claude resolves** each date phrase to a real date (with the quote) in the extraction; code **verifies** it: after the call date, any weekday in the quote matches, any day number in the quote matches ("next Thursday… the 12th" said on Tue 3 March → 12 March; 5 March fails). Then it formats the dates in the kit styles. Build the timeline from the AE's own statements + today + the deadline (e.g. kickoff → 3–4 months of preparation → external assessment by end of June) with real month labels. Add "kickoff needed by <date>" only when it follows from the AE's statements. If a phrase can't be resolved, mark it `[AE to confirm: date]`.
 5. **`playbook.yaml` + `write.py` (LLM call 2):** draft the email and the one-pager JSON **from the extracted facts, resolved dates, company data and the playbook only**. Few-shot with the two kit examples for tone and length (EN or DE to match the call).
    - `playbook.yaml` (Secfix content, editable): per framework, the phases and wording, and the **supported integrations list** (Microsoft 365, Azure, Intune, Google Workspace, AWS, GitHub, as named in the kit). The 3 steps name only the customer's tools that are on the list. A tool they mentioned that isn't on it (e.g. Jira) becomes `[AE to confirm: <tool> integration]`.
    - Labels per language (EN/DE) for the template.
@@ -264,8 +266,8 @@ Error messages in the app are written for a non-technical AE (what went wrong an
 **Leak review (optional, after the code checks):** Claude compares the draft against the extracted `internal` items and flags **reworded** leaks ("comparing us with another vendor", "a big share of their business") as a warning for the AE. It never passes anything automatically; the code checks stay the hard gate.
 
 **German is a first-class language, not a translation.** Every item below needs a test:
-- **Header parsing:** English and German labels (Date/Datum, Participants/Teilnehmer, held in/gehalten auf). If no language is stated, detect it in code by counting common German vs English words.
-- **`dates.py` German patterns:** "nächsten Donnerstag", "am 12.", "Donnerstag, den 12.", "Ende Juni", "Anfang/Mitte/Ende Q3", "KW 12", "in zwei Wochen", "um 10 Uhr", "10:00 Uhr". Output format per language: EN "Thu, 12 March, 10:00"; DE "Donnerstag, 12. März, um 10:00 Uhr" (as in the Medivio example).
+- **Header reading (Claude):** English and German labels (Date/Datum, Participants/Teilnehmer, held in/gehalten auf), or no header at all. The language check in code counts common German vs English words and must agree with Claude.
+- **German date phrases (resolved by Claude, verified by `dates.py`):** "nächsten Donnerstag", "am 12.", "Donnerstag, den 12.", "Ende Juni", "Anfang/Mitte/Ende Q3", "KW 12", "in zwei Wochen", "um 10 Uhr", "10:00 Uhr". Output format per language: EN "Thu, 12 March, 10:00"; DE "Donnerstag, 12. März, um 10:00 Uhr" (as in the Medivio example).
 - **Formal address:** German emails use "Sie" by default. Use "Herr/Frau <last name>" only if the call itself uses that form; otherwise use the full name or `[AE to confirm: Anrede]`. Never guess a gender.
 - **Source quotes stay in the transcript's language**, never translated, and the quote check compares the original text.
 - **Leak check** patterns cover German too: Budget, freigegeben, Umsatz, "ein Drittel", Angebot, money formats (`45.000 €`, `45k`, `EUR`, `Tsd.`).
@@ -273,6 +275,68 @@ Error messages in the app are written for a non-technical AE (what went wrong an
 - **German template labels and German playbook wording** (Ihre Ausgangslage, Warum jetzt, So kommen Sie ans Ziel, Zeitplan, Nächste Schritte, Offene Fragen, "bis").
 - Markers keep the format `[AE to confirm: <German content>]`, as in the Medivio example.
 - The writer uses the example in the call's language as its few-shot (Kleefeld for EN, Medivio for DE).
+
+**Output must match the kit examples' format exactly** (`followup_examples/`, `example_kleefeld_data.json`):
+- **Two date formats per language:**
+  - email (long): EN "Wednesday, 18 March, 15:00"; DE "Dienstag, 24. März, um 11:00 Uhr"
+  - one-pager `next_steps.when` (short): EN "Wed, 18 March, 15:00"; DE "Di, 24. März, 11:00"
+- **Email layout:**
+  - `Subject:` line
+  - greeting with a comma ("Hi Lea, hi Felix," / "Hallo Herr Huber,")
+  - intro of 2 sentences: thanks + situation
+  - heading "What we heard:" / "Was wir mitgenommen haben:" + 2–3 bullets
+  - `**Next step:**` / `**Nächster Schritt:**` sentence with the long date
+  - promise sentence ("As promised, I'll …" / "Wie besprochen kläre ich …") ending with the markers
+  - sign-off "Best," / "Viele Grüße" (no comma), then the AE's **first name** only
+
+  The `.txt` keeps the markdown bold; the `.eml` is sent as HTML with real bold plus a plain-text part.
+- **One-pager prose patterns:**
+  - situation: "<short name>, <city>, <N> employees, <what they do>. <where they stand today>."
+  - why_now: "<trigger>. Your goal: <target> by <deadline>." / "… Ziel: …"
+  - timeline `when`: months or ranges ("March", "April–June", "End of Q3"), never full dates
+  - next_steps:
+    - meeting: `when` = short date, `what` = "Demo with your CEO <first name> (<AE first name> sends the invite)"
+    - a promise: `when` = "This week" / "Diese Woche", `what` = "<AE first name> sends …"
+- **Open questions:** drafts show `[AE to confirm: price range]`. When the AE keeps one as an open question at review, the app rewrites it in the kit JSON style: "Price range for your scope (Lena)" / "Preisrahmen für Ihren Scope (Jonas)". The price range always appears under open questions when it wasn't settled in the call (as in both examples).
+- **Format regression test:** a hand-written extraction fixture for Kleefeld (from example 1) goes through the code assembly (with the writer's prose mocked from the example), and the test asserts the subject, greeting, headings, bullet count, date formats, sign-off and one-pager JSON keys/labels match the kit example exactly. Same for Medivio in German.
+
+**Any transcript format.** Claude reads the content; code only normalizes the shape:
+- `transcript.normalize()` turns common exports into the same numbered turns `[T07] Name: text`:
+  - kit markdown (`**Name:** text`)
+  - `Name: text`
+  - timestamped (`00:01:23 Name: text`, `[10:02] Name: text`)
+  - Zoom/Teams **VTT/SRT** (cue numbers and timestamps removed, `<v Name>` tags read)
+  - generic labels (`Speaker 1:`)
+  - plain paragraphs with no labels (one paragraph = one turn)
+
+  Timestamps are kept as metadata, never shown. Unknown formats still work, as paragraphs.
+- **No header** (date, attendees, AE) is normal for other recorders. Claude extracts whatever the text reveals, and anything still unknown goes to the AE form (below).
+- **Generic speaker labels** (`Speaker 1`): Claude proposes a mapping (who is the AE, who is the customer) with a quote as evidence. The AE confirms or fixes it in the app before writing.
+- **Not usable:** empty, under ~150 words, not a sales call, or over the token limit → a plain message to the AE, no LLM write call.
+
+**Missing data: three levels, decided per field in `config.yaml` (`followup.fields`):**
+
+| Level | What happens | Fields |
+|---|---|---|
+| **Required → AE form** | The app shows a small form, pre-filled with what Claude found. The writer doesn't run until these are set | call date (every relative date depends on it), language, AE (dropdown from the AE directory), company, recipients (names + emails; vendor people match first, else typed in), primary framework |
+| **Important → marker** | Filled with `[AE to confirm: …]` and highlighted. Approve is blocked until resolved | deadline (title becomes "… × Secfix: ISO 27001 by [AE to confirm: deadline]"), next step date/time, a promised item, location/employees when neither the transcript nor the vendor has them |
+| **Optional → omit + note** | Left out quietly; the app notes it for the AE | stack (the steps stay generic, from the playbook), later frameworks, decision maker, logo (company name instead), pains/goals beyond what was said (the email needs ≥2 "heard" bullets; with fewer facts it uses what exists and shows a warning, never invents) |
+
+Rules that apply everywhere:
+- **Never fill a gap by guessing.** The order is transcript → our data (Task 1 / vendor) → AE input → marker.
+- **Timeline with no AE statement:** use the playbook's typical duration for that framework, labelled "typical timeline (not discussed in the call)", with a yellow warning for the AE. It's Secfix's own content, not a customer fact.
+- **No promises in the call:** email part 4 is dropped. The parts check accepts that when the extraction has 0 promises.
+- **Several frameworks:** the primary one is the framework tied to the trigger or deadline; the others go to "later". If that's unclear → required field.
+- Every gap and every source decision is shown in the app's "Data used" panel: field | value | source (turn / vendor / AE / marker).
+
+Test fixtures (`tests/fixtures/`), one per format, each with expected output:
+- `call_de.md` (German, kit format)
+- `call_vtt.vtt` (Teams VTT, no header)
+- `call_speakers.txt` (`Speaker 1/2/3`, timestamps)
+- `call_plain.txt` (paragraphs, no labels, no date)
+- `call_minimal.md` (no deadline, no next step, no stack, no promises)
+
+Each test checks the format is normalized, the missing fields land at the right level, and nothing is invented.
 
 **Conflicts:** when the transcript and the vendor disagree (e.g. 85 people vs a different vendor count), the transcript wins (newer, first-hand) and the app shows "vendor says X" to the AE.
 

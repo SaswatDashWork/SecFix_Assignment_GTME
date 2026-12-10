@@ -481,3 +481,9 @@ ai:
   trusted_registries: [enx.com, iaf.nu, certipedia.com]
   # Capitalized words a talking point may use even if the account data doesn't contain them.
   allowed_terms: [Secfix, TISAX, OEM, ISO, SOC, VDA, ISA, NIS2, GDPR, DSGVO, AL2, AL3, CEO, CTO, CISO, IT, BDR]
+
+# --- Task 2: follow-up tool for AEs -------------------------------------------
+# More keys are added module by module (fields, AE directory, model, limits).
+followup:
+  # CLAUDE.md "Not usable": under this many spoken words → plain message to the AE, no LLM call.
+  min_words: 150                  # LIVE CHANGE: lower it to allow very short calls

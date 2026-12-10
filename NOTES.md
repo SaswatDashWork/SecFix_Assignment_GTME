@@ -34,7 +34,23 @@ _Any assistant (Claude Code or Copilot) reads this first and updates it after ea
 - **Each session:** the vendor API must be running (second terminal, command above) before any enrichment.
 - **Open questions for Secfix:** is next week's file the full list again or only new/changed rows? (Assumption: either works, because we upsert by a stable key.)
 
+## Task 2 status (follow-up tool)
+
+- **10 Dec:** plan approved (see CLAUDE.md "Task 2 design"). Build order: transcript → models/extract → fields → dates → company → playbook/write → checks → render → pipeline/CLI (then commit the Brandtwerk outputs) → app.
+- **Module 1 done: `followup/transcript.py`.** Any format → numbered turns `[T07] Name: text`. 6 transcripts tested (kit Brandtwerk, DE kit, Teams VTT, Speaker 1/2/3 + timestamps, plain paragraphs, minimal); expected counts checked with grep/awk, not with the code itself.
+- **Next:** `followup/models.py` + `prompts/extract.md` + `extract.py`; then one real Claude call each on `call_transcript.md` and `call_de.md`.
+
 ## Decisions log (becomes the README "Decisions" section)
+
+- **Task 2, LLM vs code (10 Dec, Dash):** Claude reads the transcript (header, attendees, dates, facts) in ONE pass; code only normalizes the shape (`transcript.py`), verifies Claude's answers (quotes in the cited turn, dates vs calendar, names in the text, language) and enforces every check. Why: transcripts come in any format and language, and a code parser for every German/English date phrase is a lot of code to maintain; verification stays in code so the checks never trust Claude's word. Chunking for very long calls → README "build next" (`count_tokens` + a plain message above the limit instead).
+- **`transcript.py`: a line that isn't a new turn is added to the previous turn** (wrapped lines, "*(end of recording)*"), never dropped. VTT cue ids are skipped only if they sit right before a timing line and have no spaces, so speech can't be mistaken for an id.
+- **ASSUMPTIONS for Task 2 (10 Dec, accepted by Dash; → README):**
+  1. Only promises to *check* something (price, integration, reference, other check) get `[AE to confirm: …]`; promises to *send* known material are a plain sentence + a next-steps item (as in the Kleefeld example).
+  2. An unsupported tool gets a marker only if the customer asked us to connect it or the AE promised to check it (Jira, Personio); other unsupported tools (Confluence, Jamf, Entra ID) are just not named in the steps.
+  3. The one-pager title uses the template's `company` (full legal name, unchanged template); the email subject uses `company_short`, as in the examples.
+  4. The email doesn't say "today" about the call (it is sent the day after); `today` defaults to call date + 1.
+  5. Vendor `last_funding` and `open_roles` are not customer-safe fields (our data, not what the customer told us; € amounts would also trip the leak check).
+  6. Claude resolves date phrases; `dates.py` verifies weekday, day number and "after the call" ("next Thursday" said on Tue 3 March + "the 12th" → 12 March; 5 March fails).
 
 - **Python 3.13, not 3.15.** 3.15 is very new and prebuilt packages (pillow, playwright) may be missing. 3.13 was already installed. Note: `python3` points to different versions in different shells (pyenv 3.11.9 vs Homebrew 3.15), so always create the venv with `python3.13` explicitly.
 - **Open questions → assumptions (9 Dec, CLAUDE.md §10), until Secfix answers:**

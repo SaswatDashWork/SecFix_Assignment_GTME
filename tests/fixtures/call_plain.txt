@@ -1,0 +1,33 @@
+Hallo Frau Jacob, hier ist Jonas Hartmann von Secfix. Danke, dass Sie sich Zeit nehmen. Ich würde gerne verstehen, wo TalLabs heute steht, Ihnen kurz zeigen, wie wir arbeiten, und dann die nächsten Schritte besprechen.
+
+Sehr gerne. Kurz zu uns: Wir sind TalLabs aus Zürich, 71 Leute, und wir entwickeln Software für die Personaleinsatzplanung in Spitälern und Pflegeheimen.
+
+Und warum ist Informationssicherheit gerade jetzt ein Thema?
+
+Ein großer Spitalverbund möchte unsere Software einführen und verlangt dafür ein ISO 27001-Zertifikat bis Ende Jahr. Ohne Zertifikat kommen wir nicht in die Ausschreibung.
+
+Verstehe. Wie sieht es heute bei Ihnen aus?
+
+Wir haben ein paar Richtlinien, aber kein ISMS. Unsere IT macht ein Werkstudent nebenbei, das ist ehrlich gesagt unsere größte Sorge.
+
+Mit welchen Tools arbeiten Sie?
+
+Microsoft 365 und Azure, der Code liegt auf GitHub.
+
+Das passt gut. Diese Tools binden wir direkt an und sammeln die Nachweise automatisch. Sie starten mit ISO 27001-Vorlagen, und ein fester Compliance-Experte begleitet Sie alle zwei Wochen.
+
+Wie lange dauert so etwas?
+
+Bei Ihrer Größe rechnen wir mit drei bis vier Monaten ab Kickoff bis zur Audit-Bereitschaft. Das Zertifizierungsaudit macht eine externe Zertifizierungsstelle. Bis Ende Jahr ist das gut machbar.
+
+Und die Kosten?
+
+Den Preisrahmen schicke ich Ihnen mit der Zusammenfassung.
+
+Gut. Können wir nächste Woche weitermachen, dann mit meinem Mitgründer?
+
+Gerne. Passt Ihnen Mittwoch um 15 Uhr?
+
+Mittwoch um 15 Uhr passt.
+
+Prima, ich schicke Ihnen die Einladung. Vielen Dank, Frau Jacob.

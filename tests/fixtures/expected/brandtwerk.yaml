@@ -1,0 +1,10 @@
+# Expected transcript shape for data/call_transcript.md (the kit's Brandtwerk call).
+# Turn count checked independently: grep -c '^\*\*[^*]*:\*\*' data/call_transcript.md -> 38.
+transcript:
+  format: kit_md
+  turns: 38
+  first: {speaker: Lena, starts: "Hi Jana, hi Tobias"}
+  last: {speaker: Lena, starts: "Thank you both, talk soon"}
+  speakers: [Jana, Lena, Tobias]
+  generic_speakers: false
+  header_contains: ["Tuesday, 3 March 2026", "Lena Vogt (Account Executive)", "Dr. Jana Kessler (CTO)"]

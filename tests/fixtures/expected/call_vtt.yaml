@@ -1,0 +1,22 @@
+# Expected results for tests/fixtures/call_vtt.vtt (KesselWave Media AG, Teams VTT, English, no header).
+# 21 cues; consecutive cues by the same speaker join -> 18 turns (cues 1+2, 3+4, 11+12 join).
+transcript:
+  format: vtt
+  turns: 18
+  first: {speaker: Lena Vogt, starts: "Hi Augusta, hi Luigi"}
+  last: {speaker: Lena Vogt, starts: "Great, I'll send the invite"}
+  speakers: [Augusta Müller, Lena Vogt, Luigi Eigenwillig]
+  generic_speakers: false
+  text_contains: ["what would it cost & how do you charge"]     # &amp; unescaped
+  text_not_contains: ["-->", "<v ", "</v>", "00:00:", "6f1d2c7a", "WEBVTT"]
+expected:
+  language: en
+  call_date: null                 # nowhere in the file -> required, AE form
+  required_missing: [call_date]
+  ae: Lena Vogt
+  recipients: [Augusta Müller, Luigi Eigenwillig]
+  framework: ISO 27001
+  deadline: {phrase: end of Q3}
+  next_step: {phrase: "Friday the 13th at 2 pm", needs: call_date}
+  markers: [questionnaire, price range]
+  stack_named: [Microsoft 365, Azure, GitHub, Intune]

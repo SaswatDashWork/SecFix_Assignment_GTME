@@ -1,0 +1,85 @@
+WEBVTT
+
+6f1d2c7a-3b1e-4c55-9a0e-1f2a3b4c5d6e/12-0
+00:00:02.140 --> 00:00:06.900
+<v Lena Vogt>Hi Augusta, hi Luigi, thanks for taking the time.</v>
+
+6f1d2c7a-3b1e-4c55-9a0e-1f2a3b4c5d6e/13-0
+00:00:06.900 --> 00:00:12.310
+<v Lena Vogt>I'd like to hear where you stand, show you the platform briefly and then agree on next steps.</v>
+
+6f1d2c7a-3b1e-4c55-9a0e-1f2a3b4c5d6e/14-0
+00:00:12.900 --> 00:00:24.000
+<v Augusta Müller>Sounds good. Quick context: KesselWave builds a SaaS platform for media asset management. We're based in Luzern and we're 38 people.</v>
+
+6f1d2c7a-3b1e-4c55-9a0e-1f2a3b4c5d6e/15-0
+00:00:24.200 --> 00:00:38.500
+<v Augusta Müller>The reason we replied: a large retail group invited us to a tender, and ISO 27001 is a hard requirement. They want the certificate by the end of Q3.</v>
+
+6f1d2c7a-3b1e-4c55-9a0e-1f2a3b4c5d6e/16-0
+00:00:38.900 --> 00:00:42.100
+<v Lena Vogt>So the end of Q3 is the target. Where do you stand today?</v>
+
+6f1d2c7a-3b1e-4c55-9a0e-1f2a3b4c5d6e/17-0
+00:00:42.600 --> 00:00:58.000
+<v Luigi Eigenwillig>Honestly, early. We have an IT handbook, but no ISMS and no risk assessment. And I'm also covering the helpdesk, so time is tight.</v>
+
+6f1d2c7a-3b1e-4c55-9a0e-1f2a3b4c5d6e/18-0
+00:00:58.300 --> 00:01:00.900
+<v Lena Vogt>Which tools do you work with?</v>
+
+6f1d2c7a-3b1e-4c55-9a0e-1f2a3b4c5d6e/19-0
+00:01:01.200 --> 00:01:09.800
+<v Luigi Eigenwillig>Microsoft 365, Azure for hosting, GitHub for our code. Laptops are managed with Intune.</v>
+
+6f1d2c7a-3b1e-4c55-9a0e-1f2a3b4c5d6e/20-0
+00:01:10.100 --> 00:01:27.400
+<v Lena Vogt>Good, we connect to all of those and collect the evidence automatically. You start from ISO 27001 policy templates, and a compliance expert from our side runs check-ins with you every two weeks.</v>
+
+6f1d2c7a-3b1e-4c55-9a0e-1f2a3b4c5d6e/21-0
+00:01:27.900 --> 00:01:30.200
+<v Augusta Müller>How long does that usually take?</v>
+
+6f1d2c7a-3b1e-4c55-9a0e-1f2a3b4c5d6e/22-0
+00:01:30.600 --> 00:01:38.900
+<v Lena Vogt>For a team your size, about four months from kickoff until you're ready for the certification audit.</v>
+
+6f1d2c7a-3b1e-4c55-9a0e-1f2a3b4c5d6e/23-0
+00:01:38.900 --> 00:01:44.000
+<v Lena Vogt>The audit itself is done by an external certification body.</v>
+
+6f1d2c7a-3b1e-4c55-9a0e-1f2a3b4c5d6e/24-0
+00:01:44.500 --> 00:01:55.700
+<v Augusta Müller>Can your platform export the evidence in the format the retail group asks for? They sent us their own questionnaire.</v>
+
+6f1d2c7a-3b1e-4c55-9a0e-1f2a3b4c5d6e/25-0
+00:01:56.000 --> 00:02:03.400
+<v Lena Vogt>I'm not sure about their format. Send me the questionnaire and I'll check it with our product team.</v>
+
+6f1d2c7a-3b1e-4c55-9a0e-1f2a3b4c5d6e/26-0
+00:02:03.900 --> 00:02:07.000
+<v Augusta Müller>Will do. And what would it cost &amp; how do you charge?</v>
+
+6f1d2c7a-3b1e-4c55-9a0e-1f2a3b4c5d6e/27-0
+00:02:07.300 --> 00:02:11.000
+<v Lena Vogt>I'll send you a price range together with the summary.</v>
+
+6f1d2c7a-3b1e-4c55-9a0e-1f2a3b4c5d6e/28-0
+00:02:11.400 --> 00:02:16.900
+<v Augusta Müller>Good. Our board wants to see the platform before we sign anything.</v>
+
+6f1d2c7a-3b1e-4c55-9a0e-1f2a3b4c5d6e/29-0
+00:02:17.200 --> 00:02:22.600
+<v Lena Vogt>Then let's do a demo with your board. Would Friday the 13th at 2 pm work?</v>
+
+6f1d2c7a-3b1e-4c55-9a0e-1f2a3b4c5d6e/30-0
+00:02:23.000 --> 00:02:25.400
+<v Augusta Müller>Friday the 13th at two works for me.</v>
+
+6f1d2c7a-3b1e-4c55-9a0e-1f2a3b4c5d6e/31-0
+00:02:25.800 --> 00:02:26.900
+<v Luigi Eigenwillig>Works for me too.</v>
+
+6f1d2c7a-3b1e-4c55-9a0e-1f2a3b4c5d6e/32-0
+00:02:27.300 --> 00:02:31.000
+<v Lena Vogt>Great, I'll send the invite. Thank you both!</v>

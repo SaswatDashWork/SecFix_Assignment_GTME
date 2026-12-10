@@ -1,0 +1,21 @@
+# Expected results for tests/fixtures/call_plain.txt (TalLabs GmbH, German, no labels, no date).
+# 17 paragraphs (counted with awk RS="") -> 17 turns, speaker unknown.
+transcript:
+  format: paragraphs
+  turns: 17
+  first: {speaker: null, starts: "Hallo Frau Jacob, hier ist Jonas Hartmann"}
+  last: {speaker: null, starts: "Prima, ich schicke Ihnen die Einladung"}
+  speakers: []
+  generic_speakers: false
+expected:
+  language: de
+  call_date: null
+  required_missing: [call_date]
+  ae: Jonas Hartmann
+  recipients: [Hildegund Jacob]
+  greeting_contains: ["Frau Jacob"]
+  framework: ISO 27001
+  deadline: {phrase: Ende Jahr}
+  next_step: {phrase: "nächste Woche Mittwoch um 15 Uhr", needs: call_date}
+  markers: [Preisrahmen]
+  stack_named: [Microsoft 365, Azure, GitHub]

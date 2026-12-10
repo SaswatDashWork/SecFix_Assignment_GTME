@@ -1,0 +1,26 @@
+# Expected results for tests/fixtures/call_de.md (FeinCore GmbH, German, kit format).
+# Turn count checked independently: grep -c '^\*\*[^*]*:\*\*' call_de.md -> 33.
+transcript:
+  format: kit_md
+  turns: 33
+  first: {speaker: Jonas, starts: "Guten Morgen Frau Kroker"}
+  last: {speaker: Jonas, starts: "Ich danke Ihnen"}
+  speakers: [Elsa, Jonas, Leni]
+  generic_speakers: false
+  header_contains: ["Mittwoch, 11. März 2026", "Jonas Hartmann (Account Executive)", "Elsa Kroker (CTO)"]
+# Used from extract.py / fields.py on. Every value below is said in the call or is vendor data.
+expected:
+  language: de
+  call_date: 2026-03-11
+  ae: Jonas Hartmann
+  recipients: [Elsa Kroker, Leni Rosemann]
+  framework: ISO 27001
+  deadline: {phrase: Ende September, date: 2026-09-30}
+  next_step: {date: 2026-03-17, time: "10:00", long: "Dienstag, 17. März, um 10:00 Uhr", short: "Di, 17. März, 10:00"}
+  greeting_contains: ["Frau Kroker", "[AE to confirm: Anrede"]   # Leni is never addressed formally in the call
+  markers: [Personio, Preisrahmen]
+  employees: {value: rund 140, note: vendor says 134}
+  stack_named: [Google Workspace, AWS, GitHub]
+  stack_not_named: [Jamf]                  # unsupported and not asked about -> simply left out
+  open_questions_contains: [München]
+  must_not_appear: ["40 Prozent", "Umsatz", "38 Tsd", "30.000", "Budget", "freigegeben", "Komplio", "hot lead", "dir "]

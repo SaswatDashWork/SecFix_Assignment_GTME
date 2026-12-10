@@ -477,3 +477,37 @@ Matching is **whole words** (`\b`): "cto" must not match "director".
 **Live changes:** model / effort / batch size / workers / cost cap → `config.yaml: ai` · new check on AI output → `ai_reasons.check_point()` · trusted sites → `ai.trusted_registries` · turn a task on/off → `ai.domain_fallback`, `ai.classify_industry`, `ai.talking_points`, `ai.web_research`.
 
 **Tests:** `tests/test_ai.py` (all mocked): batching + cached rerun 0 calls + unanswered not cached; AI domain only after vendor name match; low-confidence industry ignored; talking point with unknown number/name dropped; web identity check.
+
+## Task 2: follow-up tool (module maps)
+
+### `followup/transcript.py`: step 1, transcript
+
+**What:** turns any call export into numbered speaker turns (`[T07] Tobias: …`), the text Claude reads. Code fixes the shape only; Claude reads the content (header, names, dates) in the next step.
+**Where:** `AE pastes/uploads text → transcript → extract (Claude) → fields → …`
+
+| Function | Input | Output | What it does | Called by |
+|---|---|---|---|---|
+| `detect_format` | lines | "vtt" / "kit_md" / "timestamped" / "labels" / "paragraphs" | first match wins; labels need ≥3 lines and ≥50% of lines | `normalize` |
+| `parse_vtt` | lines | turns | drops cue ids + timings, reads `<v Name>`, joins back-to-back cues of one speaker, decodes `&amp;` | `normalize` |
+| `match_turn` | line, format | (speaker, text, ts) / None | one regex per labelled format | `parse_labelled` |
+| `parse_labelled` | lines, format | (header lines, turns) | lines before the first turn = header; other non-turn lines join the turn above | `normalize` |
+| `parse_paragraphs` | text | turns | fallback: one paragraph (or line) = one turn, speaker unknown | `normalize` |
+| `normalize` | raw text | {format, header, turns with ids} | cleans line ends, picks the parser, numbers T01, T02, … | `run` |
+| `number_turns` | turns | text | `[T01] Lena: Hi` (no label when the speaker is unknown) | `run` |
+| `is_generic` | label | bool | "Speaker 1", "Sprecher 2", "Guest" → True | `run` |
+| `problem_message` | words, min | message / None | empty or under `followup.min_words` → plain AE message | `run` |
+| `run` | text, cfg | format, header, turns, text, speakers, generic_speakers, words, problem | the entry point | extract, app |
+
+**Data flow:** `run → normalize → detect_format → parse_vtt | parse_labelled → match_turn | parse_paragraphs → number_turns → problem_message`
+
+**Non-obvious lines**
+- `LABEL = r"([A-ZÄÖÜ][\w.'’-]*(?: [A-ZÄÖÜ0-9][\w.'’-]*){0,3})"`: a speaker label is 1–4 words that each start with a capital or a digit ("Dr. Jana Kessler", "Speaker 1"). "Our plan has three parts:" has lowercase words, so a sentence with a colon is not a speaker.
+- `is_cue_id = TIMING.match(next_line) and " " not in line`: in VTT the cue id is the line right before the timing line; Teams ids look like `6f1d…/12-0`. Requiring "no spaces" means real speech is never thrown away as an id.
+- `if turns and turns[-1]["speaker"] == speaker: … += " " + text`: Teams cuts one answer into many 3-second cues; this glues them back into one turn.
+- `rf"…\d{{1,2}}…{LABEL}…"`: in an f-string, `{{1,2}}` is a literal `{1,2}` for the regex, while `{LABEL}` inserts the label pattern.
+
+**Rules:** CLAUDE.md "Any transcript format", "Not usable" (empty / under 150 words → plain message, no LLM call). Timestamps stay metadata, never in Claude's text.
+
+**Live changes:** minimum length → `config.yaml: followup.min_words` · a new recorder format → a pattern + a branch in `detect_format()` / `normalize()` · more placeholder labels → `GENERIC_LABEL`.
+
+**Tests:** `tests/test_followup_transcript.py` + fixtures `tests/fixtures/call_*.{md,vtt,txt}` with `expected/*.yaml` (counts checked with grep/awk, not with this code): every format, sequential ids, VTT joining + start time, SRT commas + `Name:` cues, speech before a timing line kept, `[10:02]` stamps, continuation lines, colon-in-sentence stays prose, single block → lines, `\r\n` + nbsp, T100, generic labels, empty/short messages.

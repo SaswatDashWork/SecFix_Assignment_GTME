@@ -1,0 +1,20 @@
+NetForge intro call - recording export
+Exported 2026-03-09 16:40
+
+00:00:04 Speaker 1: Hi both, I'm Jonas Hartmann, account executive at Secfix. Thanks for making time on this Monday, the 9th of March.
+00:00:11 Speaker 2: Hi Jonas. I'm Torben, co-founder and CEO of NetForge. With me is Irmtrud, who leads our IT.
+00:00:17 Speaker 3: Hello.
+00:00:19 Speaker 1: Great to meet you. What made you look at compliance right now?
+00:00:23 Speaker 2: We sell our network monitoring software to a US logistics company. Their procurement team now asks for a SOC 2 Type II report before they renew in November.
+00:00:41 Speaker 1: So SOC 2 Type II by November. Where are you today?
+00:00:45 Speaker 3: We have some basic policies. We use Google Workspace and AWS, and our code is on GitLab. No formal controls and no evidence collection yet.
+00:01:02 Speaker 1: That's a common starting point. We connect Google Workspace and AWS and collect the evidence automatically. You get SOC 2 policy templates and a compliance expert who meets with you every two weeks.
+00:01:20 Speaker 3: Do you integrate with GitLab? Our change management lives there.
+00:01:25 Speaker 1: I know we support GitHub, but I need to check GitLab with our product team.
+00:01:31 Speaker 2: How long until we'd have the report?
+00:01:35 Speaker 1: Type II needs an observation period, usually three months, after about two to three months of preparation. With November as the goal, we should start soon.
+00:01:52 Speaker 2: Understood. Let's continue next week.
+00:01:56 Speaker 1: How about Tuesday the 17th at 9:00, with a deeper platform demo?
+00:02:01 Speaker 2: Tuesday works. Irmtrud?
+00:02:03 Speaker 3: Yes, that works.
+00:02:05 Speaker 1: Perfect, I'll send the invite and the answer on GitLab. Thanks, both.
