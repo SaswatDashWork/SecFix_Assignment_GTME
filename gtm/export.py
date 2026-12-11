@@ -64,6 +64,10 @@ BDR_FIELDS = {"accounts": ["bdr_status", "bdr_notes"], "contacts": ["bdr_notes"]
 ACCOUNT_STATE = ["status", "rank", "priority", "score", "reason", "signals", "likely_need",
                  "flags", "contact_count", "exclude_reason", "last_updated_week"]
 CONTACT_STATE = ["status", "inactive_reason", C.CONTACT_RANK, "last_updated_week"]
+# Value → its source column: a stored vendor value is never replaced by a CSV fallback (the vendor
+# wasn't reached this week: API down, quota, or the optional AI step off). See db.upsert_rows().
+GUARDED = {"company_name": "name_source", "domain": "domain_source", "country": "country_source",
+           "employees": "employees_source", "industry": "industry_source", "icp_group": "industry_source"}
 # Set the first time and never changed (a BDR keeps their account).
 KEEP_FIRST = ["assigned_week", "bdr", "day"]
 # Number columns written as whole numbers in the CSVs (blanks would otherwise turn them into 1.0, 2.0).
@@ -249,7 +253,7 @@ def run(df: pd.DataFrame, contacts: pd.DataFrame, cfg: dict, conn: object, week:
     # so a same-week rerun after a change (capacity, weights, --limit test) gives a clean split.
     conn.execute("UPDATE accounts SET assigned_week = NULL, bdr = NULL, day = NULL WHERE assigned_week = ?", (week,))
     # RULE (brief): adds and updates without duplicates and without overwriting good data.
-    db.upsert_rows(conn, "accounts", "company_id", accounts, ACCOUNT_STATE, KEEP_FIRST)
+    db.upsert_rows(conn, "accounts", "company_id", accounts, ACCOUNT_STATE, KEEP_FIRST, GUARDED)
     db.upsert_rows(conn, "contacts", C.PERSON_ID, people, CONTACT_STATE, [])
 
     # RULE (CLAUDE.md): departed contacts become inactive, never deleted.

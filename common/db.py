@@ -120,7 +120,7 @@ def ensure_table(conn: sqlite3.Connection, table: str, key: str, columns: list[s
 
 
 def upsert_rows(conn: sqlite3.Connection, table: str, key: str, rows: list[dict],
-                always_set: list[str], keep_first: list[str]) -> None:
+                always_set: list[str], keep_first: list[str], guarded: dict[str, str] | None = None) -> None:
     """Insert new rows; update existing ones by key without losing good data.
 
     Args:
@@ -130,6 +130,9 @@ def upsert_rows(conn: sqlite3.Connection, table: str, key: str, rows: list[dict]
         rows: one dict per row (column → value; None = blank).
         always_set: columns that describe THIS run (status, rank, ...): always replaced.
         keep_first: columns set once and never changed (assigned week, BDR, day).
+        guarded: data column → its source column, e.g. {"industry": "industry_source"}. A stored
+            vendor value is never replaced by a non-vendor one (CSV fallback when the vendor wasn't
+            reached this week); the source column follows its value.
         Every other column in the row is "data": a new non-blank value replaces the
         old one, a blank keeps the old one. Columns NOT in the row (BDR-owned
         fields like bdr_notes) are never touched.
@@ -137,16 +140,28 @@ def upsert_rows(conn: sqlite3.Connection, table: str, key: str, rows: list[dict]
         week 1: {"company_id": "acc_1", "employees": "85", "status": "assigned"}
         week 2: {"company_id": "acc_1", "employees": None, "status": "assigned"}
         -> employees stays "85" (a blank never erases), status is replaced.
+        week 1: industry "Software" (source vendor); week 2: "Systemhaus" (source csv)
+        -> industry stays "Software" (guarded: a CSV fallback never replaces vendor data).
     Called by: export.run().
     """
     if not rows:
         return
     columns = list(rows[0])
+    guarded = guarded or {}
+    sources = set(guarded.values())
     updates = []
     for c in columns:
         if c == key:
             continue
-        if c in always_set:
+        source = guarded.get(c, c if c in sources else None)
+        if source:
+            # RULE (brief: "without overwriting good data"): old vendor value + new non-vendor value
+            # → keep the old one. LIKE '%vendor%' also matches "derived+vendor_verified".
+            # In an UPDATE, SQLite reads every {table}."x" as the value BEFORE this update.
+            updates.append(f'"{c}" = CASE WHEN {table}."{source}" LIKE \'%vendor%\' '
+                           f'AND COALESCE(excluded."{source}", \'\') NOT LIKE \'%vendor%\' '
+                           f'THEN {table}."{c}" ELSE COALESCE(excluded."{c}", {table}."{c}") END')
+        elif c in always_set:
             updates.append(f'"{c}" = excluded."{c}"')
         elif c in keep_first:
             updates.append(f'"{c}" = COALESCE({table}."{c}", excluded."{c}")')   # old value wins

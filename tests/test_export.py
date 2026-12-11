@@ -79,6 +79,24 @@ def test_vendor_changes_update_but_blanks_never_erase(two_weeks):
     assert a["last_updated_week"] == W2
 
 
+def test_csv_fallback_never_overwrites_a_vendor_value(tmp_path):
+    """Brief: "without overwriting good data". Week 2 the vendor wasn't reached for this company
+    (API down, quota, or the optional AI step off), so merge fell back to the CSV: the vendor's
+    industry and size from week 1 must stay. A newer vendor value still replaces an older one."""
+    conn = sqlite3.connect(tmp_path / "t.sqlite")
+    week(conn, tmp_path, W1, [account("a", 1, "backlog", contacts_checked=False),
+                              account("b", 2, "backlog", contacts_checked=False)], [])
+    week(conn, tmp_path, W2,
+         [account("a", 1, "backlog", contacts_checked=False, industry="Systemhaus", industry_source="csv",
+                  employees_min=11, employees_max=50, employees_source="csv"),
+          account("b", 2, "backlog", contacts_checked=False, employees_min=120, employees_max=120)], [])
+    accounts = rows(conn, "accounts")
+    a, b = accounts.loc["a"], accounts.loc["b"]
+    assert (a["industry"], a["industry_source"]) == ("Software / SaaS", "vendor")
+    assert (a["employees"], a["employees_source"]) == ("85", "vendor")
+    assert b["employees"] == "120"                              # vendor → newer vendor value: updated
+
+
 def test_bdr_fields_and_assignment_are_kept(two_weeks):
     a = rows(two_weeks[0], "accounts").loc["a"]
     assert (a["bdr_notes"], a["bdr_status"]) == ("called, follow up Thu", "contacted")
