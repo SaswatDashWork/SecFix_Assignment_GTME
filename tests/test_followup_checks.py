@@ -195,6 +195,14 @@ def test_promise_missing_from_one_output() -> None:
     assert "Jira integration]' is in the email but not under open questions" in failing(c)["promises_marked_in_both"]
 
 
+def test_promise_answered_at_review_is_only_a_warning() -> None:
+    """After the AE's edits a missing promise marker was answered on purpose: yellow, not red."""
+    c = case()
+    c["written"]["onepager"]["open_questions"].remove("[AE to confirm: Jira integration]")
+    found = checks.check_promises(c["written"], c["brief"], reviewed=True)
+    assert not found["ok"] and found["level"] == "warning" and found["detail"].startswith("after your edits")
+
+
 def test_next_step_dates_differ() -> None:
     c = case()
     c["written"]["onepager"]["next_steps"][0]["when"] = "Thu, 5 March, 10:00"

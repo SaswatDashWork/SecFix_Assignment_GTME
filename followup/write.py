@@ -303,8 +303,17 @@ def assemble_email(draft: Draft, ctx: dict, problems: list[str]) -> dict:
     body = "\n".join(lines)
     to = [f"{plain_name(r['name'])} <{r['email']}>" for r in ctx["recipients"]]
     subject = words["subject"].format(company_short=ctx["company_short"])
-    text = f"To: {', '.join(to)}\n{words['subject_label']} {subject}\n\n{body}\n"
-    return {"to": to, "subject": subject, "body": body, "text": text}
+    return {"to": to, "subject": subject, "body": body, "text": email_text(to, subject, body, words)}
+
+
+def email_text(to: list[str], subject: str, body: str, words: dict) -> str:
+    """The email as one text file, in the kit layout: To line, Subject line, blank line, body.
+
+    Example: email_text(["Jana Kessler <jana@x.de>"], "Brandtwerk Software × Secfix: …", "Hi Jana,…",
+             playbook["email"]["en"]) -> "To: Jana Kessler <jana@x.de>\\nSubject: Brandtwerk …\\n\\nHi Jana,…\\n"
+    Called by: assemble_email(), followup/app.py (after the AE edits the email).
+    """
+    return f"To: {', '.join(to)}\n{words['subject_label']} {subject}\n\n{body}\n"
 
 
 def assemble_onepager(draft: Draft, ctx: dict, playbook: dict, problems: list[str]) -> OnePager:

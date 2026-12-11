@@ -13,6 +13,7 @@ the section). check_one_page() then counts the PDF's pages.
 Files written to output/<company>/:
     onepager.json   the JSON render.py reads (logo inline as a data: URL)
     onepager.pdf    the one-pager (kit render.py)
+    onepager_preview.png  a picture of the same page, for the app's preview
     email.txt       To / Subject / body (markdown bold kept, as in the kit examples)
     email.eml       a real email: plain text + HTML (real bold) + the PDF attached
     next_step.ics   the agreed meeting as a calendar file, if the date was verified
@@ -91,8 +92,11 @@ def template_html(onepager: dict) -> str:
         platform_src=data_url(KIT / "platform_home_base.png"), logo_src=data_url(KIT / "secfix_logo.png"))
 
 
-def check_layout(html: str) -> dict:
+def check_layout(html: str, png_path: Path | None = None) -> dict:
     """Does everything fit on the A4 page, above the footer? Names the sections that don't.
+
+    With png_path, it also saves a picture of the page (the app's preview: browsers won't show a
+    PDF inside the app's sandboxed frame). Same browser, so no extra start-up time.
 
     The kit's own example puts the footer's bottom exactly on the 11 mm bottom margin. So:
     - a section overlapping the footer, or the footer pushed past the page edge → error
@@ -111,6 +115,8 @@ def check_layout(html: str) -> dict:
         page.emulate_media(media="print")             # measure the print layout, as the PDF uses
         page.set_content(html, wait_until="load")
         m = page.evaluate(LAYOUT_JS)
+        if png_path:
+            page.locator(".page").screenshot(path=str(png_path))
         browser.close()
     name = "onepager_fits_the_page"
     overlap = [s["name"] for s in m["sections"] if s["bottom"] > m["footerTop"] + TOLERANCE_PX]
@@ -238,11 +244,12 @@ def run(written: dict, dated: dict, folder: Path | None = None) -> dict:
     json_path, pdf_path = folder / "onepager.json", folder / "onepager.pdf"
     json_path.write_text(json.dumps(onepager, ensure_ascii=False, indent=2))
 
-    checks = [check_layout(template_html(onepager))]
+    png_path = folder / "onepager_preview.png"
+    checks = [check_layout(template_html(onepager), png_path)]
     problem = render_pdf(json_path, pdf_path)
     if problem is None:
         checks.append(check_one_page(pdf_path))
-    files = {"json": json_path, "pdf": pdf_path if problem is None else None}
+    files = {"json": json_path, "pdf": pdf_path if problem is None else None, "png": png_path}
     files["txt"], files["eml"] = write_email_files(written["email"], onepager["ae"], folder, files["pdf"])
     title = onepager["next_steps"][0]["what"] if onepager["next_steps"] else "Next step"
     files["ics"] = write_ics(dated["next_step"], title, written["email"], onepager["ae"], folder)

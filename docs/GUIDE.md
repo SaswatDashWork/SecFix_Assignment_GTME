@@ -293,7 +293,7 @@ The split that makes it trustworthy:
 
 Brandtwerk example: Lena's 32-minute call becomes an email to Jana and Tobias, 119 words, with "Thursday, 12 March, 10:00" and three `[AE to confirm: …]` markers for what Lena promised to check (Jira, price range, a reference call), plus a one-pager titled "Brandtwerk Software GmbH × Secfix: TISAX AL2 by end of June".
 
-**Commands** (the app is module 10, in progress):
+**Commands:**
 
 ```bash
 python -m followup --transcript data/call_transcript.md --company brandtwerk-software.de   # CLI: draft + checks
@@ -317,7 +317,7 @@ streamlit run followup/app.py                                                   
 | 7 | **checks** (`followup/checks.py`) | code (+ optional Claude) | 16 checks: quotes, numbers, nothing internal, spelling, recipients, dates, 150 words, 7 sections, markers in both outputs, language… Optional Claude review for reworded leaks (warning only) | all green; Approve blocked only by the 4 open markers |
 | 8 | **render** (`followup/render.py`) | code | Writes `onepager.json`, runs the kit's **unchanged** `render.py` → PDF; measures the page (fits, 1 page); writes `email.txt`, `email.eml` (PDF attached), `next_step.ics` | 1 page; "page is full" warning (footer 30 px into the margin) |
 | 9 | **pipeline + CLI** (`followup/pipeline.py`) | code | Runs 1–8 in order; stops for the AE form if a required field is missing; if the page overflows, asks the writer once to shorten; `approve()` is the gate | stage "draft", 16 checks OK, Approve blocked by 4 markers; rerun 0 calls |
-| 10 | **app** (`followup/app.py`) | code | The AE's screen: form, preview, checks, edit, approve (module 10) | |
+| 10 | **app** (`followup/app.py`) | code | The AE's screen: sidebar inputs → AE form if needed → email + one-pager picture side by side, badges, edit, Check again, Regenerate, Approve (+ note), downloads | blocked by 4 markers until Lena answers or keeps them |
 
 ---
 
@@ -347,6 +347,11 @@ written, dated ─► render.run(written, dated) ──────────�
                          template_html → check_layout → render_pdf (kit) → check_one_page → email + .ics files
 checks + markers ► checks.blocking(checks, written) ──────────────────────► reasons Approve is blocked
 state (+ note) ──► pipeline.approve(state, override_note) ─────────────────► approval.json
+
+The app (followup/app.py) adds one loop after the draft:
+AE edits ───────► app.edited_written → pipeline.recheck(state) ───────────► new checks + files (no new draft)
+                         checks.run(reviewed=True) → render.run (PDF + onepager_preview.png)
+Approve ────────► pipeline.approve(pipeline.recheck(edits), note)       (what's approved = what was checked)
 ```
 
 **Shared tools** (in `common/`, used by both tasks):
@@ -451,6 +456,7 @@ Into `output/<company>/` (e.g. `output/brandtwerk-software/`):
 |---|---|---|
 | `onepager.json` | the exact JSON the kit's `render.py` reads | `render.run` |
 | `onepager.pdf` | the one-pager in the kit design | the kit's `render.py`, unchanged |
+| `onepager_preview.png` | a picture of the same page, shown in the app | `render.check_layout` |
 | `email.txt` | To / Subject / body, markdown bold kept (as in the kit examples) | `render.write_email_files` |
 | `email.eml` | a real email: plain + HTML (real bold) + the PDF attached; opens in Mail/Outlook | `render.write_email_files` |
 | `next_step.ics` | the agreed meeting (only if its date was verified), 60 minutes | `render.write_ics` |
@@ -492,6 +498,8 @@ Every CLI run also writes a log to `output/followup_logs/run_<time>.log` (not co
 | "the page is full" (yellow) | the footer moved into the bottom margin; nothing is cut off | optional: shorten |
 | "… end below the footer line" (red) | text would be cut off or spill onto page 2 | shorten the named sections |
 | "Approve is blocked by: …" | a red check or an open `[AE to confirm: …]` marker | resolve it, or approve with `--override "why"` |
+| "Something went wrong … send this log file" (app) | an unexpected error; nothing was sent | try again; the log in `output/followup_logs/` has the details |
+| the app ignores a code change (developer) | `streamlit run` keeps imported modules in memory | stop it (Ctrl+C) and start it again |
 | `Executable doesn't exist … chrome-headless-shell` (developer) | Playwright's browser isn't downloaded | `playwright install chromium` once |
 
 ---

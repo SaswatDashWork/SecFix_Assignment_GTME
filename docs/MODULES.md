@@ -497,7 +497,7 @@ Matching is **whole words** (`\b`): "cto" must not match "director".
 | 7 | checks | `followup/checks.py` (+ `prompts/leak_review.md`) | code (+ optional Claude) | `written` → 16 checks, `blocking()` | done |
 | 8 | render | `followup/render.py` (kit `render.py` unchanged) | code | `written` → JSON, PDF, email.txt/.eml, .ics + 2 layout checks | done |
 | 9 | pipeline + CLI | `followup/pipeline.py`, `followup/__main__.py` | code | runs 1–8; one automatic "shorten" retry when the page overflows; approve | done |
-| 10 | app | `followup/app.py` | code | the AE's review screen | next |
+| 10 | app | `followup/app.py` | code | the AE's review screen (`pipeline.recheck` after edits) | done |
 
 **Where Task 2 data lives**
 
@@ -508,7 +508,7 @@ Matching is **whole words** (`\b`): "cto" must not match "director".
 | Vendor answers (lookup, people, logo) | `output/gtm.sqlite → api_cache`, keys `/v1/companies/…` | `common/api_client.py` |
 | Task 1 account (AE-only panel) | `output/gtm.sqlite → accounts` (read-only) | Task 1 `gtm/export.py` |
 | Secfix content | `playbook.yaml` | edited by hand |
-| Outputs | `output/<company>/` onepager.json/.pdf, email.txt/.eml, next_step.ics | `render.py` |
+| Outputs | `output/<company>/` onepager.json/.pdf, onepager_preview.png, email.txt/.eml, next_step.ics | `render.py` |
 | Approval record | `output/<company>/approval.json` (who, when, override note, files) | `pipeline.approve` |
 | Run logs | `output/followup_logs/run_<time>.log` (git-ignored) | `followup/__main__.py` |
 
@@ -804,3 +804,38 @@ Helpers: `normalize` / `quote_found` (typography-proof, "…" may skip words), `
 **Tests:** `tests/test_followup_pipeline.py` (10, fake Claude + fake vendor): Brandtwerk end to end; rerun = 0 calls; unusable transcript; missing call date → form, then AE input → draft; overflow → 2 writes with feedback; approve blocked, then allowed with a note; `layout_feedback`; CLI draft (exit 0) and form (exit 2).
 
 **Real run:** `python -m followup --transcript data/call_transcript.md --company brandtwerk-software.de` → 16 checks OK, "page is full" warning, 1 page, 119 words, $0.106; second run 0 API + 0 Claude calls.
+
+### `followup/app.py`: step 10, the AE's review screen (Streamlit)
+
+**What:** the screen an AE uses: transcript + company in, review and edit, approve, download. It calls the same `pipeline` functions as the CLI. Streamlit reruns the whole file on every click; `st.session_state` keeps the pipeline state, the inputs and every edited field between clicks.
+**Where:** AE's browser → **app** → `pipeline.run` / `pipeline.recheck` / `pipeline.approve` → steps 1–8
+
+| Function | Input | Output | What it does | Called by |
+|---|---|---|---|---|
+| `highlight` | email body | markdown | markers on an orange background, line breaks kept | `review_screen` |
+| `badge` | check | "✅ **name**: detail" | one check line (✅ / ❌ / ⚠️) | `review_screen` |
+| `edited_written` | written, edited email, edited one-pager, words | new written | puts the AE's edits in, rebuilds email.txt text (`write.email_text`) | `apply_edits` |
+| `clients` | cfg | vendor + Claude clients | opened per click (SQLite can't cross threads) | actions |
+| `act` | action, log file | state in session | runs an action; plain message on failure, details to the log | every button |
+| `create` | cfg, playbook | state | `pipeline.run` with the saved inputs, AE form answers and attempt | Create / form / Regenerate |
+| `seed` / `apply_edits` | widget keys | written | edit fields start from the draft; read back on Check again / Approve | `review_screen` |
+| `keep_question` | field key | — | "Keep as question": `write.keep_as_question` in the kit wording | button callback |
+| `input_screen` / `form_screen` / `review_screen` | state | screen | sidebar inputs · AE form for missing required fields · review | `main` |
+| `main` | — | screen | picks the screen by `stage` (none / problem / form / draft / approved) | `streamlit run` |
+
+**Data flow:** `Create draft → create → pipeline.run → (form → create) → review_screen → [edit → Check again → pipeline.recheck] → Approve → recheck → pipeline.approve → approval.json`
+
+**Non-obvious lines**
+- `sys.path.insert(0, project root)`: `streamlit run followup/app.py` puts `followup/` on the path, not the root.
+- `seed(key, value)`: a field gets its start value once; passing `value=` again would overwrite what the AE typed on every rerun. The `version` in each key changes with a new draft, so a regenerated draft gets fresh fields.
+- Approve = `approve(recheck(edits))`: what's approved is exactly what was checked.
+- `st.image(onepager_preview.png)`: a PDF inside Streamlit's sandboxed frame shows a broken icon in Chrome; the PNG comes from the layout check's browser.
+
+**Also changed:** `pipeline.recheck(state, cfg, playbook, llm)` (checks + render on the edited draft, no writer call); `checks.run(..., reviewed=True)` turns "promises marked in both" into a yellow reminder after review; `render.check_layout(html, png_path)` saves the preview picture; `write.email_text()` shared by the writer and the app.
+
+**Live changes:** screen wording → the `st.*` lines in `*_screen` · AE form field → `form_screen` · plain error text → `PLAIN_ERROR`.
+
+**Tests:** `tests/test_followup_app.py` (9; AppTest clicks the real screen with the fake Claude/vendor): helpers; recheck after answering a marker (3 left, no new draft); draft blocked → Approve refused → approved with a note (approval.json); Keep as question → Check again → one marker fewer; missing call date → form → date → draft (brief from cache); a crash → plain message with the log path. Plus `test_promise_answered_at_review_is_only_a_warning` in test_followup_checks.py.
+
+**Checked live:** `streamlit run followup/app.py` on Brandtwerk (cached, $0): blockers on top, email + one-pager picture side by side, 16 green + 1 yellow check.
+

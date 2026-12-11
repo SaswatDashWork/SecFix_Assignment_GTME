@@ -85,6 +85,29 @@ def approve(state: dict, override_note: str | None = None) -> dict:
                     "message": "Approved. The email and PDF are ready to send from " + str(path.parent)}
 
 
+def recheck(state: dict, cfg: dict, playbook: dict, llm: dict | None, folder: Path | None = None) -> dict:
+    """After the AE edits the draft: run every check and render the files again, on the edited text.
+
+    The writer is NOT called again: the AE's words are kept exactly. Only the optional Claude
+    leak review may run once for the new text (cached per text).
+    Args:
+        state: a "draft" state whose state["written"] holds the AE's edited email and one-pager.
+        llm: the Claude client for the leak review (None = skip it).
+    Returns:
+        The state with fresh checks, files and blockers.
+    Example: recheck(state_with_jira_answered, …)["blocking"] -> ["3 open markers: …"]   (was 4)
+    Called by: followup/app.py ("Check again", and always before "Approve").
+    """
+    written = state["written"]
+    found_checks = checks.run(written, state["brief"], state["tr"], state["resolved"], state["dated"],
+                              state["company"], state["task1"], cfg, playbook, llm, reviewed=True)
+    rendered = render.run(written, state["dated"], folder or (Path(state["rendered"]["folder"])
+                                                              if state["rendered"] else None))
+    all_checks = found_checks + rendered["checks"]
+    return state | {"checks": all_checks, "rendered": rendered, "message": rendered["problem"],
+                    "blocking": checks.blocking(all_checks, written)}
+
+
 def run(text: str, domain: str | None, cfg: dict, playbook: dict, client: dict, llm: dict,
         ae_input: dict | None = None, today: dt.date | None = None, attempt: int = 0,
         folder: Path | None = None) -> dict:

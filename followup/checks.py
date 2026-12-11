@@ -330,10 +330,12 @@ def check_onepager(written: dict, resolved: dict, playbook: dict) -> list[dict]:
     return [result("onepager_sections", [f"missing: {m}" for m in missing]), result("onepager_lengths", too_long)]
 
 
-def check_promises(written: dict, brief: Extraction) -> dict:
+def check_promises(written: dict, brief: Extraction, reviewed: bool = False) -> dict:
     """Every promise to check is a marker in BOTH outputs (followup_brief.md + CLAUDE.md).
 
     Example: the Jira marker in the email but not under open questions → error.
+    Edge cases: after the AE's review (reviewed=True) a marker that's gone was answered or kept as a
+        question on purpose, so it's only a yellow reminder; open markers still block Approve.
     Called by: run().
     """
     email_markers = set(re.findall(r"\[AE to confirm:[^\]]*\]", written["email"]["body"]))
@@ -346,6 +348,9 @@ def check_promises(written: dict, brief: Extraction) -> dict:
     found = len(email_markers & page_markers)
     if found < len(checks):
         problems.append(f"{len(checks)} promises to check, only {found} marked in both outputs")
+    if reviewed and problems:
+        return result("promises_marked_in_both", ["after your edits, check every promise is answered: " + p
+                                                  for p in problems], level="warning")
     return result("promises_marked_in_both", problems)
 
 
@@ -431,7 +436,8 @@ def leak_review(written: dict, brief: Extraction, llm: dict) -> dict:
 # --- Entry point and gates for the app --------------------------------------------------------
 
 def run(written: dict, brief: Extraction, tr: dict, resolved: dict, dated: dict, company: dict | None,
-        task1: dict | None, cfg: dict, playbook: dict, llm: dict | None = None) -> list[dict]:
+        task1: dict | None, cfg: dict, playbook: dict, llm: dict | None = None,
+        reviewed: bool = False) -> list[dict]:
     """Run every check on one draft.
 
     Args:
@@ -439,6 +445,8 @@ def run(written: dict, brief: Extraction, tr: dict, resolved: dict, dated: dict,
         brief, tr, resolved, dated, company, task1: from the earlier steps.
         cfg, playbook: the config and playbook.yaml.
         llm: pass it to also run the optional Claude leak review.
+        reviewed: True when the AE has edited the draft (pipeline.recheck): a promise marker the AE
+            answered is no longer an error.
     Returns:
         [{"name", "ok", "level", "detail"}, …] in the order the app shows them.
     Example: [c["name"] for c in run(…) if not c["ok"]] -> [] for the Brandtwerk golden case
@@ -447,7 +455,7 @@ def run(written: dict, brief: Extraction, tr: dict, resolved: dict, dated: dict,
     checks = [*check_quotes(brief, tr), check_numbers(written, dated), check_internal(written, cfg, task1),
               check_frameworks(written), check_tools(written), check_people(written, brief, company),
               *check_email(written, brief, resolved, playbook), *check_onepager(written, resolved, playbook),
-              check_promises(written, brief), check_next_step(written, resolved, dated),
+              check_promises(written, brief, reviewed), check_next_step(written, resolved, dated),
               check_language(written, brief, tr, resolved)]
     if llm and cfg["followup"]["leak_review"]:
         checks.append(leak_review(written, brief, llm))

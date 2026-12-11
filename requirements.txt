@@ -26,3 +26,4 @@ pydantic==2.14.4      # checks that Claude's JSON answer has the right fields an
 
 # Task 2 follow-up tool (added in module 8)
 pypdf==7.3.1          # counts the pages of the rendered one-pager (the "exactly 1 page" check)
+streamlit==1.68.0     # the AE's review screen (followup/app.py), added in module 10

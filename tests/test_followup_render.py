@@ -81,7 +81,7 @@ def rendered(tmp_path_factory) -> dict:
 def test_run_writes_every_file_and_passes(rendered: dict) -> None:
     assert rendered["problem"] is None
     assert [c["ok"] for c in rendered["checks"]] == [True, True]
-    assert {name for name, path in rendered["files"].items() if path and path.exists()} == {"json", "pdf", "txt", "eml", "ics"}
+    assert {name for name, path in rendered["files"].items() if path and path.exists()} == {"json", "pdf", "png", "txt", "eml", "ics"}
     saved = json.loads(rendered["files"]["json"].read_text())
     assert saved["company"] == "Kleefeld Data GmbH" and saved["labels"]["how"] == "How we get you there"
 
