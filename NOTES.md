@@ -205,3 +205,4 @@ Blank values and blank-like ones ("-", "n/a", "unknown") are never sent.
 
 - Order: clean -> dedupe -> exclude customers/competitors -> enrich -> merge (vendor wins, CSV fallback) -> ICP rules (country, size, industry) on the best value -> score. A CSV size or industry alone never excludes before enrichment.
 - Run `industry_group` on the vendor's `industry` too. `Automotive Supplier` (seen for Brandtwerk) is not in `config.yaml` yet and would give `unknown`; collect all vendor labels and add them.
+- **README for a fresh reader (11 Dec):** added which key is needed when, the first run on a new machine (~2,200 calls, ~10 min), the command behind the committed CSVs, a BDR Monday-morning how-to, next week's file, the 19-checks count, and a troubleshooting table for the app.

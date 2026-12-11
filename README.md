@@ -18,7 +18,15 @@ cp .env.example .env          # set DATANEST_API_KEY (any dn_test_… value) and
 cd data && uvicorn enrichment_api.app:app --port 8000     # check: http://localhost:8000/v1/health
 ```
 
-Python 3.13 (3.15 is too new for some packages). Task 2 reads the Task 1 database, so run Task 1 first.
+Python 3.13 (3.15 is too new for some packages).
+
+**Which key is needed when:**
+- Task 1 needs only `DATANEST_API_KEY`. `ANTHROPIC_API_KEY` is needed only with `--ai`.
+- Task 2 needs both.
+
+**The first run on a new machine:** the cache (`output/gtm.sqlite`) is not in the repo. So the first Task 1 run needs the vendor API running, makes about 2,200 vendor calls and takes about 10 minutes. After that, a rerun makes 0 calls.
+
+Task 2 uses the Task 1 data when it's there. Without it, Task 2 looks the company up at the vendor instead.
 
 ## Task 1: Monday account and contact list
 
@@ -34,6 +42,21 @@ python -m gtm.accounts --input data/companies.csv
 | `--refresh` | ask the vendor again, ignoring the 7-day cache |
 | `--week 2026-W51` | run as a given ISO week (weekly upsert test) |
 | `--ai` / `--ai-limit 20` | turn on the optional Claude layer, capped at N companies per task |
+
+The committed CSVs were made with `python -m gtm.accounts --input data/companies.csv --ai --ai-limit 20`. Rerunning that command gives identical files.
+
+The plain command gives the same list with no AI values or talking points. One backlog account differs: Falkware Solutions, whose website only the AI found.
+
+**Monday morning, for a BDR:**
+1. Open `accounts.csv` and filter `status = assigned`, `bdr = <your number 1–3>` and `day = 1`. That gives 25 accounts, best first (`rank`).
+2. Each row says why the account fits (`reason`, `signals`) and what to check first (`flags`, e.g. "size unknown – BDR to check" or a CSV note like "call back Q1").
+3. The people to contact are in `contacts.csv`, filtered the same way (`bdr`, `day`), in work order (`contact_rank`). Each has an email with `email_status` and a LinkedIn URL.
+4. Write your progress in `bdr_status` and `bdr_notes`. The pipeline never overwrites them.
+
+**Next week's file:** run the same command on the new CSV (`--input data/<new file>.csv`). Cached vendor answers older than 7 days are fetched again automatically; add `--refresh` to fetch everything again.
+- The 300 new accounts get assigned. This week's accounts keep their BDR and day.
+- Changed vendor data is updated, and a company already in the list is updated, never added twice.
+- A contact who left becomes `inactive` with a reason, never deleted. New people are added.
 
 **Outputs** (committed, in `output/`):
 
@@ -78,6 +101,15 @@ python -m followup --transcript data/call_transcript.md --company brandtwerk-sof
 ```
 
 Exit codes: 0 = draft or approved, 1 = a problem (e.g. the transcript is unusable), 2 = the AE form is needed.
+
+**If something goes wrong:**
+
+| The app says | What to do |
+|---|---|
+| "The tool can't reach Claude: the Claude key is missing or empty" | Set `ANTHROPIC_API_KEY` in `.env`, then restart the app (Ctrl+C, then `streamlit run followup/app.py`) |
+| "Something went wrong … send this log file" | Click **Create draft** again. If it happens again, send the named file from `output/followup_logs/` to the tool's owner |
+| **Approve** stays blocked | Look for the red badges and the highlighted `[AE to confirm: …]` markers. Fix or answer them and click **Check again**, or write an override note |
+| The company isn't found | Check that the vendor API is running (`http://localhost:8000/v1/health`) and that the website is spelled right (any form works: `https://www.x.de/`, `x.de`, or an attendee's email) |
 
 **Outputs:** the submitted, approved version is in **`output/brandtwerk-software/approved/`**:
 - `email.txt` (To, Subject, body) and `email.eml` (HTML + plain text, PDF attached, opens in any mail app);
@@ -141,7 +173,7 @@ flowchart TD
     fld --> dts[dates<br/>verify Claude's dates, kit formats, timeline frame]
     dts --> wr[write · Claude call 2<br/>prose only; code builds the kit layout and markers]
     PB[playbook.yaml<br/>phases, integrations, labels EN/DE] --> wr
-    wr --> chk[checks<br/>16 code checks + optional Claude leak review]
+    wr --> chk[checks<br/>16 code checks + optional Claude leak review<br/>+ layout and 1-page checks in render = 19]
     chk --> rnd[render<br/>kit template → PDF, layout + 1-page check,<br/>.txt / .eml / .ics]
     rnd -- page too full --> wr
     rnd --> rev[review in the app<br/>edit, Check again, Keep as question]
