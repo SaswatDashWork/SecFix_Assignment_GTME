@@ -173,3 +173,14 @@ def test_screen_plain_error_on_a_crash(screen, monkeypatch) -> None:
     at = start()
     assert not at.exception
     assert "Something went wrong" in at.error[0].value and "followup_logs" in at.error[0].value
+
+
+def test_screen_missing_claude_key_says_what_to_fix(screen, monkeypatch) -> None:
+    """Found by Dash: with an empty Claude key the AE saw the generic error. Now the message says
+    what's wrong and who fixes it (no stack trace, nothing sent)."""
+    def no_key(*a, **k):
+        raise TypeError('"Could not resolve authentication method. Expected one of api_key, …"')
+    monkeypatch.setattr(pipeline, "run", no_key)
+    at = start()
+    assert not at.exception
+    assert "Claude key is missing" in at.error[0].value and "ANTHROPIC_API_KEY" in at.error[0].value

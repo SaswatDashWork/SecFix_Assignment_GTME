@@ -57,6 +57,8 @@ ICONS = {"ok": "✅", "error": "❌", "warning": "⚠️"}
 # LIVE CHANGE: what the AE sees when something unexpected breaks (the details go to the log).
 PLAIN_ERROR = ("Something went wrong while making the draft. Nothing was sent. Try again; if it happens "
                "again, send this log file to the tool's owner: {log}")
+NO_KEY_ERROR = ("The tool can't reach Claude: the Claude key is missing or empty. Nothing was sent. "
+                "Ask the tool's owner to set ANTHROPIC_API_KEY in the .env file and restart the app.")
 
 
 # --- Pure helpers (tested in tests/test_followup_app.py) -----------------------------------------
@@ -137,9 +139,11 @@ def act(step, log_file: Path) -> None:
             st.session_state["state"] = step()
     except RuntimeError as problem:                  # our own setup messages are already plain
         st.session_state["error"] = str(problem)
-    except Exception:                                # noqa: BLE001  (the AE never sees a traceback)
+    except Exception as error:                       # noqa: BLE001  (the AE never sees a traceback)
         log.exception("app action failed")
-        st.session_state["error"] = PLAIN_ERROR.format(log=log_file.relative_to(PROJECT_ROOT))
+        # The Anthropic SDK raises this before any request when it has no key (or an empty one).
+        no_key = "authentication method" in str(error)
+        st.session_state["error"] = NO_KEY_ERROR if no_key else PLAIN_ERROR.format(log=log_file.relative_to(PROJECT_ROOT))
 
 
 def create(cfg: dict, playbook: dict) -> dict:

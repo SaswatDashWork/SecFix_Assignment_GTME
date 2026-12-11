@@ -25,6 +25,7 @@ Credentials: `ant auth login` (the SDK finds it), or ANTHROPIC_API_KEY in .env.
 import hashlib
 import json
 import logging
+import os
 import re
 import sqlite3
 from collections import Counter
@@ -56,6 +57,10 @@ def make_llm(cfg: dict, conn: sqlite3.Connection, section: str = "ai") -> dict:
     Example: make_llm(cfg, client["conn"])["settings"]["model"] -> "claude-opus-5-5"
     Called by: gtm/accounts.py (only with --ai), followup/extract.py.
     """
+    # An EMPTY variable from the terminal (e.g. `export ANTHROPIC_API_KEY=`) counts as missing:
+    # load_dotenv never replaces an existing variable, so it would hide the key in .env.
+    if os.environ.get("ANTHROPIC_API_KEY") == "":
+        del os.environ["ANTHROPIC_API_KEY"]
     load_dotenv(PROJECT_ROOT / ".env")   # puts ANTHROPIC_API_KEY (if set) into the environment
     settings = cfg[section]
     # The zero-argument client finds ANTHROPIC_API_KEY or an `ant auth login` profile.

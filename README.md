@@ -249,6 +249,7 @@ flowchart TD
 - **When sources disagree** (85 people in the call, "ca. 80" in the CSV), the transcript wins (newer, first-hand), and the app shows the other value to the AE.
 - **One page is measured, not hoped for.** The kit's `render.py` runs unchanged. A headless browser fills the same template and measures every section against the footer. Too long → one automatic "shorten" rewrite with the measured problem, then the AE sees the result. The PDF must have exactly 1 page (pypdf).
 - **The preview is a picture of the page,** not the PDF or its HTML. Chrome won't show a PDF inside the app's frame, and embedding the HTML would run Claude's text with access to the app.
+- **The leak review is optional and never blocks:** if Claude can't be reached, it shows a yellow "didn't run" warning, and the code checks still decide.
 - **Errors for AEs are plain** ("This transcript is too short to write a follow-up…"), never a stack trace. The details go to `output/followup_logs/`.
 - **Left out:** sending the email (the AE sends it from their own mail app, using the `.eml`), web research on the company (the companies are fictional, and the brief allows only the call and our data), and long calls in several parts (see What to build next).
 
@@ -321,7 +322,7 @@ Task 2 runs once per call, so the number of companies hardly affects it. Its cos
 ## Tests
 
 ```bash
-pytest -q        # 557 tests, about 50 s. No real vendor or Claude calls (fakes and mocks)
+pytest -q        # 560 tests, about 50 s. No real vendor or Claude calls (fakes and mocks)
 ```
 
 The tests cover:

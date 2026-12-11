@@ -54,6 +54,8 @@ def make_client(cfg: dict, refresh: bool = False) -> dict:
     Edge cases: no DATANEST_API_KEY in .env → a clear error before any call.
     Called by: gtm/accounts.py.
     """
+    if os.environ.get("DATANEST_API_KEY") == "":   # empty in the terminal = missing (see common/llm.py)
+        del os.environ["DATANEST_API_KEY"]
     load_dotenv(PROJECT_ROOT / ".env")     # copies the lines of .env into os.environ
     key = os.environ.get("DATANEST_API_KEY")
     if not key:

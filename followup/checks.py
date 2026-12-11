@@ -436,8 +436,14 @@ def leak_review(written: dict, brief: Extraction, llm: dict) -> dict:
     if cached:
         review = LeakReview.model_validate(cached[1])
     else:
-        review, problem, cost, _ = ask_claude(llm, request_args(llm["settings"], instructions, user_text),
-                                              LeakReview, "leak_review")
+        try:
+            review, problem, cost, _ = ask_claude(llm, request_args(llm["settings"], instructions, user_text),
+                                                  LeakReview, "leak_review")
+        except Exception as error:   # noqa: BLE001 - an OPTIONAL review must never block Approve
+            # e.g. no usable Claude key ("Could not resolve authentication method"): the code checks
+            # still decide; the AE sees that this extra review didn't run.
+            log.warning("leak review failed: %s", error)
+            review, problem, cost = None, "Claude couldn't be reached; check ANTHROPIC_API_KEY in .env", 0.0
         llm["cost"] += cost
         llm["counts"]["leak_review_requests"] += 1
         if review is None:

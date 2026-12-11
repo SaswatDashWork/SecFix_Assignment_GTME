@@ -295,6 +295,30 @@ def test_leak_review_finding_is_a_warning_and_cached() -> None:
     assert all(not r.startswith("leak_review") for r in checks.blocking([found], c["written"]))
 
 
+def test_leak_review_that_cannot_run_is_only_a_warning(monkeypatch) -> None:
+    """Found by Dash in the app: with no usable Claude key, the optional leak review raised before any
+    request, and Approve failed with "Something went wrong". An optional review must never block:
+    it becomes a yellow "didn't run" warning, and the code checks still decide."""
+    c = case()
+    def no_key(*args, **kwargs):
+        raise TypeError("Could not resolve authentication method")
+    monkeypatch.setattr(checks, "ask_claude", no_key)
+    found = run_checks(c, make_llm(FakeClient({"findings": []})))["leak_review"]
+    assert not found["ok"] and found["level"] == "warning" and "didn't run" in found["detail"]
+
+
+def test_an_empty_key_in_the_terminal_does_not_hide_the_one_in_env(tmp_path, monkeypatch) -> None:
+    """Found by Dash: the app was started from a terminal where ANTHROPIC_API_KEY was set but EMPTY;
+    load_dotenv never replaces an existing variable, so the key in .env was ignored."""
+    from common import llm as L
+    (tmp_path / ".env").write_text("ANTHROPIC_API_KEY=sk-ant-test-only\n")
+    monkeypatch.setattr(L, "PROJECT_ROOT", tmp_path)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "")
+    L.make_llm(CFG, None, "followup_llm")
+    import os
+    assert os.environ["ANTHROPIC_API_KEY"] == "sk-ant-test-only"
+
+
 def test_leak_review_without_internal_items_makes_no_call() -> None:
     c = case()
     c["brief"].internal = []
