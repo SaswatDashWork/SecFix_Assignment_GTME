@@ -831,7 +831,7 @@ Helpers: `normalize` / `quote_found` (typography-proof, "…" may skip words), `
 - Approve = `approve(recheck(edits))`: what's approved is exactly what was checked.
 - `st.image(onepager_preview.png)`: a PDF inside Streamlit's sandboxed frame shows a broken icon in Chrome; the PNG comes from the layout check's browser.
 
-**Also changed:** `pipeline.recheck(state, cfg, playbook, llm)` (checks + render on the edited draft, no writer call); `checks.run(..., reviewed=True)` turns "promises marked in both" into a yellow reminder after review; `render.check_layout(html, png_path)` saves the preview picture; `write.email_text()` shared by the writer and the app.
+**Also changed:** `pipeline.recheck(state, cfg, playbook, llm)` (checks + render on the edited draft, no writer call); `checks.run(..., reviewed=True)` turns "promises marked in both" into a yellow reminder after review and stops `check_email` requiring the promise markers the AE answered; `render.check_layout(html, png_path)` saves the preview picture; `write.email_text()` shared by the writer and the app.
 
 **Live changes:** screen wording → the `st.*` lines in `*_screen` · AE form field → `form_screen` · plain error text → `PLAIN_ERROR`.
 

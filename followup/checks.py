@@ -256,9 +256,12 @@ def check_people(written: dict, brief: Extraction, company: dict | None) -> dict
     return result("only_people_from_the_call", [f"{n} wasn't in the call" for n in sorted(strangers)])
 
 
-def check_email(written: dict, brief: Extraction, resolved: dict, playbook: dict) -> list[dict]:
+def check_email(written: dict, brief: Extraction, resolved: dict, playbook: dict,
+                reviewed: bool = False) -> list[dict]:
     """≤150 words; the 5 parts in order; to everyone on the call; signed by the AE.
 
+    Edge cases: after the AE's review (reviewed=True) the promise markers may be gone on purpose
+        (answered), so their count isn't required here; check_promises() gives the yellow reminder.
     Called by: run().
     """
     language = resolved["language"]
@@ -289,7 +292,8 @@ def check_email(written: dict, brief: Extraction, resolved: dict, playbook: dict
         parts.append(f"'{words['next_step']}' line missing")
     checks = [p for p in brief.promises if p.kind != "send_material"]
     marker_line = next((line for line in lines if MARKER in line and not line.startswith(words["next_step"])), "")
-    if checks and marker_line.count(MARKER) < len(checks):
+    # The draft must mark every promise; after review a removed marker was answered (see check_promises).
+    if checks and not reviewed and marker_line.count(MARKER) < len(checks):
         parts.append(f"{len(checks)} promises to check, but {marker_line.count(MARKER)} markers after the promise sentence")
     ae_first = resolved["fields"]["ae"]["value"]["name"].split()[0]
     if lines[-2:] != [words["sign_off"], ae_first]:
@@ -446,7 +450,7 @@ def run(written: dict, brief: Extraction, tr: dict, resolved: dict, dated: dict,
         cfg, playbook: the config and playbook.yaml.
         llm: pass it to also run the optional Claude leak review.
         reviewed: True when the AE has edited the draft (pipeline.recheck): a promise marker the AE
-            answered is no longer an error.
+            answered is no longer an error (in check_email and check_promises).
     Returns:
         [{"name", "ok", "level", "detail"}, …] in the order the app shows them.
     Example: [c["name"] for c in run(…) if not c["ok"]] -> [] for the Brandtwerk golden case
@@ -454,7 +458,7 @@ def run(written: dict, brief: Extraction, tr: dict, resolved: dict, dated: dict,
     """
     checks = [*check_quotes(brief, tr), check_numbers(written, dated), check_internal(written, cfg, task1),
               check_frameworks(written), check_tools(written), check_people(written, brief, company),
-              *check_email(written, brief, resolved, playbook), *check_onepager(written, resolved, playbook),
+              *check_email(written, brief, resolved, playbook, reviewed), *check_onepager(written, resolved, playbook),
               check_promises(written, brief, reviewed), check_next_step(written, resolved, dated),
               check_language(written, brief, tr, resolved)]
     if llm and cfg["followup"]["leak_review"]:

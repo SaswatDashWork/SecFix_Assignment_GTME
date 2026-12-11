@@ -12,7 +12,7 @@ What we heard:
 
 **Next step:** TISAX demo with your CEO Michael Brandt on Thursday, 12 March, 10:00.
 
-As promised, I'll check whether we can connect Jira, send a price range and find an automotive reference customer for a short call. [AE to confirm: Jira integration] [AE to confirm: price range] [AE to confirm: automotive reference call]
+As promised, I'll check whether we can connect Jira, send a price range and find an automotive reference customer for a short call.
 
 Best,
 Lena

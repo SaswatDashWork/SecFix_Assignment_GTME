@@ -77,7 +77,8 @@ def approve(state: dict, override_note: str | None = None) -> dict:
     record = {"approved_at": dt.datetime.now().isoformat(timespec="seconds"),
               "ae": state["written"]["onepager"]["ae"], "override_note": override_note,
               "overridden": state["blocking"],
-              "files": {k: str(v) for k, v in state["rendered"]["files"].items() if v}}
+              # File names only (same folder): no local paths like /Users/<name>/… in a committed file.
+              "files": {k: Path(v).name for k, v in state["rendered"]["files"].items() if v}}
     path = Path(state["rendered"]["folder"]) / "approval.json"
     path.write_text(json.dumps(record, ensure_ascii=False, indent=2))
     log.info("approved by %s%s", record["ae"]["name"], " (override)" if state["blocking"] else "")

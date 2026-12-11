@@ -55,10 +55,10 @@
     }
   ],
   "open_questions": [
-    "[AE to confirm: Jira integration]",
-    "[AE to confirm: price range]",
-    "[AE to confirm: automotive reference call]",
-    "[AE to confirm: Scope: locations and prototype protection]"
+    "Jira integration (Lena)",
+    "Price range for your scope (Lena)",
+    "Automotive reference call (Lena)",
+    "Scope: locations and prototype protection (Lena)"
   ],
   "ae": {
     "name": "Lena Vogt",

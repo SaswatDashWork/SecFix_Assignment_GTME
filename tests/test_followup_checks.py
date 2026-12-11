@@ -12,6 +12,7 @@ Rules proved (CLAUDE.md "Task 2 checks", followup_brief.md "Rules"):
 """
 import copy
 import datetime as dt
+import re
 
 import pytest
 
@@ -201,6 +202,17 @@ def test_promise_answered_at_review_is_only_a_warning() -> None:
     c["written"]["onepager"]["open_questions"].remove("[AE to confirm: Jira integration]")
     found = checks.check_promises(c["written"], c["brief"], reviewed=True)
     assert not found["ok"] and found["level"] == "warning" and found["detail"].startswith("after your edits")
+
+
+def test_email_markers_answered_at_review_pass_the_parts_check() -> None:
+    """The AE removed the email's promise markers (answered): the 5-parts check must not block Approve.
+    Before review the same email fails it (the draft must mark every promise)."""
+    c = case()
+    c["written"]["email"]["body"] = re.sub(r"\s*\[AE to confirm: [^\]]*\]", "", c["written"]["email"]["body"])
+    args = (c["written"], c["brief"], c["resolved"], PLAYBOOK)
+    parts = {x["name"]: x for x in checks.check_email(*args, reviewed=True)}["email_parts"]
+    assert parts["ok"]
+    assert not {x["name"]: x for x in checks.check_email(*args)}["email_parts"]["ok"]
 
 
 def test_next_step_dates_differ() -> None:

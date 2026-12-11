@@ -1,0 +1,17 @@
+{
+  "approved_at": "2026-12-11T14:30:09",
+  "ae": {
+    "name": "Lena Vogt",
+    "email": "lena@secfix.example"
+  },
+  "override_note": null,
+  "overridden": [],
+  "files": {
+    "json": "onepager.json",
+    "pdf": "onepager.pdf",
+    "png": "onepager_preview.png",
+    "txt": "email.txt",
+    "eml": "email.eml",
+    "ics": "next_step.ics"
+  }
+}
