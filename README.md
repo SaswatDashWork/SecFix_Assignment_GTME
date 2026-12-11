@@ -372,13 +372,20 @@ The tests cover:
 
 ## Task 3: launch to the AEs
 
-**Slack message:** _to be added_
+**Slack message:** 
+New: call follow-ups in minutes, not half an hour.
+Upload your call transcript + the company's website: you get a ready-to-send email + a personalised one-pager PDF.
+Nothing is made up: every fact comes from the call or our data, and open points are marked for you to confirm before you approve.
+Try it after your next first call: "http://followup.secfix.internal(attach_deployed_app)"
+3-min how-to: https://www.loom.com/share/23934fd676b94c04b8333d61bd23fd1d
+Questions? Reply in the thread
 
-**Loom:** _link to be added_
+**Loom:** https://www.loom.com/share/23934fd676b94c04b8333d61bd23fd1d
 
 ## AI tools used
 
-- **Claude Code** (Claude Opus 5.5) helped write the code, tests and docs, working one module at a time under the rules in `CLAUDE.md`. Every module was run on the real kit data and reviewed before committing.
+- **Claude Code** (Claude Opus 5.5) helped write the code, tests and docs, working one module at a time. 
+- Every module was run on the real kit data and reviewed before committing.
 - **GitHub Copilot** is the fallback editor assistant, following the same rules (`.github/copilot-instructions.md`).
 - **Claude API** inside the Task 1 pipeline, optional, as described above (`common/llm.py`).
 - **Claude API** inside Task 2: reading the call, writing the prose, and the optional leak review (`followup/extract.py`, `followup/write.py`, `followup/checks.py`).
