@@ -103,7 +103,7 @@ def test_minimal_call_gets_markers_omissions_and_warnings() -> None:
         assert fields[field]["status"] == "omitted" and fields[field]["note"]
     assert fields["timeline"]["source"] == exp["timeline_source"]
     assert F.required_missing(result) == []
-    assert len(result["warnings"]) == 3          # thin "heard", no promises, typical timeline
+    assert len(result["warnings"]) == 2          # no promises, typical timeline (pain + trigger + state = 3 things heard)
 
 
 # --- Rules one by one ---------------------------------------------------------------------

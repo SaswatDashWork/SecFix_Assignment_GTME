@@ -99,6 +99,20 @@ def test_quote_in_another_turn_is_a_warning() -> None:
     assert not found["ok"] and found["level"] == "warning" and "not T02" in found["detail"]
 
 
+def test_a_duration_said_in_words_may_be_written_as_digits() -> None:
+    """The AE said "three to four months" (German call: "drei bis vier Monaten"); the writer wrote
+    "3–4 months". Claude read it as min 3 / max 4 months, so the digits are from the call. Found in
+    the final check on the German plain-text call. A different number still fails."""
+    c = case()
+    # Durations no other fact contains (the Brandtwerk facts already have a 3 and a 4 elsewhere).
+    for t in c["brief"].timeline_statements:
+        t.min_months, t.max_months = 5.0, 8.0
+    c["written"]["onepager"]["timeline"][1]["what"] += " (5–8 months from kickoff)"
+    assert "numbers_from_the_call" not in failing(c)
+    c["written"]["onepager"]["timeline"][1]["what"] += " (17 months)"
+    assert failing(c)["numbers_from_the_call"] == "17 isn't in the call or our data"
+
+
 def test_invented_number() -> None:
     """The call and vendor say 85; "90 employees" is made up."""
     c = case()
@@ -202,6 +216,16 @@ def test_promise_answered_at_review_is_only_a_warning() -> None:
     c["written"]["onepager"]["open_questions"].remove("[AE to confirm: Jira integration]")
     found = checks.check_promises(c["written"], c["brief"], reviewed=True)
     assert not found["ok"] and found["level"] == "warning" and found["detail"].startswith("after your edits")
+
+
+def test_a_date_the_ae_confirmed_counts_as_a_source() -> None:
+    """A call with no date: the AE types it in the form, and Claude cites it as the quote. That's a
+    real source (the AE), not an invented fact; an unconfirmed quote still fails."""
+    c = case()
+    b = c["brief"].model_copy(update={"call_date": c["brief"].call_date.model_copy(update={"quote": "2026-03-10"})})
+    assert not {x["name"]: x for x in checks.check_quotes(b, c["tr"])}["facts_quote_the_call"]["ok"]
+    found = {x["name"]: x for x in checks.check_quotes(b, c["tr"], confirmed=["2026-03-10"])}
+    assert found["facts_quote_the_call"]["ok"]
 
 
 def test_email_markers_answered_at_review_pass_the_parts_check() -> None:

@@ -346,7 +346,7 @@ written ────────► checks.run(written, brief, tr, resolved, dat
 written, dated ─► render.run(written, dated) ─────────────────────────────► files + layout checks
                          template_html → check_layout → render_pdf (kit) → check_one_page → email + .ics files
 checks + markers ► checks.blocking(checks, written) ──────────────────────► reasons Approve is blocked
-state (+ note) ──► pipeline.approve(state, override_note) ─────────────────► approval.json
+state (+ note) ──► pipeline.approve(state, override_note) ─────────────────► approved/ (final files + approval.json)
 
 The app (followup/app.py) adds one loop after the draft:
 AE edits ───────► app.edited_written → pipeline.recheck(state) ───────────► new checks + files (no new draft)
@@ -460,7 +460,7 @@ Into `output/<company>/` (e.g. `output/brandtwerk-software/`):
 | `email.txt` | To / Subject / body, markdown bold kept (as in the kit examples) | `render.write_email_files` |
 | `email.eml` | a real email: plain + HTML (real bold) + the PDF attached; opens in Mail/Outlook | `render.write_email_files` |
 | `next_step.ics` | the agreed meeting (only if its date was verified), 60 minutes | `render.write_ics` |
-| `approval.json` | who approved, when, override note (if any), the files | `pipeline.approve` |
+| `approved/approval.json` | who approved, when, override note (if any), the files (copied into `approved/`, so a later draft never overwrites what was sent) | `pipeline.approve` |
 
 Every CLI run also writes a log to `output/followup_logs/run_<time>.log` (not committed): calls, cache hits, checks, cost.
 

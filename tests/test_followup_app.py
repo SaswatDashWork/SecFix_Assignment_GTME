@@ -133,7 +133,7 @@ def test_screen_draft_blocked_then_approved_with_note(screen, tmp_path) -> None:
     button(at, "Approve").click()
     at.run()
     assert at.session_state["state"]["stage"] == "approved"
-    assert (tmp_path / "out" / "brandtwerk-software" / "approval.json").exists()
+    assert (tmp_path / "out" / "brandtwerk-software" / "approved" / "approval.json").exists()
     assert screen["claude"].calls.count("write") == 1               # approving never rewrites
 
 
@@ -164,7 +164,7 @@ def test_screen_form_for_a_missing_call_date(screen, monkeypatch) -> None:
     button(at, "Write the draft").click()
     at.run()
     assert at.session_state["state"]["stage"] == "draft"
-    assert screen["claude"].calls.count("extract") == 1             # the brief came from the cache
+    assert screen["claude"].calls.count("extract") == 2             # read again with the AE's date (dates resolve)
 
 
 def test_screen_plain_error_on_a_crash(screen, monkeypatch) -> None:

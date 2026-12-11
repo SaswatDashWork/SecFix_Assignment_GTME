@@ -28,6 +28,7 @@ LIVE CHANGES:
     Length limits              → playbook.yaml `limits`.
     Turn the Claude review off → config.yaml `followup.leak_review: false`.
 """
+import datetime as dt
 import json
 import logging
 import re
@@ -149,14 +150,17 @@ def load_names(cfg: dict, which: str) -> list[str]:
 
 # --- The checks -----------------------------------------------------------------------------
 
-def check_quotes(brief: Extraction, tr: dict) -> list[dict]:
+def check_quotes(brief: Extraction, tr: dict, confirmed: list[str] | None = None) -> list[dict]:
     """Every fact quotes the transcript: in its cited turn (error if nowhere, warning if elsewhere).
 
+    Args:
+        confirmed: values the AE typed in the form (e.g. the call date "2026-03-10" when the call
+            had none). Claude cites them as turn "header"; they're a real source, not invented.
     Example: a fact citing T23 whose quote is only in T25 → warning "found in T25, not T23".
     Called by: run().
     """
     turns = {t["id"]: f"{t['speaker'] or ''}: {t['text']}" for t in tr["turns"]}
-    turns["header"] = tr["header"] or ""
+    turns["header"] = "\n".join([tr["header"] or "", *(confirmed or [])])
     whole = "\n".join(turns.values())
     missing, moved = [], []
     for item in sourced_items(brief):
@@ -171,8 +175,11 @@ def check_quotes(brief: Extraction, tr: dict) -> list[dict]:
             result("quotes_in_cited_turn", moved, level="warning")]
 
 
-def check_numbers(written: dict, dated: dict) -> dict:
+def check_numbers(written: dict, dated: dict, brief: Extraction | None = None) -> dict:
     """Every number in the customer text comes from the facts Claude got (call, our data, dates).
+
+    Durations said in words ("three to four months") count as their digits: Claude read them as
+    min/max months in the brief's timeline statements, quoted from the call.
 
     Example: "Brandtwerk, 90 employees" when the call and vendor say 85 → "90 isn't in the call or our data".
     Called by: run().
@@ -180,6 +187,9 @@ def check_numbers(written: dict, dated: dict) -> dict:
     # The facts minus our own settings (length limits, word budget): those aren't facts about the customer.
     facts = {k: v for k, v in written["facts"].items() if k not in ("limits", "email_words_left")}
     allowed_text = json.dumps(facts, ensure_ascii=False) + dated["next_step"]["long"] + dated["next_step"]["short"]
+    for t in (brief.timeline_statements if brief else []):
+        # :g writes 3.0 as "3" (as_number reads "." as a thousands dot: "3.0" would become 30).
+        allowed_text += "".join(f" {m:g}" for m in (t.min_months, t.max_months) if m is not None)
     as_number = lambda n: float(n.replace(".", "").replace(",", "."))   # "30.000" → 30000, "3,5" → 3.5
     allowed = {as_number(n) for n in NUMBER.findall(allowed_text)}
     unknown = sorted({n for n in NUMBER.findall(customer_prose(written)) if as_number(n) not in allowed})
@@ -456,7 +466,10 @@ def run(written: dict, brief: Extraction, tr: dict, resolved: dict, dated: dict,
     Example: [c["name"] for c in run(…) if not c["ok"]] -> [] for the Brandtwerk golden case
     Called by: followup/pipeline.py, followup/app.py (again after every AE edit).
     """
-    checks = [*check_quotes(brief, tr), check_numbers(written, dated), check_internal(written, cfg, task1),
+    # What the AE typed in the form counts as a source for the quote check (e.g. the call date).
+    confirmed = [str(f["value"]) for f in resolved["fields"].values()
+                 if f["source"] == "AE" and isinstance(f["value"], (str, dt.date))]
+    checks = [*check_quotes(brief, tr, confirmed), check_numbers(written, dated, brief), check_internal(written, cfg, task1),
               check_frameworks(written), check_tools(written), check_people(written, brief, company),
               *check_email(written, brief, resolved, playbook, reviewed), *check_onepager(written, resolved, playbook),
               check_promises(written, brief, reviewed), check_next_step(written, resolved, dated),

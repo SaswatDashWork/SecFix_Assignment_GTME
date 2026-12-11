@@ -509,7 +509,7 @@ Matching is **whole words** (`\b`): "cto" must not match "director".
 | Task 1 account (AE-only panel) | `output/gtm.sqlite → accounts` (read-only) | Task 1 `gtm/export.py` |
 | Secfix content | `playbook.yaml` | edited by hand |
 | Outputs | `output/<company>/` onepager.json/.pdf, onepager_preview.png, email.txt/.eml, next_step.ics | `render.py` |
-| Approval record | `output/<company>/approval.json` (who, when, override note, files) | `pipeline.approve` |
+| Approval record | `output/<company>/approved/` (copies of the final files + approval.json: who, when, override note; a new draft never touches it) | `pipeline.approve` |
 | Run logs | `output/followup_logs/run_<time>.log` (git-ignored) | `followup/__main__.py` |
 
 ### `followup/transcript.py`: step 1, transcript

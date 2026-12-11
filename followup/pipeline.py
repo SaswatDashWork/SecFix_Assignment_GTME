@@ -25,6 +25,7 @@ LIVE CHANGES:
 import datetime as dt
 import json
 import logging
+import shutil
 from pathlib import Path
 
 from followup import checks, company, dates, extract, fields, render, transcript, write
@@ -44,7 +45,7 @@ def today_for(resolved: dict, today: dt.date | None) -> dt.date:
 
 
 def layout_feedback(layout: list[dict]) -> str | None:
-    """What to tell the writer when the page overflows; None when the page is fine.
+    """What to tell the writer when the page overflows or a line is too long; None when all is fine.
 
     Example: layout_feedback([{"name": "onepager_fits_the_page", "ok": False, "level": "error",
              "detail": "the content is 57 px taller …"}]) -> "The one-pager doesn't fit on one A4 page: …"
@@ -62,7 +63,9 @@ def layout_feedback(layout: list[dict]) -> str | None:
 def approve(state: dict, override_note: str | None = None) -> dict:
     """The AE approves the draft: allowed only if nothing blocks it, or with a note explaining why.
 
-    Writes output/<company>/approval.json (who, when, what was overridden), so there is a record.
+    Copies the final files into output/<company>/approved/ with approval.json (who, when, what was
+    overridden). A later draft (rerun, Regenerate) only rewrites the draft files one folder up, so
+    what was approved and sent is never overwritten.
     Args:
         state: the result of run() at stage "draft".
         override_note: the AE's reason for approving despite red checks or open markers.
@@ -79,7 +82,13 @@ def approve(state: dict, override_note: str | None = None) -> dict:
               "overridden": state["blocking"],
               # File names only (same folder): no local paths like /Users/<name>/… in a committed file.
               "files": {k: Path(v).name for k, v in state["rendered"]["files"].items() if v}}
-    path = Path(state["rendered"]["folder"]) / "approval.json"
+    approved = Path(state["rendered"]["folder"]) / "approved"
+    shutil.rmtree(approved, ignore_errors=True)          # a re-approval replaces the old approved set
+    approved.mkdir(parents=True)
+    for file in state["rendered"]["files"].values():
+        if file:
+            shutil.copy2(file, approved)                 # copy2 keeps the file's timestamps
+    path = approved / "approval.json"
     path.write_text(json.dumps(record, ensure_ascii=False, indent=2))
     log.info("approved by %s%s", record["ae"]["name"], " (override)" if state["blocking"] else "")
     return state | {"stage": "approved", "approval": record,
@@ -137,6 +146,12 @@ def run(text: str, domain: str | None, cfg: dict, playbook: dict, client: dict, 
     # 1. Transcript → numbered turns (code). 2. Claude reads the call (cached).
     tr = transcript.run(text, cfg)
     extracted = extract.run(tr, llm)
+    brief = extracted["brief"]
+    # The call had no date (common in VTT/Zoom exports) and the AE has now given one: read the call
+    # again WITH the date, so "Friday the 13th" or "end of Q3" become real dates. One extra call,
+    # only in this case, cached like every other. Other AE fields don't need a re-read.
+    if brief and not (brief.call_date and brief.call_date.date) and (ae_input or {}).get("call_date"):
+        extracted = extract.run(tr, llm, {"call_date": str(ae_input["call_date"])})
     state |= {"tr": tr, "brief": extracted["brief"]}
     if extracted["brief"] is None or extracted["problem"]:
         return state | {"message": extracted["problem"]}
@@ -168,7 +183,8 @@ def run(text: str, domain: str | None, cfg: dict, playbook: dict, client: dict, 
         found_checks = checks.run(written, extracted["brief"], tr, resolved, dated, found["company"],
                                   found["task1"], cfg, playbook, llm)
         rendered = render.run(written, dated, folder)
-        feedback = layout_feedback(rendered["checks"])
+        # A red layout check, or a one-pager line over its length limit, gets one automatic rewrite.
+        feedback = layout_feedback(rendered["checks"] + [c for c in found_checks if c["name"] == "onepager_lengths"])
         if feedback is None:
             break
         log.info("the one-pager doesn't fit (try %d): asking the writer to shorten it", retry + 1)

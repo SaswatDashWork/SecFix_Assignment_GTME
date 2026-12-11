@@ -128,9 +128,17 @@ def test_missing_required_field_shows_the_form(env) -> None:
         state = run(env)
         assert state["stage"] == "form" and "call date" in state["message"]
         assert "write" not in env["claude"].calls
-        # The AE gives the date → the same call (cached brief) goes on to a draft.
+        # The AE gives the date → Claude reads the call once more WITH the date, so phrases like
+        # "Friday the 13th" or "end of Q3" can become real dates (found by the final check on the
+        # VTT fixture: without this they all became markers). Then a draft.
         state = run(env, ae_input={"call_date": "2026-03-03"})
-        assert state["stage"] == "draft" and env["claude"].calls.count("extract") == 1
+        assert state["stage"] == "draft" and env["claude"].calls.count("extract") == 2
+        second_read = env["claude"].requests[[i for i, c in enumerate(env["claude"].calls) if c == "extract"][1]]
+        assert "Facts confirmed by the AE" in second_read["messages"][0]["content"]
+        assert "2026-03-03" in second_read["messages"][0]["content"]
+        # Same input again → cached: no new reading call.
+        run(env, ae_input={"call_date": "2026-03-03"})
+        assert env["claude"].calls.count("extract") == 2
     finally:
         EXTRACT = original
 
@@ -158,9 +166,32 @@ def test_approve_is_blocked_by_markers_then_allowed_with_a_note(env) -> None:
     assert blocked["stage"] == "draft" and blocked["message"].startswith("Approve is blocked: 4 open markers")
     approved = pipeline.approve(state, "Markers kept: Lena answers them in the demo")
     assert approved["stage"] == "approved"
-    record = json.loads((env["folder"] / "approval.json").read_text())
+    record = json.loads((env["folder"] / "approved" / "approval.json").read_text())
     assert record["ae"]["name"] == "Lena Vogt" and record["override_note"].startswith("Markers kept")
     assert record["overridden"][0].startswith("4 open markers")
+
+
+def test_a_new_draft_never_touches_the_approved_files(env) -> None:
+    """Approve copies the final files into approved/. A later draft (rerun, Regenerate) writes only
+    the draft files, so what was approved and sent stays exactly as it was."""
+    approved = pipeline.approve(run(env), "test")
+    pdf = env["folder"] / "approved" / "onepager.pdf"
+    before = pdf.read_bytes()
+    assert approved["stage"] == "approved" and (env["folder"] / "approved" / "email.txt").exists()
+    run(env)                                   # a rerun writes a new draft
+    assert pdf.read_bytes() == before
+
+
+def test_a_too_long_line_also_triggers_the_shorten_retry(env) -> None:
+    """Found in the final check (VTT call): a 109-character next step (max 75) reached the AE as red.
+    A red length check now gets the same one automatic rewrite as an overflowing page."""
+    too_long = BRANDTWERK_DRAFT | {"promise_items": ["Lena checks with the product team whether evidence can be "
+                                                     "exported in the retail group's questionnaire format"]}
+    env["claude"].drafts = [too_long, BRANDTWERK_DRAFT]
+    run(env)
+    assert env["claude"].calls.count("write") == 2
+    retry = env["claude"].requests[[i for i, c in enumerate(env["claude"].calls) if c == "write"][1]]
+    assert "characters (max" in retry["messages"][0]["content"]
 
 
 def test_layout_feedback_only_for_red() -> None:

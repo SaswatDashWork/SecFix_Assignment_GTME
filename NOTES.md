@@ -54,6 +54,15 @@ _Any assistant (Claude Code or Copilot) reads this first and updates it after ea
   - Each click opens its own vendor/Claude clients: Streamlit may run a click on another thread, and SQLite connections can't cross threads.
   - Test-only: AppTest's first run hung 2 minutes in Streamlit's one-time "use streamlit run" warning (`inspect.stack()` over every module); the fixture marks it as shown.
   - A running `streamlit run` keeps imported modules in memory: restart it after changing anything but app.py.
+- **Final check (11 Dec), 2 bugs found + fixed:**
+  - Task 1: a plain rerun after the `--ai` run replaced Falkware's vendor industry with the older CSV value (the vendor wasn't reached for it without the AI domain). Same would happen when the API fails or the quota runs out. Fix: `db.upsert_rows(guarded=…)` never replaces a stored vendor value with a non-vendor one (`export.GUARDED`: name, domain, country, employees, industry, icp_group with their `_source`). Test first.
+  - Task 2, live runs of every fixture format with real Claude (VTT, Speaker 1/2/3, German plain text, minimal; ~$0.9 in total): all end green after these fixes:
+    - A call with no date: Claude couldn't resolve "Friday the 13th" / "end of Q3", and the AE's date from the form was never passed back → every date became a marker. Fix: `pipeline.run` reads the call again WITH the AE's date (one extra cached call, only when the call had no date).
+    - The AE's typed date was then flagged by the quote check ("not in the transcript"). Fix: values the AE typed count as a source (`check_quotes(confirmed=…)`).
+    - A 109-character next-step line reached the AE as red. Fix: a red `onepager_lengths` gets the same one automatic shorten rewrite as an overflowing page.
+    - "drei bis vier Monate" written as "3–4 Monate" was flagged as an invented number. Fix: the brief's min/max months count as known numbers (written with `:g`: "4.0" would read as 40).
+    - The "only 1 thing heard" note counted only pains + goals; the writer and the check also use the trigger and current state. Now the same count (it was a false alarm on the minimal call too).
+  - Task 2: rerunning the CLI after approval overwrote the approved Brandtwerk files with a new draft (raw markers back, stale approval.json). Fix: `approve()` copies the final files into `output/<company>/approved/`; drafts never touch it. Test first.
 - **Docs (10 Dec):** GUIDE.md now has Part 2 (Task 2 story, how the functions connect, the data between steps, Claude vs code, **the database for both tasks**, files, live changes, troubleshooting, interview answers). MODULES.md has a Task 2 outline with status and "where data lives".
 - **Next:** `followup/pipeline.py` + `__main__.py` (CLI), with one automatic "shorten" retry on a red layout check; then commit the Brandtwerk outputs.
 

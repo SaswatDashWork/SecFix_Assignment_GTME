@@ -319,7 +319,8 @@ def warnings(brief: Extraction, fields: dict) -> list[str]:
     Called by: resolve().
     """
     found = []
-    heard = len(brief.pains) + len(brief.goals)
+    # Same count as checks.check_email(): the writer can also use the trigger and where they stand today.
+    heard = len(brief.pains) + len(brief.goals) + bool(brief.trigger) + len(brief.current_state)
     if heard < 2:
         found.append(f"Only {heard} thing(s) heard in the call for 'What we heard' (the email has 2–3 bullets). "
                      "Nothing will be invented: add one in review if you have it.")

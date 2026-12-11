@@ -79,7 +79,13 @@ python -m followup --transcript data/call_transcript.md --company brandtwerk-sof
 
 Exit codes: 0 = draft or approved, 1 = a problem (e.g. the transcript is unusable), 2 = the AE form is needed.
 
-**Outputs** (committed, in `output/brandtwerk-software/`): `email.txt` (To, Subject, body), `email.eml` (HTML + plain text, PDF attached, opens in any mail app), `onepager.pdf`, `onepager.json`, `onepager_preview.png`, `next_step.ics` (the demo on Thu 12 March, 10:00), `approval.json` (when, by which AE, any override).
+**Outputs:** the submitted, approved version is in **`output/brandtwerk-software/approved/`**:
+- `email.txt` (To, Subject, body) and `email.eml` (HTML + plain text, PDF attached, opens in any mail app);
+- `onepager.pdf`, plus `onepager.json` and `onepager_preview.png`;
+- `next_step.ics` (the demo on Thu 12 March, 10:00);
+- `approval.json` (when, which AE, any override).
+
+The folder above it holds the latest draft. A rerun or Regenerate rewrites only the draft, never `approved/`.
 
 **The Brandtwerk result:**
 - To Jana and Tobias (everyone from Brandtwerk on the call; not the CEO), signed by Lena, 103 words, with all 5 parts.
@@ -167,7 +173,8 @@ flowchart TD
 - 10 companies per request, 4 requests in parallel. The SDK retries rate limits and server errors.
 - Each answer is cached in SQLite the moment it arrives, so a rerun costs 0 calls and a crash wastes nothing.
 - A cost cap of $5 per run. The log shows the cost.
-- With `--ai` off, the output is identical. Its 5 columns stay blank.
+- With `--ai` off on a fresh run, the output is the same except the AI columns stay blank and the 1 AI-found domain (Falkware Solutions) stays unfound. The committed CSVs come from `--ai --ai-limit 20`; rerunning that gives identical files at $0.
+- Switching `--ai` off after an AI run never loses data: a stored vendor value is never replaced by a CSV fallback (see Weekly upsert).
 
 **Task 2**
 
@@ -217,7 +224,7 @@ flowchart TD
   - The other moves its notes, sources and CSV rows in, and is listed in `excluded.csv` as "duplicate of acc_…".
 - **Weekly upsert:** SQLite tables keyed by `company_id` and `person_id`. Column types:
   - **State** columns (status, score, reason) are always recomputed.
-  - **Data** columns: a new non-blank value wins, and a blank never erases.
+  - **Data** columns: a new non-blank value wins, and a blank never erases. A vendor value is never replaced by a CSV fallback (when the vendor wasn't reached that week: API down, quota, or `--ai` off).
   - **Assignment** (week, BDR, day) is set once.
   - **BDR-owned** fields (`bdr_status`, `bdr_notes`) are never written by the pipeline.
   - Departed contacts become `inactive` with a reason and are never deleted. Each week assigns 300 *new* accounts.
@@ -237,6 +244,8 @@ flowchart TD
 - **Markers.** Each promise to *check* something (price, integration, reference) becomes `[AE to confirm: …]` after the promise sentence and under open questions. The price range is always an open question unless it was settled, as in both kit examples. Approve is blocked while a marker is open. At review, a removed marker counts as answered: the check turns yellow, not red.
 - **Only supported tools are named in the steps** (`playbook.yaml integrations`: Microsoft 365, Azure, Intune, Google Workspace, AWS, GitHub). A tool the customer asked about that isn't on the list (Jira) becomes a marker, never a claim.
 - **Dates:** Claude turns phrases into dates, and code verifies them ("next Thursday … the 12th" said on Tue 3 March → 12 March; 5 March fails). A date that fails becomes a marker. Timeline months come from the AE's own words ("3–4 months from kickoff"). Without them, the playbook's typical duration is used and labelled as typical.
+- **A call with no date** (common in Teams/Zoom exports): the AE gives the date in the form, and Claude reads the call once more with it, so "Friday the 13th" or "end of Q3" become real, verified dates. One extra reading call, only in that case.
+- **One automatic rewrite** when the page overflows or a one-pager line is over its length limit, with the measured problem. Then the AE sees the result either way.
 - **When sources disagree** (85 people in the call, "ca. 80" in the CSV), the transcript wins (newer, first-hand), and the app shows the other value to the AE.
 - **One page is measured, not hoped for.** The kit's `render.py` runs unchanged. A headless browser fills the same template and measures every section against the footer. Too long → one automatic "shorten" rewrite with the measured problem, then the AE sees the result. The PDF must have exactly 1 page (pypdf).
 - **The preview is a picture of the page,** not the PDF or its HTML. Chrome won't show a PDF inside the app's frame, and embedding the HTML would run Claude's text with access to the app.
@@ -312,7 +321,7 @@ Task 2 runs once per call, so the number of companies hardly affects it. Its cos
 ## Tests
 
 ```bash
-pytest -q        # 552 tests, about 45 s. No real vendor or Claude calls (fakes and mocks)
+pytest -q        # 557 tests, about 50 s. No real vendor or Claude calls (fakes and mocks)
 ```
 
 The tests cover:
@@ -321,7 +330,7 @@ The tests cover:
 - the score and reason text, 42 real vendor titles → persona, the weekly upsert;
 - the AI layer, mocked: batching and cache, the vendor check on AI domains, the confidence gate, the talking-point check, the web identity check.
 - Task 2:
-  - six transcript formats (kit, German, Teams VTT, Speaker 1/2/3 with timestamps, plain paragraphs, a minimal call with no deadline, next step or promises);
+  - six transcript formats (kit, German, Teams VTT, Speaker 1/2/3 with timestamps, plain paragraphs, a minimal call with no deadline, next step or promises). Each was also run once with real Claude in the final check, and all end with only real open points marked;
   - the Brandtwerk golden case and a made-up German call (FeinCore: ISO 27001, German dates, "Frau Kroker", German budget and competitor bait);
   - the kit format regression (both kit emails rebuilt character for character);
   - each check with a passing and a failing case, and the one-page and layout checks;
